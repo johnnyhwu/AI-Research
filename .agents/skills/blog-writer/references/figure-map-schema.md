@@ -1,30 +1,44 @@
-# Figure/table reference convention + figure-map schema
+# Figure/Table Reference Convention + `figure-map` Schema
 
-The authoritative spec for how `article.md` refers to visuals.
+The authoritative contract for how `article.md` embeds and describes visuals
+for downstream Steps 3 & 4 (`johnnyhwu.github.io`).
 
-The Writer doesn't know final image paths (Step 3 decides them in the Hugo
-repo) and must never embed a parser filename like `picture-003.png`. The body
-references the manifest `id`; a machine-readable block at the end gives Step 3
-everything it needs to do the real match.
+The Writer never knows final Hugo image paths and must **never** embed a parser
+filename like `picture-003.png`. The body references the manifest `id`; a
+single trailing `figure-map` JSON block gives Step 3 everything needed to join
+and verify the asset.
 
-## In the article body
+## 1. Embedding Visuals in the Body
 
 ```markdown
 ![延遲會隨批次大小次線性成長，這是這個排程器的關鍵優勢。](img-001)
 *圖 3 — 延遲與批次大小的關係。（來源：原始論文 Figure 3。）*
 ```
 
-- **alt** (inside `![]`): Writer-authored Traditional Chinese describing what
-  the visual shows, not "圖 3 的圖片".
-- **src**: the manifest `id`, not a path. Step 3 rewrites it.
-- **Italic caption line**: Writer-authored Traditional Chinese, not a copy of
-  the manifest's English caption.
+- **`alt`** (inside `![]`): Writer-authored Traditional Chinese describing what
+  the visual shows (never a lazy `"圖 3 的圖片"`). Plain prose — no LaTeX in
+  alt text.
+- **`src`**: exact manifest `id` (`img-00N`), never a file path.
+- **Italic caption line**: Writer-authored Traditional Chinese, never a raw
+  copy of the manifest's English caption. Always ends with the paper source
+  note `（來源：原始論文 Figure M。）` or `（來源：原始論文 Table M。）`.
+
+### Visual Integration Rules (No Drop-and-Move-On)
+
+Every embedded visual must be **actively taught**, not merely attached:
+1. **Setup before**: Introduce what question the figure/table answers right
+   before embedding it.
+2. **Unpack after**: Right after the visual, guide the reader's eye to the 1–2
+   key numbers, curves, or structural takeaways that matter most.
+3. **Never stack visuals back-to-back**: Always place guiding prose between two
+   consecutive images/tables so the reader knows why each one is there.
+   (`verify_article.py` warns on back-to-back images.)
 
 ### Tables
 
-A table that reproduces one of the paper's tables is a visual like any other
-and gets a numbered caption line, whether it is the manifest image or a
-Markdown table built from the notes' numbers:
+A table reproducing one of the paper's tables gets a numbered caption line
+(`*表 N — ...（來源：原始論文 Table M。）*`), whether rendered as a Markdown table
+or embedded as a manifest image:
 
 ```markdown
 | 方法 | 1B cycles ↓ |
@@ -33,34 +47,38 @@ Markdown table built from the notes' numbers:
 *表 2 — Anthropic kernel 的主結果。（來源：原始論文 Table 1。）*
 ```
 
-Use the Markdown table when the notes give the numbers (it is searchable and
-the reader can copy it), the image when they only discuss the table. Don't do
-both for one table. A Markdown table has no `figure-map` entry; only images do.
-
-A table the Writer builds to explain something (an A/B comparison, a summary
-of steps) is not a paper table: no caption, no number. Point at it by its
-section heading.
+- **When notes give the complete table numbers**: prefer a clean Markdown table
+  (searchable, copyable, crisp on mobile) and omit the image. A Markdown table
+  has **no** `figure-map` entry — only `img-NNN` images go in `figure-map`.
+- **When notes discuss a large paper table (e.g., 15+ rows across 4 benchmarks)
+  and only highlight selected numbers**: you may embed the paper's table image
+  (with a `表 N` caption) *and* include a small, Writer-curated comparison
+  table (no caption, no number) to spotlight the key numbers in prose.
+- **Writer-built explanatory tables** (A/B comparisons, stage summaries, worked
+  example traces) are NOT paper tables: **no caption, no `表 N` number**.
 
 ### Numbering
 
-Number the visible captions (`圖 3 —`, `表 1 —`) **sequentially in the
-article's own order, from 1, counting figures and tables separately.** Don't
-carry the paper's numbers over: only visuals that earn a place are included, so
-the paper's numbers have gaps, and a reader who can't see the paper concludes
-a figure is missing. Step 3 joins on the manifest `id`, never on the label.
+Number visible captions (`圖 1 —`, `圖 2 —`, … and `表 1 —`, `表 2 —`, …)
+**sequentially from 1 in article order, counting figures and tables
+separately.** Never carry over the paper's own numbers (which create gaps like
+`圖 2` → `圖 5` when unmentioned visuals are skipped). Step 3 joins on manifest
+`id`, never on caption number.
 
-The paper's own number appears in exactly two places: the caption's source note
-(`（來源：原始論文 Table 9。）`) and, where the prose must name the original, as
-`論文 Table 9`. Everywhere else, prose points at captioned visuals by the
-article's label (`表 4`). Mixing the two schemes is a real review finding: a
-reader sees "Table 9" and "表 9" and can't tell which is meant.
-`verify_article.py` warns on both a non-sequential caption number and a bare
-`Table N`/`Figure N` in prose.
+The paper's original number appears **only** in:
+1. the caption's source note (`（來源：原始論文 Table 9。）`), or
+2. an explicit reference to an unembedded paper visual written as `論文 Table 9`
+   / `論文 Figure 4`.
 
-## At the end of article.md
+Everywhere else, refer to embedded visuals by the article's own `圖 N` / `表 N`.
+`verify_article.py` checks both sequential numbering and stray bare
+`Table N` / `Figure N` in prose.
 
-A single ```` ```figure-map ```` fenced block, valid JSON, one entry per
-referenced id and no others:
+## 2. Trailing `figure-map` Block
+
+Place a single ```` ```figure-map ```` fenced block at the very end of
+`article.md`, containing a valid JSON array — one entry per referenced `img-NNN`
+id in the body, and no others:
 
 ````markdown
 ```figure-map
@@ -68,25 +86,25 @@ referenced id and no others:
   {
     "id": "img-001",
     "references_manifest_caption": "Figure 3: End-to-end latency vs. batch size across the three schedulers.",
-    "why_used": "支撐説明批次處理為何對這個排程器有幫助的段落。",
+    "why_used": "支撐說明批次處理為何對這個排程器有幫助的段落。",
     "agent_match_hint": "一張延遲對批次大小的折線圖，圖中有三條線。"
   }
 ]
 ```
 ````
 
-- **`id`**: the manifest's own id, matching the body `src`. Never invent or
+- **`id`**: exact manifest `id` matching the body `src`. Never invent or
   renumber.
-- **`references_manifest_caption`**: a verbatim copy of the manifest `caption`
-  for that id, **untranslated** (normally English), so Step 3 can confirm the
-  join even if ids drift.
-- **`why_used`**: your commentary on why this visual is here, in Traditional
-  Chinese.
-- **`agent_match_hint`**: a short visual description for Step 3's fallback
-  disambiguation, in Traditional Chinese.
+- **`references_manifest_caption`**: **verbatim, untranslated** copy of the
+  manifest's `caption` field for that `id` (normally English), so Step 3 can
+  verify the join even if ids drift.
+- **`why_used`**: Traditional Chinese note explaining why this visual was
+  included in the article.
+- **`agent_match_hint`**: concise Traditional Chinese visual description for
+  Step 3's fallback disambiguation.
 
-## Validation
+## 3. Validation
 
-Every `figure-map` id must also appear as `![...](img-NNN)` in the body and
-vice versa, and must exist in the manifest. `scripts/verify_article.py`
-checks all of this.
+`scripts/verify_article.py` enforces 1-to-1 correspondence between body
+`![...](img-NNN)` references, `figure-map` entries, and `image-manifest.json`
+ids + verbatim captions.

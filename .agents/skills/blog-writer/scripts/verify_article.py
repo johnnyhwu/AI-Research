@@ -180,6 +180,66 @@ def check_cross_references(prose, warnings):
             warnings.append(f"both {a} and {b} appear -- pick one spelling for the whole article.")
 
 
+PIPELINE_LEAK_RE = re.compile(r"(?:筆記作者|筆記未載明|這份筆記|原始筆記|筆記裡)")
+NOTE_DUMP_HEADING_RE = re.compile(r"^#{2,6}\s+(?:【概念\s*\d+】|\[Q\d+\]|Q\d+[:：])", re.MULTILINE)
+BACK_TO_BACK_IMG_RE = re.compile(
+    r"!\[[^\]]*\]\(img-\d+\)(?:\n\*[^\n]+\*)?\s*\n\s*!\[[^\]]*\]\(img-\d+\)"
+)
+
+
+def check_pedagogical_hygiene(prose, warnings):
+    """Catch Step-3-breaking math-in-lists, pipeline leaks, back-to-back images, and Q&A-dump headings."""
+    clean = CODE_FENCE_RE.sub(" ", prose)
+
+    # 1. Display math $$...$$ nested inside a list item (breaks Step 3 mechanical conversion)
+    in_list = False
+    math_in_list_lines = []
+    for lineno, line in enumerate(clean.split("\n"), start=1):
+        stripped = line.lstrip()
+        if not stripped:
+            in_list = False
+            continue
+        if re.match(r"^(?:[-*+]|\d+\.)\s+", stripped):
+            in_list = True
+            if "$$" in stripped:
+                math_in_list_lines.append(lineno)
+        elif in_list and line.startswith((" ", "\t")):
+            if "$$" in stripped:
+                math_in_list_lines.append(lineno)
+        else:
+            in_list = False
+    if math_in_list_lines:
+        warnings.append(
+            f"Display math $$...$$ inside a list item at line(s) {math_in_list_lines[:5]} -- "
+            "close the list and put $$...$$ at top level so Step 3 can convert delimiters cleanly."
+        )
+
+    # 2. Pipeline-leak wording in reader-facing prose
+    leaks = [clean[max(0, m.start() - 8):m.end() + 8].replace("\n", " ").strip()
+             for m in PIPELINE_LEAK_RE.finditer(clean)]
+    if leaks:
+        warnings.append(
+            f"{len(leaks)} pipeline-leak phrase(s) (筆記作者/這份筆記/...) -- the reader has no notes; "
+            "rephrase as 本文/論文並未交代 or drop it: " + " | ".join(leaks[:5])
+        )
+
+    # 3. Back-to-back images with no guiding prose between them
+    b2b = BACK_TO_BACK_IMG_RE.findall(clean)
+    if b2b:
+        warnings.append(
+            f"{len(b2b)} pair(s) of back-to-back images with no prose between them -- "
+            "unpack the first visual and set up the next one so the reader knows how to read each."
+        )
+
+    # 4. Note-dump / Q&A-log heading artifacts
+    dump_headings = NOTE_DUMP_HEADING_RE.findall(clean)
+    if dump_headings:
+        warnings.append(
+            f"{len(dump_headings)} note-dump/Q&A heading(s) ({', '.join(dump_headings[:4])}) -- "
+            "fold concept explanations inline into the main narrative instead of cloning a Q&A/concept appendix."
+        )
+
+
 def load_manifest_ids_and_captions(path):
     with open(path, encoding="utf-8") as f:
         manifest = json.load(f)
@@ -307,6 +367,7 @@ def main():
     check_half_width_punctuation(text, warnings)
     check_figure_labels(prose, warnings)
     check_cross_references(prose, warnings)
+    check_pedagogical_hygiene(prose, warnings)
 
     visible = VISIBLE_CHAR_RE.findall(prose)
     cjk = CJK_RE.findall(prose)

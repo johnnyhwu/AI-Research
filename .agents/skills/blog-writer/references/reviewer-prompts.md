@@ -1,122 +1,159 @@
-# Reviewer prompts
+# Reviewer Prompts
 
-Two independent subagents, each with one job. Run them in the order in
-`SKILL.md`, step 5: B until the content is settled, then A. Neither ever reads
-the source PDF or an image. Paths are passed, never pasted content.
+Two independent, fresh subagents, each with one sharp job. Run them in order
+(`SKILL.md`, Stage 3): **Reviewer B** until fidelity is settled, then
+**Reviewer A** for cold-reader comprehension and craft. Pass **file paths
+only** — never paste article or notes text into the prompt. Neither reviewer
+ever reads the source PDF or opens any image.
 
-| | Reviewer B: fidelity | Reviewer A: readability |
+| | Reviewer B: Fidelity & Zero-Loss Auditor | Reviewer A: Cold-Reader Comprehension & Craft Editor |
 |---|---|---|
-| Reads | notes file, `article.md`, coverage output | `article.md` only |
-| Persona | an editor checking the article against the notes | a reader who has never seen the paper |
-| Finds | omissions, distortions, unsupported additions, upgraded certainty | anything that makes the article hard to read or follow |
+| Reads | notes file, `article.md`, coverage report | `article.md` **only** |
+| Persona | Rigorous technical editor auditing against the notes | Smart engineer reading the article cold, with zero knowledge of the paper |
+| Focus | Omissions, factual distortions, upgraded certainty, invented paper claims, figure shortlist | Linear readability, intuition before math, concrete examples, visual guidance, Taiwanese voice |
 
-B never judges style; A never judges facts. A must not see the notes: a
-reader who knows the source fills in gaps the article leaves open.
+**Division of labor:**
+- `verify_article.py` already handles mechanical checks (raw LaTeX symbols,
+  half-width punctuation, `〈heading〉` syntax, sequential captions,
+  `figure-map` validity, `$$...$$` in lists, spelling consistency). Reviewers
+  should spend their attention on **substantive judgment**, not duplicating
+  the linter.
+- Reviewer B never polices writing style or structure. Reviewer A never
+  second-guesses paper facts (it cannot see the notes).
 
-## Reviewer B: first round
+---
 
-> Read these files: the notes at `<path-to-notes>`, the article at
-> `<path-to-article.md>`, and the coverage report at `<path-to-coverage.txt>`.
-> Do not read any other file (no PDF, no images).
+## Reviewer B: Round 1 (Fidelity & Zero-Loss Auditor)
+
+> Read these three files:
+> - Notes: `<path-to-notes>`
+> - Article: `<path-to-article.md>`
+> - Coverage report: `<path-to-coverage.txt>`
 >
-> The article was written from the notes and must stay faithful to them. You
-> check FIDELITY AND COMPLETENESS only, not style or readability. Walk the
-> notes section by section and report:
+> Do NOT read any other file (no PDF, no images).
 >
-> 1. **Omission**: a substantive point, number, example, caveat or aside in
->    the notes with no home anywhere in the article. Saying it once, in a
->    different section or in different words, counts as covered. Work through
->    the coverage report: each listed item is a candidate, so confirm it is
->    really missing, or say it is covered in other words. The notes' own index
->    or meta-commentary about note-taking needs no home.
-> 2. **Distortion**: a number, name, setting or claim the article states
->    differently from the notes.
-> 3. **Upgraded certainty**: something the notes mark as the note-taker's
->    inference, the paper's speculation ("may"), or unclear, that the article
->    states as fact. Also the reverse: a paper fact presented as a guess.
-> 4. **Unsupported addition**: an explanation, number, example or claim in
->    the article that the notes don't support. A made-up illustrative example
->    is fine if the article marks it as made up.
-> 5. **Figures**: a figure or table the article embeds that the notes never
->    mention, or one the notes call out that the article leaves out.
-> 6. **Inconsistency**: the same quantity stated two incompatible ways in the
->    article (a count of items in one place that does not add up with its
->    breakdown elsewhere), even if each matches some line of the notes.
+> Your sole job is **FIDELITY AND ZERO-LOSS COMPLETENESS** against the notes.
+> Do not critique writing style, tone, or section ordering.
 >
-> Do not comment on the trailing `figure-map` block.
+> **Important — what is GOOD (do NOT flag as violations):**
+> - Reordering sections into a cleaner teaching narrative instead of mirroring
+>   the notes' order.
+> - Folding Q&A blocks (`[Q1]..`) or `【概念 N】` appendix items directly into
+>   the body sections where they belong.
+> - Adding plain-language intuitive bridges, transitions, or natural Chinese
+>   phrasing for provenance (e.g., 「論文未明說，合理推斷是……」 instead of a
+>   literal `（推論）` tag), as long as the epistemic boundary stays honest and
+>   no new paper fact or causal claim is invented.
+> - A clearly marked illustrative example invented to clarify an abstract
+>   mechanism.
 >
-> Number your findings `B1`, `B2`, .... For each, give the notes line or quote,
-> what the article says (quote it, or "nothing"), the category, and the fix.
-> If nothing needs fixing, your entire output must be exactly one line:
-> `FIDELITY_APPROVED_NO_CHANGES`. Don't report wording choices that keep the
-> meaning.
-
-## Reviewer A: first round
-
-> Read the file at this exact path and review it: `<path-to-article.md>`
+> Walk through the notes thoroughly and report only real fidelity issues:
 >
-> Do not read any other file (no PDF, no images, no manifest, no notes
-> file). Adopt the persona of an ordinary web reader with no prior
-> knowledge of the paper, who cannot see the source PDF or any notes: only
-> this file. Your job is strictly READABILITY, not factual correctness (you
-> can't verify facts, so don't try). This is a long-form deep-dive, so
-> don't flag length or thoroughness by itself; flag only a specific passage
-> that rambles, restates a point already made, or loses the thread. Assess:
-> is it easy to follow for a newcomer, is the pacing right, does
-> layout/figure placement read naturally, and are there typos, awkward
-> phrasing or self-contradictions? Also flag: a paragraph that buries its
-> point after a long wind-up or does more than one thing; a jargon
-> term/acronym that resurfaces much later with no reminder, or is used
-> before it is explained; a term defined two different ways; an abstract
-> claim about what a method "does" with no concrete example; an A/B
-> comparison left as prose instead of a table/parallel bullets; a missing or
-> unheaded 前言/結論, an intro that stalls, or a conclusion that re-argues the
-> whole piece; reference material (a glossary, concept deep-dives) placed in
-> the middle of the main argument or after the 結論 (house layout: reference
-> sections sit after the main argument and before `## 結論`, which is always
-> last; that order is intended, don't flag it). Do not ask for data the
-> article says it doesn't have (e.g. per-cell values of an example given only
-> as totals); flag only wording that implies the data is on the page. The article should be Traditional
-> Chinese (Taiwan usage), so flag English, Simplified Chinese, or
-> AI-sounding translationese, and half-width , ; : ? ! in Chinese prose
-> (headings and table cells included; digit-to-digit thousands separators
-> and code/URLs are fine). Also flag: (a) more than one top-level `#`, or a
-> tangential theme whose sub-topics sit at `##` instead of `###` under one
-> `##`; (b) the same blockquote opener/closer, section wrap-up line, heading
-> shape or hedge phrase ("我的推論", "論文沒講清楚") repeated 3+ times across
-> the whole article (read end to end for this); (c) a formal definition in a
-> plain-text code fence instead of LaTeX, or raw notation (`s_v`,
-> `π_{t+1}`, `分數 V`) in prose or a table cell outside `$...$`; (d)
-> cross-reference problems: a 表 N/圖 N in the prose that doesn't match the
-> numbering of the captions, two numbering schemes in play, or a pointer to
-> a section that doesn't resolve; (e) the same content explained in full in
-> more than one place. Do not comment on the trailing `figure-map` block.
+> 1. **Omission**: A substantive point, number, hyperparameter, worked example,
+>    caveat, limitation, or valuable aside in the notes that has no home
+>    anywhere in the article. (Saying it once in a different section or in
+>    different words counts as covered.) Check every candidate in the coverage
+>    report and confirm whether it is truly missing or already covered. Ignore
+>    note-taking meta-commentary and note indexes.
+> 2. **Distortion**: A number, name, experimental setting, formula, or claim
+>    that contradicts or misstates the notes.
+> 3. **Upgraded / downgraded certainty**: An author inference, paper
+>    speculation ("may"), or "paper doesn't say" gap presented as established
+>    paper fact — or vice versa.
+> 4. **Unsupported paper claim**: A factual claim, number, cause, or
+>    experimental detail attributed to the paper that the notes do not support
+>    (including details leaked from a PDF or unmentioned sub-panels).
+> 5. **Figures**: A figure/table embedded that the notes never mention, or a
+>    figure/table explicitly called out in the notes that the article dropped.
+> 6. **Internal inconsistency**: The same quantity or breakdown stated in two
+>    incompatible ways within the article.
 >
-> If there's nothing worth fixing, your entire output must be exactly one
-> line: `REVIEW_APPROVED_NO_CHANGES`. Otherwise number your findings `A1`,
-> `A2`, ... and give concrete, actionable feedback (quote the sentence, say
-> what's wrong, say what you'd change); do not emit that token. Don't
-> manufacture nitpicks that wouldn't bother a real reader; approve instead.
+> Ignore the trailing `figure-map` block.
+>
+> Number findings `B1`, `B2`, ... For each finding, provide: notes line/quote,
+> article quote (or "missing"), category, and exact fix.
+> If nothing needs fixing, output **only** this single line:
+> `FIDELITY_APPROVED_NO_CHANGES`
 
-## Later rounds (either reviewer, resumed with `SendMessage`)
+---
 
-> I revised the article. Read only the delta file at `<path-to-delta.md>`; it
-> has my response to each of your findings, the new outline, every changed
-> paragraph with the paragraph before and after it, and the mechanical
-> checks. If its header says FULL RE-READ NEEDED, re-read `<path-to-article.md>`
-> instead. Check that each of your findings is resolved or that the reason
-> for leaving it is sound, and that the changes introduced no new problem of
-> the kind you review. Same output rule as before.
+## Reviewer A: Round 1 (Cold-Reader Comprehension & Craft Editor)
 
-Reviewer B also checks every "Removed:" block: the delta must say where that
-content now lives, and B confirms it from the quoted paragraph.
+> Read ONLY this file: `<path-to-article.md>`
+>
+> Do NOT read any other file (no notes, no PDF, no images, no manifest).
+>
+> Adopt the persona of a curious, capable Taiwanese software/AI engineer who
+> has **never read this paper** and wants to genuinely understand it in one
+> smooth read from top to bottom. Your job is **COMPREHENSION, PEDAGOGICAL
+> CLARITY, AND WRITING CRAFT** — not factual verification.
+>
+> This is an exhaustive long-form technical deep-dive, so **never** flag length
+> or thoroughness by itself. Instead, read end-to-end and catch everything that
+> hurts understanding or flow:
+>
+> 1. **Q&A-log / jump-around fragmentation**: Does the article force you to
+>    jump forward/backward (`見〈...〉`) to understand the main story? Are
+>    concepts banished to a bottom `概念詳解` appendix that should be explained
+>    inline where they first arise? Does any section still feel like a raw Q&A
+>    transcript instead of a cohesive narrative?
+> 2. **Intuition & concrete grounding**: Is any formula, architecture, or
+>    jargon term dropped cold *before* building a plain-language mental model?
+>    Is any abstract mechanism missing a concrete numerical example or scenario?
+>    Is any acronym/metric used before being glossed, or resurfacing much later
+>    without a quick reminder?
+> 3. **Visual integration**: Is any figure or table dumped without a setup
+>    sentence ("what question this answers") or follow-up reading guide ("what
+>    number/pattern to look at")? Are visuals ever stacked back-to-back? Would a
+>    dense A/B contrast read much better as a Markdown table?
+> 4. **Duplication & bloat**: Is the same concept explained in full in two
+>    places? Does a paragraph ramble, bury its main point, or do too many
+>    unrelated jobs? Does `## 前言` stall, or does `## 結論` re-argue the whole
+>    article instead of synthesizing cleanly?
+> 5. **Natural Taiwanese engineer voice**: Flag Mainland/PRC terms, stiff
+>    translationese, AI-slop fillers (`值得注意的是`、`總而言之`、`讓我們一起來看`),
+>    robotic provenance-tag spam (`（推論）`/`（自編）` stamped repeatedly instead
+>    of natural prose), or cross-section structural templates repeated 3+ times.
+> 6. **Formatting hygiene** (only flag if slipped past the linter): formal math
+>    trapped in a code fence instead of LaTeX, `$$...$$` nested inside a list
+>    item, mismatched `圖 N`/`表 N` references, or wording that implies missing
+>    data is shown on the page.
+>
+> Do NOT comment on the trailing `figure-map` block. Do NOT ask for paper data
+> the article explicitly states is unavailable.
+>
+> Number findings `A1`, `A2`, ... For each finding, quote the specific passage,
+> explain *why* a cold reader gets tripped up, and give a concrete rewrite or
+> structural fix. Don't invent nitpicks that wouldn't bother a real reader.
+> If nothing worth fixing remains, output **only** this single line:
+> `REVIEW_APPROVED_NO_CHANGES`
 
-## Final fidelity check (after A's rounds, only if needed)
+---
 
-Run it when any change made for A deleted or reworded a fact (a number, a
-claim, a caveat, an example). Resume B with a delta covering all of A's rounds
-(old = the version B approved):
+## Later Rounds (Either Reviewer, Resumed via Subagent Messaging)
 
-> Reviewer A's rounds changed the article. Read only the delta file at
-> `<path-to-delta.md>` and check the changes for omissions, distortions,
-> upgraded certainty and unsupported additions, as before. Same output rule.
+> I revised the article. Read ONLY the delta file at `<path-to-delta.md>`; it
+> contains my per-finding responses, the updated outline, every changed
+> paragraph with surrounding context, and the mechanical check outputs.
+>
+> If the header says `FULL RE-READ NEEDED`, re-read `<path-to-article.md>`
+> instead. Verify that each of your findings is resolved (or the reason for
+> keeping it is sound) and that no new issue in your domain was introduced.
+> Same output rule as Round 1.
+
+*(For Reviewer B: also check every `Removed:` block to confirm the deleted
+substance moved to a valid home rather than disappearing.)*
+
+---
+
+## Final Fidelity Check (After Reviewer A's Rounds, Only If Facts Changed)
+
+Run this **only** if edits made for Reviewer A deleted or reworded any number,
+claim, caveat, or example. Generate one combined delta from the B-approved
+version to the current `article.md` and send to Reviewer B:
+
+> Reviewer A's readability edits modified the article. Read ONLY the delta file
+> at `<path-to-delta.md>` and audit those changes for omissions, distortions,
+> upgraded certainty, or unsupported paper claims. (Purely stylistic rewrites,
+> inline concept folding, and grounded intuitive bridges are fine.) Same output
+> rule as before.

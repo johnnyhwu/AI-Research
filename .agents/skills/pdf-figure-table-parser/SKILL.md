@@ -6,8 +6,21 @@ description: Use this skill whenever you need to extract figures, tables, or dia
 # PDF Figure/Table Parser (Step 1 in this repo's pipeline)
 
 Step 1 runs *before* `blog-writer` (Step 2), because the Writer may only
-reference figures that were extracted. The skill itself has no dependency on
-that pipeline.
+reference figures that were extracted. Step 1 never opens the notes/chatlog
+file; it judges visuals solely from the paper's own captions and geometry.
+
+## Subagent Return Contract (Isolated Step 1 Runs)
+
+When invoked inside a dedicated subagent for a combined Step 1 + Step 2 run
+(per repo `AGENTS.md`), return **ONLY** this compact summary — never paste
+`dump_blocks.py` dumps, caption text, or PDF prose into the reply, so zero PDF
+content leaks into Step 2:
+
+- **Manifest path & entry count**: e.g., `in-progress/<Topic>/assets/image-manifest.json` (12 entries: 7 figures, 5 tables)
+- **Render zoom & pixel-width range**: e.g., `Render zoom 6.8x`, widths `1580–3410 px`
+- **Flags & overrides used**: exact CLI flags (`--min-caption-width`, `--crop-*-override`, `--tables-caption-above`)
+- **Low-confidence crops**: list of `id`s with `parser_confidence: low` and brief reason (e.g., ruleless table, qualitative case-study prose)
+- **Visual check & verification status**: whether thumbnail subagent check passed and `verify_manifest.py` passed.
 
 ## Why PyMuPDF and no ML parser
 

@@ -1,174 +1,212 @@
 ---
 name: blog-writer
-description: Use this skill whenever you need to write or revise article.md for a topic directory in this repo's blog-writing pipeline (Step 2 -- Writer + Reviewers), triggered by phrases like "開始產生 blog", "generate the blog/post for &lt;dir&gt;", "write the article for &lt;dir&gt;", or "幫 &lt;dir&gt; 寫文章". Turns a topic directory's discussion-notes/chatlog file (never the source PDF, never any image) plus its image-manifest.json's text fields (caption/page/type/nearby_text only) into a polished, platform-neutral article.md written in Traditional Chinese (Taiwan usage), through an in-session review loop with two independent subagent Reviewers (fidelity against the notes, then readability) that read files from disk rather than having them pasted in. This skill is fully self-contained: no external spec document is needed or will be supplied to run it -- this file plus references/ is the complete, current spec.
+description: Use this skill whenever you need to write or revise article.md for a topic directory in this repo's blog-writing pipeline (Step 2 -- Writer + Reviewers), triggered by phrases like "開始產生 blog", "generate the blog/post for <dir>", "write the article for <dir>", or "幫 <dir> 寫文章". Transforms a topic directory's discussion notes (never the source PDF, never any image) plus its image-manifest.json's text fields (id/caption/page/type/nearby_text only) into an exhaustive, deeply understandable, logically fluent, platform-neutral article.md in Traditional Chinese (Taiwan usage) that serves as the highest-quality upstream source for downstream bilingual Hugo publishing. Runs a structured 4-stage workflow: Knowledge Inventory & Pedagogical Blueprint, Narrative-First Drafting, Mechanical Verification, and High-Signal Dual Review (Fidelity Auditor + Cold-Reader Comprehension Editor). Self-contained with references/ and scripts/.
 ---
 
 # Blog Writer (Step 2: Writer + Reviewers)
 
-The complete spec for Step 2 of this repo's pipeline (see the repo
-`AGENTS.md`). This file plus `references/` is all there is.
+This skill is the complete, self-contained spec for Step 2 of the `AI-Research`
+pipeline (see repo `AGENTS.md`).
 
-The goal is an article that is **easy to read** (structure, order, layout),
-**easy to understand** (logic, explanation), and **loses nothing** from the
-notes. Reviewer B guards the last; Reviewer A guards the first two.
+## Core Mission
 
-## Hard rules
+Turn the author's raw paper discussion notes (`note.md` / chatlog) into an
+`article.md` that achieves **both**:
 
-1. **Never read the source PDF or open any image.** The only sources of fact
-   are the notes/chatlog file and the `caption` / `page` / `type` /
-   `nearby_text` fields of `image-manifest.json` (plus the PDF's *filename*, for
-   the arXiv id in the source line). If the notes are underspecified, write
-   around the gap and flag it; don't peek. When Step 1 ran earlier in the same
-   conversation, **never** carry details remembered from Step 1's
-   `dump_blocks.py` or visual-check logs (such as sub-panel counts, positions,
-   or examples not mentioned in the notes) into prose, alt text, or captions.
-2. **Prose is Traditional Chinese, Taiwan usage (台灣繁體中文)**: headings,
-   alt text and visible captions included. The one exception is each
-   `figure-map` entry's `references_manifest_caption`, verbatim from the
+1. **Zero-loss depth (巨細靡遺)**: Every mechanism, formula, number, worked
+   example, caveat, limitation, and valuable aside in the notes has a clear
+   home. Nothing substantive is quietly dropped.
+2. **Effortless comprehension (極度好懂)**: A reader who has never seen the
+   paper can read straight from top to bottom without jumping back and forth,
+   grasping the intuition *before* the math, seeing concrete numbers/examples
+   right alongside abstract ideas, and understanding why every figure and table
+   is there.
+
+**The #1 anti-pattern to break:** Never mirror the notes' Q&A format or dump
+explanations into a `## 概念詳解` / `【概念 1】` warehouse at the end. Dissolve
+those explanations directly into the narrative at the exact moment the reader
+needs them (see `references/writer-reviewer-spec.md`).
+
+## Hard Rules (Non-Negotiable)
+
+1. **Never read the source PDF or open any image.** Your only sources of fact
+   are the notes file and the `id` / `caption` / `page` / `type` / `nearby_text`
+   fields of `image-manifest.json` (plus the PDF *filename* to derive an arXiv
+   ID if the notes omit the link). If Step 1 ran earlier in the same session,
+   never leak remembered details from `dump_blocks.py` or visual-check logs
+   into prose, alt text, or captions.
+2. **Traditional Chinese, Taiwan usage (台灣繁體中文)** throughout — headings,
+   prose, alt text, and visible captions. The sole exception is each
+   `figure-map` entry's `references_manifest_caption`, copied verbatim from the
    manifest.
-3. **Write like a Taiwanese AI/software engineer wrote it by hand**
-   (`references/writing-style.md`).
-4. **The reader has never read the paper.** When unsure whether something
-   needs explaining, explain it.
-5. **Preserve the notes' depth; solve readability with structure, not
-   deletion.** Carry forward every explanation, worked example, caveat and
-   aside, and especially anything the notes flag as independently valuable.
-   If the notes read as two parts (the paper, and standalone lessons), the
-   article visibly carries both. The only cuts allowed are true redundancy
-   (the same content kept once, in full, somewhere) and the notes' own
-   meta-commentary about note-taking.
-6. **Only the figures and tables the notes mention.** A manifest entry the
-   notes never refer to stays out of the article, however good its caption.
+3. **Human Taiwanese engineer voice** (`references/writing-style.md`): write
+   directly in Chinese, never translate from an English draft.
+4. **Zero prior knowledge assumed.** Explain terms, metrics, and mechanisms
+   before or when they first appear — grounded in what the notes say, without
+   inventing paper facts.
+5. **Honest epistemic boundaries.** Preserve the distinction between paper
+   facts, author inferences, illustrative (made-up) examples, and gaps the
+   paper leaves unanswered — woven naturally into prose rather than stamped
+   mechanically onto every sentence.
+6. **Only embed figures and tables the notes mention.** An unmentioned manifest
+   entry stays out of the article, no matter how nice its caption looks.
 
-## Inputs
+## Inputs & Fallback
 
-In `<dir>/`: the notes/chatlog file (`.txt`, `.md`, `.json`; detect by what's
-there) and `assets/image-manifest.json` (read only `id` / `caption` / `page` /
-`type` / `nearby_text`).
+In `<dir>/`:
+- Notes/chatlog file (`.md`, `.txt`, `.json` — detect by what's present).
+- `assets/image-manifest.json` (read only `id`, `caption`, `page`, `type`,
+  `nearby_text`, and `source_pdf`).
 
-**No manifest but a source PDF:** stop and run Step 1
-(`pdf-figure-table-parser`) first. **No PDF, or Step 1 extracted nothing
-usable:** write with figures described in prose (never an invented id), an
-empty `figure-map` (`` ```figure-map\n[]\n``` ``), and this exact first line:
+**No manifest but a source PDF exists:** stop and run Step 1
+(`pdf-figure-table-parser`) in a dedicated subagent first.
+
+**No PDF, or Step 1 extracted nothing usable:** describe visuals in prose
+(never invent an `img-NNN` id), end with an empty ```` ```figure-map\n[]\n``` ````,
+and put this exact comment on line 1:
 `<!-- NO-MANIFEST: figures referenced descriptively; Step 3 must match manually -->`.
-Say which case applies when you report.
+Report which case applied.
 
-## Workflow
+## 4-Stage Workflow
 
-1. **Read the notes in full.** Note the explicit figure/table callouts (the
-   shortlist, rule 6) and any element that didn't survive as text (an
-   `[embedded content: ...]` diagram, a lost image). Rebuild such an element
-   only from what the notes state elsewhere, never by guessing what it showed,
-   and list it in the PR Notes. Typical slips Reviewer B catches here: a
-   total count the notes never give ("10 格"), a label for a row or panel the
-   notes never describe, a concrete layout the notes mark as inference. If a
-   running example survives only as totals (no per-cell values), say so where
-   it is introduced, and never word later passages as if a table were on the
-   page ("這一列", "顯示 0").
+### Stage 0: Knowledge Inventory & Pedagogical Blueprint (Before Writing)
 
-2. **Match callouts to manifest ids** by caption content, never by assuming
-   the numbers line up.
+Read the entire notes file in full, plus the manifest's text fields. Before
+drafting a single paragraph, design the article's architecture:
 
-3. **Write the first draft** to the bar in `references/writer-reviewer-spec.md`:
-   - a concise `## 前言` right after the title and a `## 結論` (a quick recap)
-     as the last section, with any concept deep-dive, glossary or
-     limitations section placed before it;
-   - exactly one `#`; independent themes at `##` with sub-topics at `###`;
-   - for a paper, a source line right under the title:
-     `**來源**：[<paper title>](https://arxiv.org/abs/<id>)（<institutions>，<year/month>）`, taken from the
-     notes; if they give no link, an arXiv-style PDF filename (`2607.01874v1.pdf`) is the id. The published post
-     links the paper only through this line;
-   - formal definitions and every symbol in LaTeX (`writing-style.md`);
-   - figures as `![alt](img-00N)` plus an italic caption, and paper data
-     tables as Markdown tables with the same kind of caption, numbered in
-     article order (`references/figure-map-schema.md`);
-   - the notes' provenance labels (paper fact / inference / made-up example /
-     unclear) kept, in one consistent form (`writing-style.md`);
-   - a single trailing `figure-map` block; no Hugo front matter or shortcodes.
+1. **Shortlist visuals** (Rule 6): list every figure/table explicitly mentioned
+   in the notes and match each to its manifest `id` by **caption content**
+   (never assume numbers align). Flag any `[embedded content: ...]` or missing
+   diagrams from the notes: reconstruct only what the notes explicitly describe
+   elsewhere — never guess missing cell values, panel counts, or layouts — and
+   record them for PR Notes.
+2. **Dissolve Q&A and concept-appendix structures**: if the notes contain
+   `[Q1]..[Qn]` sections or a `【概念 1】..【概念 N】` lookup appendix, map each
+   item to the exact body section where that concept first arises.
+   - Concept explanations that clarify *this paper's* mechanism, math, or
+     training setup → **fold inline** into that mechanism's section.
+   - Genuinely paper-independent engineering principles (e.g., general lessons
+     about loss design, evaluation protocols, or agent architecture that stand
+     on their own) → group into one crisp `##` section near the end (e.g.,
+     `## 脫離這篇論文也成立的工程原則`), with sub-topics at `###`.
+3. **Design a linear Narrative Spine** (not note order):
+   - `# <Clear, concrete title>`
+   - Source line (for papers): `**來源**：[<paper title>](https://arxiv.org/abs/<id>)（<institutions>，<year/month>）`
+   - `## 前言` (concise orientation: problem, core insight, reading map)
+   - Core story movement: **Problem & Pain → Core Idea (Big Picture) → Deep Dive into Mechanism → Experiments & Critical Reading → Limitations & Open Questions → Reusable Engineering Takeaways (if present in notes)**
+   - `## 結論` (short, sharp recap — always the last `##` before `figure-map`)
+   - Trailing ```` ```figure-map ```` block.
 
-4. **Self-check before any review.**
-   ```bash
-   python .agents/skills/blog-writer/scripts/verify_article.py <dir>/article.md --manifest <dir>/assets/image-manifest.json
-   python .agents/skills/blog-writer/scripts/coverage_check.py <dir>/<notes> <dir>/article.md [--skip-heading 索引]
-   ```
-   Fix every `verify_article.py` warning. For each coverage item, either add
-   it or note why it is left out (reworded, meta-commentary); keep these
-   notes for the review responses. Then read the draft once against this list,
-   which is what reviewers flagged most often:
-   - the same content explained in full twice (keep one, point to it);
-   - a term defined two different ways, or a key metric/acronym used before a
-     brief plain-language gloss (even if the notes define it later; keep the
-     gloss grounded in the notes without inventing facts);
-   - a point tagged `（推論）` in a later section that is mentioned earlier
-     without the tag;
-   - a pointer to a section by anything other than its exact heading;
-   - a claim with no concrete example; an A/B contrast left as prose;
-   - the same hedge or opener repeated 3+ times;
-   - a "paper doesn't say" gap stated in full both in place and in the
-     limitations section (see `writing-style.md`, Provenance);
-   - pipeline words in reader-facing text (筆記、筆記作者、筆記未載明): the
-     reader has no notes; write 本文 / 本文作者, or drop it;
-   - a sentence you added to explain something (e.g. why two methods give
-     different numbers) that names a cause the notes don't state.
+### Stage 1: Narrative-First Exhaustive Drafting
 
-   When fixing a Reviewer A finding by *adding* an explanation, keep it to
-   what the notes say; the final fidelity check most often catches exactly
-   these added sentences.
+Write the full draft following `references/writer-reviewer-spec.md`,
+`references/writing-style.md`, and `references/figure-map-schema.md`:
 
-5. **Review, in two phases.** Both reviewers are fresh subagents with no
-   memory of this conversation, given file paths and the prompts in
-   `references/reviewer-prompts.md`. Never paste the article into a prompt.
+- **Use the Four-Beat Teaching Rhythm** for every non-trivial mechanism:
+  1. *Motivation*: what problem forces this design?
+  2. *Intuition*: plain-language mental model before symbols.
+  3. *Exact mechanism*: full technical detail and LaTeX formulas (never raw
+     symbols in prose/tables; never `$$...$$` inside list items).
+  4. *Concrete grounding*: worked numerical example or concrete scenario right
+     there, plus guided reading of any supporting figure/table.
+- **Keep one authoritative home per concept**: never explain the same point in
+  full twice, and avoid forcing readers to jump forward/backward. When a rare
+  cross-reference is genuinely helpful, use exact heading syntax `〈heading〉`,
+  never relative words (`上一節` / `下一節`).
+- **Integrate visuals actively**: set up *what question* each figure/table
+  answers before embedding it, and unpack *how to read it* and *what stands
+  out* right after. Never dump two visuals back-to-back with no commentary.
+- **No Hugo front matter or shortcodes.** Pure, platform-neutral Markdown.
 
-   - **Phase 1, Reviewer B (fidelity), up to 3 rounds.** Round 1 reads the
-     notes, the article and the coverage report. Stop on
-     `FIDELITY_APPROVED_NO_CHANGES`. After this phase the content is settled.
-   - **Phase 2, Reviewer A (readability), up to 3 rounds,** a new subagent.
-     Round 1 reads the whole article (it must meet the text cold). Stop on
-     `REVIEW_APPROVED_NO_CHANGES`.
-   - **Final fidelity check,** only if a change for A deleted or reworded a
-     fact: one delta for all of A's rounds, sent to B. It doesn't count
-     toward B's 3 rounds.
+### Stage 2: Mechanical Self-Check
 
-   **Later rounds read a delta, not the article.** Before editing, copy
-   `article.md` to the scratchpad (`article.r<N>.md`). After editing, write a
-   responses file (one line per finding: `B3 fixed, see change C`, or why it
-   was left, and for every deletion where that content now lives), then:
-   ```bash
-   python .agents/skills/blog-writer/scripts/make_delta.py <scratch>/article.r<N>.md <dir>/article.md \
-     --out <scratch>/delta.r<N>.md --responses <scratch>/responses.r<N>.md \
-     --manifest <dir>/assets/image-manifest.json [--notes <dir>/<notes>]
-   ```
-   Resume the same reviewer with `SendMessage` and the delta path. The
-   script marks the delta FULL RE-READ NEEDED when more than 30% of
-   paragraphs changed or a `##` section was added, removed, renamed or moved;
-   the reviewer then reads the whole article. Pass `--notes` for B's deltas.
+Run both scripts from the repo root using `uv run python`:
 
-   **When the reviewers pull in opposite directions,** B wins on what the
-   article says and A wins on how and where it says it. Merging duplicates is
-   fine as long as the content keeps one full home; that is not an omission.
+```bash
+uv run python .agents/skills/blog-writer/scripts/verify_article.py <dir>/article.md --manifest <dir>/assets/image-manifest.json
+uv run python .agents/skills/blog-writer/scripts/coverage_check.py <dir>/<notes> <dir>/article.md [--skip-heading 索引]
+```
 
-   **Stopping early:** if a round's remaining items are a few small,
-   mechanical fixes, apply them and stop instead of spending another round,
-   and say so in the PR Notes. After 3 rounds, keep the latest version.
+- Fix **every** error and warning from `verify_article.py`.
+- Inspect every item reported by `coverage_check.py`: either integrate it into
+  the article or record a one-line reason why it was intentionally omitted
+  (e.g., reworded as Chinese units, note-taking meta-commentary). Save the
+  coverage output to a scratch file for Reviewer B.
 
-   If no subagent tool is reachable, do each review yourself from a fresh
-   read of the files, with the same prompts and verdicts, and state the
-   deviation in the report.
+### Stage 3: High-Signal Dual Review
 
-6. **Verify.** `verify_article.py` passes (omit `--manifest` for the
-   `NO-MANIFEST` case).
+Launch two independent, fresh subagents (zero shared conversation history) with
+**file paths only** — never paste the article or notes into a prompt. Use the
+exact prompts in `references/reviewer-prompts.md`.
 
-## Definition of done
+- **Phase 1 — Reviewer B (Fidelity & Zero-Loss Auditor), up to 3 rounds.**
+  - Round 1 reads: `<notes>`, `<article.md>`, and `<coverage.txt>`.
+  - Guards completeness, factual accuracy, and honest epistemic boundaries —
+    while explicitly welcoming narrative restructuring, inline concept folding,
+    and plain-language teaching bridges grounded in the notes.
+  - Stops on `FIDELITY_APPROVED_NO_CHANGES`.
+- **Phase 2 — Reviewer A (Cold-Reader Comprehension & Craft Editor), up to 3
+  rounds** (a brand-new subagent).
+  - Round 1 reads: `<article.md>` **only** (never notes, PDF, or manifest).
+  - Evaluates pure human comprehension: linear flow without jumping, intuition
+    before math, concrete examples, guided visual reading, and natural
+    Taiwanese engineering voice.
+  - Stops on `REVIEW_APPROVED_NO_CHANGES`.
+- **Final Fidelity Check** (only if edits for Reviewer A deleted or altered any
+  fact, number, caveat, or example): generate one combined delta from the
+  B-approved version to the final version and send it to Reviewer B. (Does not
+  count against B's 3 rounds.)
 
-- `article.md` passed both reviews (or their rounds ran out), reflects the
-  notes honestly (caveats included) and keeps their substance.
-- Every body image `src` is a manifest `id` the notes mention (or the file
-  carries the `NO-MANIFEST` note), the `figure-map` is valid and complete, and
-  there is no Hugo syntax. `verify_article.py` passes.
-- The topic is moved and the task finished per the repo `AGENTS.md`. The PR
-  Notes list: rounds per reviewer and any early stop; coverage items left out
-  on purpose, with reasons; rebuilt non-text elements from step 1; unreferenced
-  manifest entries; a paper with no source link.
+**Delta workflow for Round 2+:** Before editing, copy `article.md` to
+`<scratch>/article.r<N>.md`. After editing, write `<scratch>/responses.r<N>.md`
+(one line per finding: `B3 fixed, see Change C`, or why kept, and where any
+deleted content moved), then run:
+
+```bash
+uv run python .agents/skills/blog-writer/scripts/make_delta.py \
+  <scratch>/article.r<N>.md <dir>/article.md \
+  --out <scratch>/delta.r<N>.md \
+  --responses <scratch>/responses.r<N>.md \
+  --manifest <dir>/assets/image-manifest.json \
+  [--notes <dir>/<notes>]
+```
+
+Resume the same reviewer subagent with the delta path. (If >30% of paragraphs
+or any `##` heading changed, `make_delta.py` automatically marks
+`FULL RE-READ NEEDED`.)
+
+**Tie-breaking:** Reviewer B governs *what facts are true and complete*;
+Reviewer A governs *how clearly and fluently they are organized and taught*.
+When fixing a Reviewer A readability issue by adding an explanation, stay
+strictly within what the notes support (or explicitly mark an illustrative
+example).
+
+**Early stop:** If a round leaves only minor mechanical tweaks, apply them and
+stop instead of burning another round, and note it in PR Notes.
+
+**Fallback if subagents are unavailable:** Perform each review yourself from a
+fresh read of the files using the same prompts and stop tokens, and note the
+deviation in your report.
+
+### Final Verification
+
+Re-run `verify_article.py` (omit `--manifest` only for `NO-MANIFEST` articles)
+and confirm zero errors and zero unaddressed warnings.
+
+## Definition of Done
+
+- `article.md` passed both reviewers (or reached round limit), preserves the
+  notes' full depth honestly, and reads smoothly from top to bottom without
+  Q&A-log fragmentation.
+- Every body image `src` is a valid manifest `id` mentioned in the notes (or
+  the `NO-MANIFEST` fallback is used consistently), `figure-map` is valid and
+  complete, and zero Hugo syntax is present. `verify_article.py` passes cleanly.
+- Topic is moved to `done/unpublished/<TopicDir>/`, manifest paths are updated
+  and verified with `verify_manifest.py`, and the PR is opened per `AGENTS.md`.
+- PR `## Notes` lists: review rounds per reviewer (and any early stop),
+  intentionally omitted coverage items with reasons, any reconstructed
+  non-text elements from the notes, unreferenced manifest entries, and whether
+  the paper lacked a source link.
 
 ## Files
 
@@ -176,12 +214,12 @@ Say which case applies when you report.
 blog-writer/
 ├── SKILL.md
 ├── references/
-│   ├── writer-reviewer-spec.md   writing-quality bar
-│   ├── reviewer-prompts.md       Reviewer B and A prompts, delta-round and final-check messages
-│   ├── figure-map-schema.md      image/table reference convention + figure-map schema
-│   └── writing-style.md          Traditional Chinese (Taiwan) voice guide
+│   ├── writer-reviewer-spec.md   pedagogical architecture & quality bar
+│   ├── writing-style.md          Taiwanese engineering voice, LaTeX & provenance
+│   ├── figure-map-schema.md      visual integration rules + figure-map JSON schema
+│   └── reviewer-prompts.md       Reviewer B & A prompts, delta & final-check templates
 └── scripts/
-    ├── verify_article.py         structural/format checks
-    ├── coverage_check.py         notes numbers/terms missing from the article
-    └── make_delta.py             delta file for a reviewer's later rounds
+    ├── verify_article.py         structural, formatting, LaTeX & anti-pattern checks
+    ├── coverage_check.py         notes numbers/terms missing from article.md
+    └── make_delta.py             paragraph-level delta generator for review round 2+
 ```

@@ -1,20 +1,15 @@
-# Voice guide: 台灣繁體中文，讀起來像工程師寫的，不像 AI 生成的
+# Voice Guide: 台灣繁體中文工程師寫作風格
 
-The concrete "how" behind `SKILL.md`'s hard rules 2 and 3. Read it before
-drafting; style is easier to get right from the first sentence than to
-retrofit.
+The concrete craft guide behind `SKILL.md` Rules 2, 3, and 5. Write directly in
+Traditional Chinese from the first sentence — **never draft in English and
+translate**, because translated prose drags English clause structure and stiff
+rhythm along with it.
 
-**Write directly in Chinese. Don't draft in English and translate.**
-Translating a finished English draft drags English sentence rhythm along even
-when every word is right. Think through the arc, then write each section in
-Chinese from the start.
+## 1. Terminology: Taiwan Usage (台灣科技社群慣用語)
 
-## Terminology: Taiwan usage, not PRC usage
+Use the words a Taiwanese AI/software engineer naturally reaches for (avoid → use):
 
-Translate the paper's English terms with the word a Taiwanese engineer would
-reach for (avoid → use):
-
-| Avoid | Use |
+| Avoid (PRC / Mainland) | Use (Taiwan) |
 |---|---|
 | 软件 / 硬件 | 軟體 / 硬體 |
 | 程序 (code) | 程式 |
@@ -32,167 +27,110 @@ reach for (avoid → use):
 | 视频 | 影片 |
 | 文件 (a file) | 檔案 |
 | 默认 | 預設 |
-| 优化 | 優化 (check no simplified variant slipped in) |
+| 优化 | 優化 |
 | 串行 | 循序 / 依序 |
 | 端到端 | 端對端 |
 | 並行 | 平行 |
 | 調用 | 呼叫 |
+| 走查 | 逐步試算 / 逐步演算 |
+| 魯棒性 | 穩健性 / 強健性 |
+| 泛化 (excessive) | 泛化 / 遷移（依語境） |
 
-Also avoid mainland-flavored wording such as 走查 (use 逐步試算 / 逐步演算).
-If a term feels like it came from a Simplified-Chinese tech doc, look for the
-Taiwan-community equivalent (iThome, Taiwanese Medium posts). Keep one spelling
-per word across the article (暴露, 占).
+- Keep **one consistent spelling** across the entire article (`占` vs `佔`, `裡`
+  vs `裏`, `著` vs `着`). `verify_article.py` checks this automatically.
+- **Full-width punctuation** in Chinese prose (`，。；：？！「」『』`), including
+  headings and table cells. Exceptions: digit-to-digit thousands separators
+  (`4,000`), English quotes, inline code, LaTeX, and URLs.
+- **Zero pipeline jargon** in reader-facing text: never write `筆記`、`筆記作者`、
+  `筆記未載明`、`這份筆記`. The reader has no notes — write `本文` / `論文並未交代`
+  or drop the meta-reference altogether.
 
-Use full-width punctuation in Chinese prose (，。；：？！「」『』), including
-headings and table cells. Semicolons and colons are the ones that slip through
-half-width. Exceptions: a digit-to-digit thousands separator (`4,000`), and
-punctuation inside an English quote, inline code or URL.
+## 2. Natural Taiwanese Engineer Voice (Anti-AI-Slop)
 
-## Sentence and paragraph rhythm
+Aim for the tone of a senior engineer explaining a paper clearly to a smart
+colleague over coffee: direct, insightful, precise, and unpretentious.
 
-Avoid these recognizable AI tics:
+Avoid recognizable AI writing tics:
+- **Filler openers & empty transitions**: 值得注意的是、毫無疑問、眾所周知、不可否認、
+  總而言之、綜上所述. If a sentence works without it, delete it.
+- **Tour-guide narration**: 讓我們一起來看看、接下來我們將深入探討、本文將帶您一探究竟.
+  Just state the next idea directly.
+- **Formulaic enumeration** (`首先……其次……再者……最後……`) in running prose. Use
+  an actual numbered/bulleted list when listing steps.
+- **Em-dash (`——`) addiction**: occasional use is fine, but don't glue every
+  second sentence together with `——`. Use a colon, parentheses, or a clean
+  period instead.
+- **Uniform sentence length**: mix crisp short sentences that land an insight
+  with longer sentences that walk through a causal chain.
+- **Over-bolding**: bold a term's first introduction or a genuinely
+  load-bearing takeaway, not every paragraph.
+- **Cross-document template repetition**: don't open every `##`/`###` with the
+  same move (e.g., always a rhetorical question or always `先講結論：`), and
+  don't end every section with the same closing tagline. Vary the rhythm.
+- **Idiomatic precision**: an occasional natural phrase (`說白了`、`白話來說`、
+  `這裡的眉角在於`、`踩雷`、`老實說`) brings warmth — 2–3 across a long article
+  is plenty; don't overdo it.
 
-- **Uniform medium-length sentences.** Mix short sentences that land a point
-  with longer ones that walk through a mechanism.
-- **The em-dash (——) as universal glue.** Occasional is fine; use parentheses,
-  a colon, or a new sentence otherwise.
-- **Formulaic enumeration** ("首先...其次...再者...最後...") in running prose.
-  Fine for an actual list.
-- **Filler transitions**: 值得注意的是、毫無疑問、眾所周知、不可否認、總而言之. If the
-  sentence works without it, delete it.
-- **Restating the same point twice in a row** ("這意味著 X。換句話說，X。").
-- **Over-bolding.** Bold a term's first introduction or a genuinely
-  load-bearing point, not every paragraph.
-- **Tour-guide narration** ("讓我們一起來看看", "接下來我們將深入探討"). State
-  things; don't announce that you're about to.
+## 3. Paragraph Rhythm & Teaching Flow
 
-## Formal definitions and symbols: LaTeX
+- **Lead with the point, then unpack.** Open each paragraph or subsection with
+  its core claim or intuition so a scanning reader immediately knows where it's
+  going.
+- **Keep paragraphs focused (typically 2–4 sentences),** but **never sacrifice
+  clarity to hit a rigid character cap.** When walking through a causal chain
+  or a concrete example, let the explanation breathe naturally; split only when
+  a paragraph starts doing two different jobs.
+- **Re-anchor terms that resurface much later** with a brief reminder
+  (`……（也就是前面提過的 XX 機制）……`), so the reader never has to scroll back.
+- **Introduce terms before using them**: if a metric (`mIoU`, `pp`), acronym, or
+  concept hasn't appeared yet, give a quick plain-language gloss right at first
+  use.
+- **Cross-section pointers**: prefer self-contained linear flow so pointers are
+  rare. When you genuinely need to point to another section, use its **exact
+  heading** in angle brackets `〈heading〉` — never relative pointers (`上一節`,
+  `下一節`, `前一節`), which break whenever sections move.
 
-A genuine formal definition (named variables, `=`, set/operator notation like
-`A(T) = {r} ∪ {...}`) is LaTeX, `$...$` inline or `$$...$$` as a block, not a
-plain-text code fence. It is standard notation, not platform syntax, and Step 3
-only has to swap delimiters for the site's math renderer.
+## 4. Provenance Without Robotic Tag Spam
 
-The rule covers **every symbol, wherever it appears**; the usual miss is the
-scattered inline reference. "策略 π_{t+1}。" ships raw LaTeX source into the
-prose; `V^0`, `π^m`, `β1`, `M-1`, `10^15` read the same way. Table cells and
-headers count (`分數 s_v`, `k*=3`, a `分數 V` column header). **Convert
-completely**: a raw symbol next to a converted one looks worse than leaving the
-whole sentence alone, so when a sentence gets any math, sweep all of it, single
-capitals (`W`, `M`, `C`, `N`) included. Don't use a bare `$` for currency
-(`$1.20` reads as a math delimiter); write 美元.
+Honesty about what comes from the paper vs. what is inferred or illustrative is
+mandatory — **how** you express it makes the difference between a readable
+essay and a legal transcript:
 
-**Keep `$$...$$` display blocks out of list items.** A formula tucked under a
-bullet is the one shape Step 3 can't convert mechanically. Finish the list,
-then put each display formula on its own line at the top level, blank lines
-around it, with a lead-in sentence.
+- **Weave provenance naturally into Chinese prose** instead of stamping
+  `（推論）` / `（自編）` / `（一般知識）` onto every sentence:
+  - *Instead of:* `為什麼固定乘 10 論文未說明。放大倍數用來撐開 softmax（推論）。`
+  - *Write:* `論文沒有解釋為什麼固定乘以 10，合理的推斷是為了把數值拉開，讓後續的 softmax 更容易拉出差距。`
+  - *Instead of:* `例（自編，10 格）：...` repeated 6 times
+  - *Write:* `為了看懂這條公式怎麼算，我們假設一個 10 格的簡化例子（以下數字為說明用，非論文實測數據）：……` — and when reusing the same running example later, simply say `沿用前面那組 10 格的例子`.
+- **Keep gaps in one home:** if a "the paper doesn't say" caveat matters right
+  where a mechanism is explained, state it cleanly right there (`論文並未公開這個超參數的挑選依據`); put broader experimental/scope blind spots in the
+  Limitations section. Do **not** state the same gap in full twice, and do
+  **not** build a mechanical pointer-only table just to re-index gaps already
+  mentioned inline.
+- **Vary phrasing naturally** (`論文並未交代`、`原文沒有說明`、`這裡沒有給出實驗對照`)
+  so no single phrase repeats like a broken record.
 
-Reserve code fences for what is procedural: a round-by-round trace with real
-numbers, or literal code. A fence of `r = 根節點, ...` is a formula in a code
-block costume, and a reader's eye skips it. When a walkthrough mixes both,
-split them: LaTeX for the definition, a fence (or numbered list) for the trace.
-Put prose explanations of a code block's comments in the sentence above it
-rather than as `#` lines at column 0.
+## 5. Formal Definitions, Math Symbols & Code Blocks (LaTeX)
 
-## Structural readability
+Step 3 in the Hugo repo converts `$...$` and `$$...$$` delimiters mechanically.
+Every raw symbol left outside `$...$` ships broken to the live site.
 
-Correct, well-voiced prose can still be hard to follow. Mechanical checks:
-
-- **One idea per paragraph, 2-3 sentences, point first.** A paragraph past
-  ~150 字 is usually doing too much; split it.
-- **Don't let the opening stall.** Get to the first concrete claim quickly.
-- **Re-anchor terms that resurface much later** with a short parenthetical
-  ("...（也就是前面提到的 XXX）...").
-- **Explain a term before using it**, even a common one (pp, 信賴區間, 快取) if
-  the reader hasn't met it yet.
-- **Every abstract mechanism gets one concrete example**: a number, a
-  before/after, a situation an engineer recognizes.
-- **A/B comparisons go in a table or parallel bullets**, not running prose.
-- **Heading shape** (one `#`, 前言/結論, themes at `##` with `###`
-  sub-topics) is in `SKILL.md`, step 3.
-- **One home per explanation.** If a recap section and a deep-dive section
-  cover the same concept, explain it fully in one and point to it from the
-  other in a line.
-- **Point at sections by their exact heading,** written as 〈heading〉, never
-  as 下一節 / 上一節 / 前一節 (sections move during review, relative pointers
-  don't follow). Visuals are referred to by the article's own 表 N / 圖 N.
-  `verify_article.py` checks both.
-
-## Provenance: paper fact, inference, made-up example
-
-Notes often tag where a statement comes from: the paper, the note-taker's own
-inference, a made-up example, or something the paper leaves unclear. Keep
-every tag, because a reader must be able to tell what the paper showed from
-what someone guessed. But one tag per sentence, phrased the same way each
-time, turns into a refrain ("我的推論", "論文沒講清楚" a dozen times).
-
-- Say once in `## 前言` how the article marks these, e.g. 「文中標（推論）的
-  是筆記作者的推測，標（自編）的是為了說明自己舉的例子，其餘都是論文內容。」
-- In the body, use those short parenthetical tags, and only on the inference
-  or example itself, not on the sentences around it.
-- Give each "the paper doesn't say" gap one home. Keep it in place when the
-  surrounding explanation needs it; otherwise put it only in the limitations
-  section. The limitations section then states in full only the gaps that
-  live nowhere else, plus a short pointer table (留白 → 〈section〉) for the
-  rest, and the 前言 describes that split accurately. Vary the wording
-  (論文沒說明／並未交代／不清楚) so no single phrase repeats a dozen times.
-
-## Cross-document structural repetition
-
-Some failures only show zoomed out: the same structural move repeated until it
-reads as a template. Skim the finished draft for:
-
-- every blockquote/aside opening or closing the same way, 3+ times;
-- every section ending on the same kind of line (e.g. always "...脫離這篇論文也
-  成立"; once is a callback, four times is a template);
-- every H2/H3 opening with the same sentence shape (always a rhetorical
-  question, always "先講結論：...");
-- a closing "lessons" list that restates earlier points in identical words
-  instead of compressing them.
-
-One or two repeats is style; three or more is the pattern doing the writing.
-Vary the move, not just the vocabulary.
-
-## Keeping a long, complete article navigable
-
-Per hard rule 5 the article keeps nearly everything in the notes, so length is
-expected. Make it navigable, not short:
-
-- **Give tangential-but-valuable material its own headed section** rather than a
-  footnote-sized aside, so a reader who wants only the paper can skip it by its
-  title.
-- **Open a long section with a short lead-in** ("30秒版本" style) saying what
-  the reader is about to get.
-- **Use blockquotes for asides, caveats and "the notes flagged this as
-  uncertain" callouts.**
-- **Keep worked examples intact.** A step-by-step walkthrough with real numbers
-  teaches better than a summary and is the first thing tempting to cut; compress
-  the prose around it instead.
-- **Use tables for anything the notes already structured as one,** and promote
-  dense contrast paragraphs to tables.
-- **Use `---` breaks and sub-headings** between major movements.
-- **Hang everything on a narrative spine** (see `writer-reviewer-spec.md`) rather
-  than appending in note order.
-- **Reference sections (concept deep-dives, a glossary, limitations) sit
-  before `## 結論`,** so the recap comes right after the material it
-  recaps, not after 100 lines of reference.
-
-## The natural voice
-
-- Direct, a little conversational, still precise: a senior engineer explaining
-  something to a colleague. A phrase like 說白了、白話一點來說、老實說、這裡的眉角是、
-  踩雷 now and then is good; one or two per article is plenty.
-- State a claim, then ground it at once in a number, mechanism or example.
-- Framing a section around a problem an engineer has hit is good, once or twice
-  per article, not as a template at every section top.
-- Plain about limitations: "這裡有個很現實的限制" beats "值得注意的是，這可能存在某些
-  潛在的限制".
-
-## Self-check before finishing a draft
-
-- Read a paragraph out loud (mentally): a person talking to a colleague, or a
-  characterless summary?
-- Scan for the tics above (em-dash density, enumeration, filler, over-bolding);
-  a paragraph with more than one gets rewritten.
-- Check the terminology table against the most frequent nouns, since a wrong
-  term compounds.
+- **Every formal equation and every math symbol — wherever it appears — uses
+  LaTeX (`$...$` inline, `$$...$$` display block).**
+  - Prose AND table cells/headers count: write `分數 $s_v$`、`$k^* = 3$`、
+    `$10^{15}$`、`$\pi_{t+1}$`、`$\beta_1$` — never raw `s_v`、`π_{t+1}`、
+    `10^15`、`k*=3`.
+  - **Sweep the whole sentence**: if a sentence uses math, wrap single-letter
+    variables (`$W$`, `$M$`, `$K$`, `$N$`, `$b$`, `$p_i$`) consistently so raw
+    and rendered math never sit side by side.
+  - **Never use bare `$` for currency** (`$1.20` triggers math parsing); write
+    `1.20 美元`.
+  - **Keep `$$...$$` display blocks at top level — NEVER inside list items.**
+    A display formula indented under `- ` or `1. ` breaks Step 3's mechanical
+    converter. Close the list, leave a blank line, put `$$...$$` at column 0
+    with blank lines around it, and lead into it with a sentence.
+- **Code fences are for procedural traces, prompts, or real code — never
+  disguised formulas.** If a walkthrough has both a formal definition and a
+  step-by-step trace with real numbers, put the definition in LaTeX and the
+  trace in a code block (or clean Markdown table). Explain what a code block
+  shows in the sentence above it rather than cramming prose into `#` comments.
