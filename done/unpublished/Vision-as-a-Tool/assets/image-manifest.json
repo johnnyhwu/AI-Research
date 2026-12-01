@@ -1,0 +1,231 @@
+{
+  "source_pdf": "done/unpublished/Vision-as-a-Tool/2611.17797v1.pdf",
+  "generated_by": "pdf-figure-table-parser skill (pymupdf caption-anchored region render)",
+  "images": [
+    {
+      "id": "img-001",
+      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-001.png",
+      "type": "figure",
+      "page": 1,
+      "caption": "Figure 1. Overview of VHarness, an instantiation of the Vision-as-a-Tool (VaaT) paradigm. Given a target visual input across",
+      "nearby_text": "ntroduce the Vision- as-a-Tool (VaaT) paradigm for multimodal agentic cod- ing (Figure 1). Rather than relying on the agent’s intrin- sic vision or ﬁxed task-speciﬁc perception designs, VaaT reframes an external MLLM as general-purpose visual util- ities through a uniﬁed interface. Within this parad",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-002",
+      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-002.png",
+      "type": "figure",
+      "page": 4,
+      "caption": "Figure 2. Qualitative comparisons across Image-to-HTML, Image-to-SVG, and Image-to-3D tasks. From left to right, we show the",
+      "nearby_text": "Qualitative Analysis. Figure 2 presents qualitative com- parisons between the baseline and VHarness across all three tasks. In Image-to-HTML, the baseline fails to cap- ture the circular text-wrapping layout and collapses into a rigid vertica",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-003",
+      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-003.png",
+      "type": "table",
+      "page": 5,
+      "caption": "Table 1. Quantitative comparison of ﬁnal rendered artifacts with (w/) and without (w/o) VHarness across Image-to-HTML, Image-to-",
+      "nearby_text": "ollowing the ofﬁcial eval- uation protocol of 3DCodeBench [7]. As summarized in Table 1, we evaluate Image-to-HTML and Image-to-SVG with the 2D perceptual and structural metrics, while addi- tionally incorporating the 3D geometric metrics for Image- to-3D (see Appendix B for hyperparameter conﬁgurat",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-004",
+      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-004.png",
+      "type": "figure",
+      "page": 7,
+      "caption": "Figure 3. Illustrative examples of the ﬁve atomic actions in VHarness across Image-to-HTML, Image-to-SVG, and Image-to-3D",
+      "nearby_text": "As shown in Figure 3, we present VHarness as a represen- tative instantiation of the VaaT paradigm that implements external visual utilities using a general-purpose MLLM. Rather than designing task-speciﬁc perception pipelines, VHar",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-005",
+      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-005.png",
+      "type": "table",
+      "page": 7,
+      "caption": "Table 2. Ablation study with GPT-6-astra on the Image-to-SVG",
+      "nearby_text": "As shown in Table 2, the GPT-6-astra baseline (w/o VHarness) already surpasses all models and conﬁgu- rations in Table 1(b) across every metric, reﬂecting its stronger intrinsic vision. Even at this frontier perceptual level, equipp",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-006",
+      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-006.png",
+      "type": "figure",
+      "page": 7,
+      "caption": "Figure 4. Reﬁnement trajectories of GPT-5.6-sol with DINOv2",
+      "nearby_text": "To analyze how VHarness improves code quality across render cycles, Figure 4 shows that VHarness achieves higher DINOv2 scores at matched early render iterations and continues improving after the baseline terminates. Ap- pendix C provides additional models, metrics with analy- sis.",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-007",
+      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-007.png",
+      "type": "table",
+      "page": 7,
+      "caption": "Table 3. Ablation study on replacing the ﬁve atomic actions with a",
+      "nearby_text": "sistency just like it uses stan- dard bash utilities. Consequently, as shown in Table 3,",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-008",
+      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-008.png",
+      "type": "figure",
+      "page": 12,
+      "caption": "Figure 5. Examples of workspace inputs provided to the coding agent in Image-to-HTML. For each test case, the workspace",
+      "nearby_text": null,
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-009",
+      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-009.png",
+      "type": "figure",
+      "page": 13,
+      "caption": "Figure 6. Representative benchmark test cases for Image-to-HTML (top) and Image-to-SVG (bottom).",
+      "nearby_text": "ebpages, ed- itorial magazines, promotional posters, and presen- tation slides (Figure 6, top). Cases are selected by structural complexity, prioritizing non-trivial read- ing ﬂows, multi-column asymmetric grids, dense ty- pographic hierarchies, and irregular text wrapping. Non-textual visual assets",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-010",
+      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-010.png",
+      "type": "figure",
+      "page": 14,
+      "caption": "Figure 7. Representative benchmark test cases in 3DCodeBench.",
+      "nearby_text": null,
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-011",
+      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-011.png",
+      "type": "figure",
+      "page": 14,
+      "caption": "Figure 8. Input-output examples of the ﬁve atomic visual actions (transcribe, grep, inspect, align, and diff) implemented",
+      "nearby_text": null,
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-012",
+      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-012.png",
+      "type": "figure",
+      "page": 15,
+      "caption": "Figure 9. Exact backend prompts for the single-image perception actions (grep, and inspect).",
+      "nearby_text": null,
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-013",
+      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-013.png",
+      "type": "figure",
+      "page": 16,
+      "caption": "Figure 10. Exact backend prompts for the artifact veriﬁcation actions (align, transcribe and diff).",
+      "nearby_text": null,
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-014",
+      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-014.png",
+      "type": "figure",
+      "page": 17,
+      "caption": "Figure 11. Exact skill instructions for the w/o VHarness baseline on Image-to-HTML and Image-to-SVG.",
+      "nearby_text": null,
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-015",
+      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-015.png",
+      "type": "figure",
+      "page": 18,
+      "caption": "Figure 12. Exact skill instructions for the w/o VHarness baseline on Image-to-3D.",
+      "nearby_text": null,
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-016",
+      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-016.png",
+      "type": "figure",
+      "page": 19,
+      "caption": "Figure 13. Complete skill instructions for the Freestyle ablation on Image-to-HTML.",
+      "nearby_text": null,
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-017",
+      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-017.png",
+      "type": "figure",
+      "page": 20,
+      "caption": "Figure 14. Complete skill instructions for the Freestyle ablation on Image-to-3D.",
+      "nearby_text": null,
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-018",
+      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-018.png",
+      "type": "table",
+      "page": 22,
+      "caption": "Table 4. Summary of model conﬁgurations and inference hyperparameters across the main experiments and ablation study. All coding",
+      "nearby_text": "s (with automatic context compaction enabled for long multi-turn trajectories). Table 4 summarizes the model con- ﬁgurations and inference hyperparameters used in our main experiments and same-model ablation study.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-019",
+      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-019.png",
+      "type": "table",
+      "page": 23,
+      "caption": "Table 5. Average recorded output tokens per case by the coding agent Pθ across Image-to-HTML, Image-to-SVG, and Image-to-3D.",
+      "nearby_text": "Table 5 reports the average output token consumption per case by the coding agent Pθ. Importantly, neither w/o VHarness nor w/ VHarness imposes a minimum iter- ation count or forced token budget; both terminate once the",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-020",
+      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-020.png",
+      "type": "figure",
+      "page": 23,
+      "caption": "Figure 15. Atomic action invocation distributions across tasks. Proportions are computed by normalizing the average per-case call",
+      "nearby_text": "Table 6 and Figure 15 break down the atomic action invoca- tions of the text-only agent GLM-5.2 across tasks, while Ta- ble 7 compares native harness tool calls against total VHar- ness actions across all evaluated models.",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-021",
+      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-021.png",
+      "type": "table",
+      "page": 23,
+      "caption": "Table 6. Average number of atomic visual action calls per case invoked by the text-only coding agent GLM-5.2 under VHarness across",
+      "nearby_text": "Table 6 and Figure 15 break down the atomic action invoca- tions of the text-only agent GLM-5.2 across tasks, while Ta- ble 7 compares native harness tool calls against total VHar- ness actions across all evaluated model",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-022",
+      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-022.png",
+      "type": "table",
+      "page": 24,
+      "caption": "Table 7. Average per-case invocations of native harness tools (Read, Bash, Write, Edit, and Other) and total VHarness atomic visual actions across Image-to-HTML, Image-to-SVG, and Image-to-3D. Other includes task-management and MCP resource tools.",
+      "nearby_text": null,
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-023",
+      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-023.png",
+      "type": "table",
+      "page": 25,
+      "caption": "Table 8. Quantitative comparison on the same 50 cases evaluation testset. GPT-5.5 and GPT-5.6-sol are evaluated with (w/) and without (w/o) VHarness on all 50 cases per task. Arrows indicate the preferred direction for each metric, and bold marks the best displayed result in each column.",
+      "nearby_text": "ses. To provide a strictly aligned comparison on the exact same test instances, Table 8 re- ports the results of GPT-5.5, GPT-5.6-sol, and GLM-5.2 on this shared 50-case subset, where all relative rankings and conclusions from the main text hold consistently.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-024",
+      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-024.png",
+      "type": "figure",
+      "page": 26,
+      "caption": "Figure 16. Cross-model and cross-metric reﬁnement trajectories on Image-to-3D. We plot DINOv2 (left) and global SSIM (right)",
+      "nearby_text": "Figure 16 tracks the mean DINOv2 and global SSIM scores on Image-to-3D for GPT-5.5 and GPT-5.6-sol, where dashed horizontal lines extend the w/o VHarness scores after early termination. Across all four plots, w/ VHarness",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-025",
+      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-025.png",
+      "type": "figure",
+      "page": 27,
+      "caption": "Figure 17. Multi-step reﬁnement trajectories of the text-only coding agent GLM-5.2 with VHarness on Image-to-HTML (top) and",
+      "nearby_text": "Figure 17 visualizes multi-step reﬁnement trajectories of the text-only agent GLM-5.2 with VHarness on Image-to- HTML (Case 079, top) and Image-to-SVG (Case 021, bot- tom). Moving from the initial draft (Render #1) to th",
+      "parser_confidence": "high"
+    }
+  ]
+}
