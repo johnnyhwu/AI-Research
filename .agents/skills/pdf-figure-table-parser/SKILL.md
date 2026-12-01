@@ -20,7 +20,9 @@ content leaks into Step 2:
 - **Render zoom & pixel-width range**: e.g., `Render zoom 6.8x`, widths `1580–3410 px`
 - **Flags & overrides used**: exact CLI flags (`--min-caption-width`, `--crop-*-override`, `--tables-caption-above`)
 - **Low-confidence crops**: list of `id`s with `parser_confidence: low` and brief reason (e.g., ruleless table, qualitative case-study prose)
-- **Visual check & verification status**: whether thumbnail subagent check passed and `verify_manifest.py` passed.
+- **Visual check & verification status**: confirm the thumbnail subagent check
+  ran on the **final** build (after all `--crop-*-override` rebuilds — never
+  stale thumbnails from an earlier pass) and `verify_manifest.py` passed.
 
 ## Why PyMuPDF and no ML parser
 
@@ -107,7 +109,12 @@ Blind spots that no automated check catches:
    bottom). Rebuild once with all overrides together; the edge checks re-run
    on manual values too.
 
-5. **Visual check** when any blind spot above applies (usually it does).
+5. **Visual check (must run on the final build)** when any blind spot above
+   applies (usually it does). If you apply `--crop-*-override` flags and
+   rebuild *after* an earlier thumbnail check, regenerate thumbnails with
+   `make_review_thumbs.py` and re-run the thumbnail subagent check on the final
+   build before finishing — never sign off using stale thumbnails from a
+   pre-override pass.
 
 6. **Verify** (also after any hand edit of the manifest):
    ```bash

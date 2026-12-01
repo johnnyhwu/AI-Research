@@ -102,11 +102,18 @@ essay and a legal transcript:
   - *Write:* `論文沒有解釋為什麼固定乘以 10，合理的推斷是為了把數值拉開，讓後續的 softmax 更容易拉出差距。`
   - *Instead of:* `例（自編，10 格）：...` repeated 6 times
   - *Write:* `為了看懂這條公式怎麼算，我們假設一個 10 格的簡化例子（以下數字為說明用，非論文實測數據）：……` — and when reusing the same running example later, simply say `沿用前面那組 10 格的例子`.
-- **Keep gaps in one home:** if a "the paper doesn't say" caveat matters right
-  where a mechanism is explained, state it cleanly right there (`論文並未公開這個超參數的挑選依據`); put broader experimental/scope blind spots in the
-  Limitations section. Do **not** state the same gap in full twice, and do
-  **not** build a mechanical pointer-only table just to re-index gaps already
-  mentioned inline.
+- **Clear boundary for "one home per gap" (inline vs. Limitations):**
+  - *Keep inline* (right where the mechanism or experiment is discussed) **only**
+    when the reader needs that caveat immediately to avoid misunderstanding the
+    mechanism or over-interpreting a number (e.g., 「論文並未說明為什麼固定乘以
+    10」「具體的停止條件原文沒有定義」).
+  - *Consolidate in `## 限制與還沒回答的問題`* for broader scope, evaluation,
+    cost, or reproducibility blind spots that span the whole paper.
+  - *Never* state the same gap in full twice, and *never* append a mechanical
+    pointer-only index table just to re-list inline gaps. If an inline gap is
+    genuinely part of a thematic checklist in Limitations (such as a
+    reproducibility list), mention it in a single short callback line (e.g.,
+    「停止條件未明確定義（見〈什麼時候停止〉）」) rather than re-explaining it.
 - **Vary phrasing naturally** (`論文並未交代`、`原文沒有說明`、`這裡沒有給出實驗對照`)
   so no single phrase repeats like a broken record.
 

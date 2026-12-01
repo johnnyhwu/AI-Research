@@ -116,6 +116,12 @@ Write the full draft following `references/writer-reviewer-spec.md`,
 - **Integrate visuals actively**: set up *what question* each figure/table
   answers before embedding it, and unpack *how to read it* and *what stands
   out* right after. Never dump two visuals back-to-back with no commentary.
+- **Verify derived arithmetic**: whenever the notes compute a derived number
+  (difference, ratio, percentage, total, or unit conversion) from raw numbers
+  in the notes, check the math yourself. Never alter raw paper numbers, but if
+  a derived number has a clear arithmetic slip (e.g., `0.812 - 0.705` written
+  as `.108` instead of `0.107`), use the mathematically correct value and note
+  the correction in PR `## Notes`.
 - **No Hugo front matter or shortcodes.** Pure, platform-neutral Markdown.
 
 ### Stage 2: Mechanical Self-Check
@@ -204,9 +210,10 @@ and confirm zero errors and zero unaddressed warnings.
 - Topic is moved to `done/unpublished/<TopicDir>/`, manifest paths are updated
   and verified with `verify_manifest.py`, and the PR is opened per `AGENTS.md`.
 - PR `## Notes` lists: review rounds per reviewer (and any early stop),
-  intentionally omitted coverage items with reasons, any reconstructed
-  non-text elements from the notes, unreferenced manifest entries, and whether
-  the paper lacked a source link.
+  intentionally omitted coverage items with reasons, any arithmetic corrections
+  to derived numbers in the notes, any reconstructed non-text elements from the
+  notes, unreferenced manifest entries, and whether the paper lacked a source
+  link.
 
 ## Files
 

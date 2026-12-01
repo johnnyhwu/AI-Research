@@ -46,6 +46,10 @@ ever reads the source PDF or opens any image.
 >   no new paper fact or causal claim is invented.
 > - A clearly marked illustrative example invented to clarify an abstract
 >   mechanism.
+> - Correcting an obvious arithmetic slip in a *derived* number from the notes
+>   (e.g., a subtraction, sum, or percentage that disagrees with the notes' own
+>   raw numbers, such as `0.812 - 0.705 = 0.107` instead of `.108`), provided
+>   the underlying raw paper numbers remain untouched.
 >
 > Walk through the notes thoroughly and report only real fidelity issues:
 >
