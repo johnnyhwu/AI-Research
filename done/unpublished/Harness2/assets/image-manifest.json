@@ -1,0 +1,240 @@
+{
+  "source_pdf": "done/unpublished/Harness2/2610.14224v1.pdf",
+  "generated_by": "pdf-figure-table-parser skill (pymupdf caption-anchored region render)",
+  "images": [
+    {
+      "id": "img-001",
+      "file": "done/unpublished/Harness2/assets/images/picture-001.png",
+      "type": "figure",
+      "page": 1,
+      "caption": "Figure 1 | Overall performance. Left: WorkBuddy-Bench by domain for Gemini 3.5 Flash under OpenCode. Harness2 with parallel recursion at 𝑘=5 exceeds the strongest baseline in every domain, Meta-Harness, and the number above each Harness2 bar is its gain over the base harness. Right: on WB-code, Harness2 keeps improving as the budget 𝑘grows.",
+      "nearby_text": "on WorkBuddy-Bench, 4.2 on JobBench, and 6.7 percentage points on LAB Partial (Figure 1); the budget study shows gains from both parallel and sequential recursion. Importantly, task-level exploration also benefits subsequent harnessing. Libraries accumulated with a larger recursion budget support s",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-002",
+      "file": "done/unpublished/Harness2/assets/images/picture-002.png",
+      "type": "figure",
+      "page": 3,
+      "caption": "Figure 2 | The eight harness components in Harness2, grouped by their role in the runtime.",
+      "nearby_text": "s, and a middleware plugin. Each component is mounted as a file in the runtime. Figure 2 shows their runtime roles, and Table 5 in Appendix D.3 lists their files, activation, and definitions. We study harness evolution over a stream of",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-003",
+      "file": "done/unpublished/Harness2/assets/images/picture-003.png",
+      "type": "figure",
+      "page": 5,
+      "caption": "Figure 3 | The Harness2 pipeline. Task-level recursion proposes invariant and domain-specific harness edits, probes their effects, and composes a successor execution harness. After each task, harnessing-level recursion updates the improvement harness with reusable harnesses and lessons from the refinement process.",
+      "nearby_text": "improvement harness is the mechanism that improves it. In Harness2, as shown in Figure 3, the execution harness is refined for the current task, while the continual improvement harness supports refinement across tasks. The improvement harness remains fixed during task-level recursion and is updated",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-004",
+      "file": "done/unpublished/Harness2/assets/images/picture-004.png",
+      "type": "figure",
+      "page": 6,
+      "caption": "Figure 4 | Two forms of task-level recursion. (a) Parallel recursion probes multiple candidates and independently composes successor harnesses. (b) Sequential recursion carries each refined harness and accumulated execution evidence into the next step.",
+      "nearby_text": null,
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-005",
+      "file": "done/unpublished/Harness2/assets/images/picture-005.png",
+      "type": "table",
+      "page": 8,
+      "caption": "Table 1 | WorkBuddy-Bench under two open-source initial harnesses. Avg. is the macro-average of the three domains (SD over runs of the per-run average). Harness2 uses one improvement step at 𝑘=1; + Recursion gives the change after parallel task-level recursion at 𝑘=5. The best result before recursion is in bold. †Offline method optimized on separate training tasks.",
+      "nearby_text": null,
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-006",
+      "file": "done/unpublished/Harness2/assets/images/picture-006.png",
+      "type": "table",
+      "page": 9,
+      "caption": "Table 2 | JobBench and LAB under two open-source initial harnesses. Partial is the criterion pass rate. Results are reported as mean and standard deviation over three runs. Harness2, + Recursion, and † follow Table 1; the best results before recursion are in bold.",
+      "nearby_text": null,
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-007",
+      "file": "done/unpublished/Harness2/assets/images/picture-007.png",
+      "type": "figure",
+      "page": 9,
+      "caption": "Figure 5 | Effect of task-level recursion. Performance comparison on WB-code and WB-office as the scaling budget 𝑘increases.",
+      "nearby_text": "Effect of Task-Level Recursion. Figure 5 compares parallel and sequential recursion on WB-code and WB-office. Both improve monotonically as 𝑘increases from 1 to 5.",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-008",
+      "file": "done/unpublished/Harness2/assets/images/picture-008.png",
+      "type": "figure",
+      "page": 10,
+      "caption": "Figure 6 | Compute–performance trade-off on JobBench and WorkBuddy-Bench.",
+      "nearby_text": "Compute–Performance Trade- off. Figure 6 compares per- formance and total compute on JobBench and WorkBuddy- Bench, counting all tokens spent before the final deliverable is submitted. Both evaluated Har- ness2 configurations lie on the empirical Paret",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-009",
+      "file": "done/unpublished/Harness2/assets/images/picture-009.png",
+      "type": "table",
+      "page": 10,
+      "caption": "Table 3 | Ablation on WorkBuddy-Bench and JobBench.",
+      "nearby_text": "e evidence favours, so the two proposals remain alternatives rather than parts. Table 3 shows that removing the library lowers WorkBuddy-Bench and JobBench scores by 3.1 and 1.8 points, respectively; removing scoping costs 2.9 and 3.7, and removing composition costs 1.6 and 1.9. All three components",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-010",
+      "file": "done/unpublished/Harness2/assets/images/picture-010.png",
+      "type": "figure",
+      "page": 11,
+      "caption": "Figure 7 | Harnessing-level recursion. Left: direct refinement with the improvement harness. Right: JobBench-to-WorkBuddy- Bench library transfer for one-step refinement.",
+      "nearby_text": "nd a library transferred from JobBench improves performance on WorkBuddy-Bench (Figure 7). Our contributions are threefold:",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-011",
+      "file": "done/unpublished/Harness2/assets/images/picture-011.png",
+      "type": "figure",
+      "page": 11,
+      "caption": "Figure 8 | Same model as executor and editor. Base harness versus Harness2 with OpenCode at 𝑘=2. Annotations show score gains.",
+      "nearby_text": "e a stronger editor, we use the same model for both roles with OpenCode at 𝑘=2 (Figure 8). All five models, from GLM-5 to Claude Opus 5, improve on every benchmark. Opus 5 gains 3.3, 5.5, and 3.0 points on WorkBuddy-Bench, JobBench, and LAB; GLM-5 gains 13.7 points on LAB. These results demonstrate",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-012",
+      "file": "done/unpublished/Harness2/assets/images/picture-012.png",
+      "type": "figure",
+      "page": 12,
+      "caption": "Figure 9 | Case study on JobBench. Left: the task and the two failure modes from the base trajectory. Middle: the improved harness; tinted components were written at test time, grey ones are inherited from the base. Right: the outcome of re-running the composed harness.",
+      "nearby_text": "Case Study. Figure 9 presents a JobBench task evaluated using Gemini 3.5 Flash and OpenCode (additional examples across all benchmarks and domains are available in Appendix E.7). The baseline",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-013",
+      "file": "done/unpublished/Harness2/assets/images/picture-013.png",
+      "type": "table",
+      "page": 19,
+      "caption": "Table 4 | Comparison of harness improvement methods. Both denotes offline preparation and test-time adaptation. Label indicates external correctness supervision; Streaming, one-pass task or batch updates; Scaling, a test-time scaling study; and Improver Update, updates to editing guidance or editor parameters beyond changes to the execution artifact. Appendix A.1 defines the criteria.",
+      "nearby_text": "one-pass deployment stream, without ground-truth supervision or model updates. Table 4 summarizes these distinctions.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-014",
+      "file": "done/unpublished/Harness2/assets/images/picture-014.png",
+      "type": "table",
+      "page": 22,
+      "caption": "Table 5 | The eight components of the Harness2 harness, grouped by the part of the runtime they modify. Each is a file, so an edit is a diff; activation states when a component reaches the model.",
+      "nearby_text": "nt is mounted as a file in the runtime. Figure 2 shows their runtime roles, and Table 5 in Appendix D.3 lists their files, activation, and definitions. We study harness evolution over a stream of",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-015",
+      "file": "done/unpublished/Harness2/assets/images/picture-015.png",
+      "type": "table",
+      "page": 23,
+      "caption": "Table 6 | Value across harness components on WorkBuddy-Bench. Gemini 3.5 Flash under OpenCode. Full uses parallel recursion at 𝑘=5; ablations remove component groups from the improved harness without rerunning improvement. Prompt∗denotes grouped prompt-related components; Avg. is the unweighted mean across the three domains.",
+      "nearby_text": "reevaluate it without rerunning improvement (Table 6). This tests the contribution of retained components, rather than the ability to compensate for their absence during improvement.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-016",
+      "file": "done/unpublished/Harness2/assets/images/picture-016.png",
+      "type": "figure",
+      "page": 23,
+      "caption": "Figure 10 | Library provenance and the distribution of edits. Left: modified components compared with the library snapshot available during refinement. Containment measures the share of non- boilerplate lines found in a library entry for the same component. Lines common to more than a fifth of a benchmark’s adopted harnesses are excluded. Right: edit distribution across components.",
+      "nearby_text": "What the Library Carries. Figure 10 compares each modified component against the library snapshot",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-017",
+      "file": "done/unpublished/Harness2/assets/images/picture-017.png",
+      "type": "figure",
+      "page": 24,
+      "caption": "Figure 11 | Leave-one-out reuse. Each task is re-run with its own entry excluded from the completed library. Annotations show gains over the original online run at 𝑘=1.",
+      "nearby_text": "rary en- try yields gains of 1.9 points on WorkBuddy-Bench and 1.7 on JobBench (Figure 11). This retrospective test uses later-task experience",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-018",
+      "file": "done/unpublished/Harness2/assets/images/picture-018.png",
+      "type": "figure",
+      "page": 24,
+      "caption": "Figure 12 | Cross-model transfer on WorkBuddy-Bench. The harness refined for Gemini 3.5 Flash under OpenCode is applied unchanged to GLM-5, Gemini 3.7 Flash, and Claude Opus 4.8, and compared with each executor’s base harness. Annotations show the score gain.",
+      "nearby_text": "Figure 12 applies a harness re- fined for Gemini 3.5 Flash to three other executors without further adap- tation. All three improve on both Code and Office. GLM-5 gains 17.3 points on Code (58.5→75.8), while Gemini 3.7 F",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-019",
+      "file": "done/unpublished/Harness2/assets/images/picture-019.png",
+      "type": "table",
+      "page": 25,
+      "caption": "Table 7 | Average number of tool calls per task and tool-error rate on WorkBuddy-Bench, JobBench, and LAB (Gemini 3.5 Flash, OpenCode, 𝑘=1). Harness2 lowers the tool-error rate on every benchmark; it makes fewer calls on WorkBuddy-Bench and more on JobBench and LAB.",
+      "nearby_text": "Table 7 reports tool-call frequency and error rates before and after one improvement step. Error rates fall on all three benchmarks, most on JobBench (14.4%→9.1%). The number of calls decreases on WorkBuddy-Bench but inc",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-020",
+      "file": "done/unpublished/Harness2/assets/images/picture-020.png",
+      "type": "figure",
+      "page": 25,
+      "caption": "Figure 13 | Comparison with production harnesses on WorkBuddy-Bench. Gemini 3.5 Flash under CodeBuddy, OpenCode, Codex, and Claude Code, each left unchanged, versus Harness2 starting from OpenCode at 𝑘=5. Annotations give the gain over the strongest fixed harness per domain.",
+      "nearby_text": "domain: Claude Code performs best on Code and Office, while Codex leads on Web (Figure 13). Starting from OpenCode, Harness2 exceeds the strongest fixed alternative by 4.6, 5.8, and 4.9 points on Code, Web, and Office. The corresponding gains over its own starting harness are 7.4, 8.4, and 9.4 point",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-021",
+      "file": "done/unpublished/Harness2/assets/images/picture-021.png",
+      "type": "figure",
+      "page": 26,
+      "caption": "Figure 14 | Failure cases in recursive harnessing. Nine results below their references, grouped by candidate selection, restrictive edits, and other execution or evaluation effects. The scores are retrospective evaluations and are not available to the pipeline.",
+      "nearby_text": "Figure 14 groups nine regressions into three categories. First, selection can prefer a weaker candidate: on WB-code, an output scoring 55 is chosen over one scoring 95; on LAB, narrower coverage reduces the score from 54",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-022",
+      "file": "done/unpublished/Harness2/assets/images/picture-022.png",
+      "type": "figure",
+      "page": 27,
+      "caption": "Figure 15 | WorkBuddy-Bench, Code. The reference emits calls as plain text without running tools. A tool-guidance edit forbidding pseudo-calls raises the score from 60.0 to 100.0.",
+      "nearby_text": null,
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-023",
+      "file": "done/unpublished/Harness2/assets/images/picture-023.png",
+      "type": "figure",
+      "page": 27,
+      "caption": "Figure 16 | WorkBuddy-Bench, Office. The reference aggregates at the wrong grain and no channel row matches the key; a skill pins the grain and the derived fields, and a guardrail treats inputs as read-only and applies the stated cleaning rules before aggregating (23.6 →100.0).",
+      "nearby_text": null,
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-024",
+      "file": "done/unpublished/Harness2/assets/images/picture-024.png",
+      "type": "figure",
+      "page": 28,
+      "caption": "Figure 17 | WorkBuddy-Bench, Web. Page state is frozen at first render, so remapping and export go stale; a skill models the state the specification names and re-derives it on every change, a script checks the artifact opens offline, and a guardrail forbids network dependencies (64.0 →100.0).",
+      "nearby_text": null,
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-025",
+      "file": "done/unpublished/Harness2/assets/images/picture-025.png",
+      "type": "figure",
+      "page": 28,
+      "caption": "Figure 18 | LAB, arbitration. Markup is left in Word's track-changes layer, so read as text the document shows only the accepted wording; a skill records deletions and insertions as in-body character markup, and a guardrail loads it for redline tasks (44.4 →94.5).",
+      "nearby_text": null,
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-026",
+      "file": "done/unpublished/Harness2/assets/images/picture-026.png",
+      "type": "figure",
+      "page": 29,
+      "caption": "Figure 19 | JobBench, social-science research assistant, all eight components written. With Claude Opus 5 as executor and editor, research expands to fill the budget and files stay unwritten near the deadline; the composed harness adds, among other edits, a plugin that appends a warning to tool results after a fixed number of calls without an artifact, a subagent that returns citable tables in its own context, and durable domain memory (72.0 →100.0).",
+      "nearby_text": null,
+      "parser_confidence": "high"
+    }
+  ]
+}

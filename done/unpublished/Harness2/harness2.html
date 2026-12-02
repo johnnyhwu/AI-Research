@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HARNESS²：開放世界的遞迴式 Agent 外殼優化 — 深度技術讀書筆記</title>
+  <style>
+    /* =====================================================================
+       Design System: Editorial Technical-Paper Light Theme (Zero External Deps)
+       ===================================================================== */
+    :root {
+      --bg-page: #fafbfc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-code: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-primary: #1e293b;
+      --text-heading: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --blue: #2563eb;
+      --blue-bg: #eff6ff;
+      --blue-border: #bfdbfe;
+
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --emerald-border: #a7f3d0;
+
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+
+      --purple: #7c3aed;
+      --purple-bg: #f5f3ff;
+      --purple-border: #ddd6fe;
+
+      --rose: #e11d48;
+      --rose-bg: #fff1f2;
+      --rose-border: #fecdd3;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.82;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =====================================================================
+       Responsive Layout Shell: Sticky Left TOC (>=1024px) + Main Article
+       ===================================================================== */
+    .page-layout {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 14px 64px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .toc-sidebar {
+      display: none;
+    }
+
+    .toc-mobile {
+      display: block;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .toc-mobile summary {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--text-heading);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .toc-mobile summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .toc-mobile summary::after {
+      content: "▾";
+      font-size: 1rem;
+      color: var(--text-muted);
+    }
+
+    .toc-mobile[open] summary::after {
+      content: "▴";
+    }
+
+    .toc-mobile .toc-list {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (min-width: 1024px) {
+      .page-layout {
+        padding: 36px 28px 80px;
+        grid-template-columns: 248px minmax(0, 1fr);
+        gap: 32px;
+      }
+
+      .toc-mobile {
+        display: none;
+      }
+
+      .toc-sidebar {
+        display: block;
+        position: sticky;
+        top: 28px;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 18px 16px;
+        max-height: calc(100vh - 56px);
+        overflow-y: auto;
+      }
+    }
+
+    .toc-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border-left: 2px solid transparent;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .toc-list a.toc-sub {
+      padding-left: 22px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .toc-list a:hover {
+      background: var(--bg-subtle);
+      color: var(--text-heading);
+    }
+
+    .toc-list a.active {
+      background: var(--blue-bg);
+      color: var(--blue);
+      font-weight: 700;
+      border-left-color: var(--blue);
+    }
+
+    /* Main Article Container */
+    .article-main {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 20px 48px;
+      min-width: 0;
+    }
+
+    @media (min-width: 768px) {
+      .article-main {
+        padding: 44px 52px 64px;
+      }
+    }
+
+    /* =====================================================================
+       Typography & Section Hierarchy
+       ===================================================================== */
+    section {
+      margin-top: 48px;
+      scroll-margin-top: 24px;
+    }
+
+    section:first-of-type {
+      margin-top: 0;
+    }
+
+    h1 {
+      font-size: 1.72rem;
+      line-height: 1.32;
+      font-weight: 850;
+      color: var(--text-heading);
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    @media (min-width: 768px) {
+      h1 {
+        font-size: 2.1rem;
+      }
+    }
+
+    h2 {
+      font-size: 1.38rem;
+      line-height: 1.35;
+      font-weight: 800;
+      color: var(--text-heading);
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sec-badge {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--blue);
+      background: var(--blue-bg);
+      border: 1px solid var(--blue-border);
+      padding: 2px 8px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    h3 {
+      font-size: 1.14rem;
+      line-height: 1.4;
+      font-weight: 800;
+      color: var(--text-heading);
+      margin-top: 32px;
+      margin-bottom: 12px;
+      scroll-margin-top: 24px;
+    }
+
+    h4 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-heading);
+      margin-top: 20px;
+      margin-bottom: 8px;
+    }
+
+    p {
+      margin-bottom: 16px;
+      color: var(--text-primary);
+    }
+
+    ul, ol {
+      padding-left: 24px;
+      margin-bottom: 16px;
+    }
+
+    li {
+      margin-bottom: 9px;
+      color: var(--text-primary);
+    }
+
+    strong {
+      color: var(--text-heading);
+      font-weight: 700;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      background: var(--bg-code);
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      word-break: break-word;
+    }
+
+    pre {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      line-height: 1.65;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      margin: 16px 0 20px;
+    }
+
+    pre code {
+      background: transparent;
+      border: none;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    /* =====================================================================
+       Metadata Header & Honesty Markers
+       ===================================================================== */
+    .meta-block {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--blue);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+      margin-bottom: 24px;
+    }
+
+    .meta-kicker {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+
+    .meta-subtitle {
+      font-size: 1.02rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .meta-rows {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .meta-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--blue);
+      background: var(--bg-card);
+      border: 1px solid var(--blue-border);
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+
+    /* Honesty Markers */
+    .tag-unstated,
+    .tag-inferred {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      vertical-align: 1px;
+      margin: 0 2px;
+      white-space: nowrap;
+    }
+
+    .tag-unstated {
+      background: var(--amber-bg);
+      color: #92400e;
+      border: 1px solid var(--amber-border);
+    }
+
+    .tag-inferred {
+      background: var(--purple-bg);
+      color: var(--purple);
+      border: 1px solid var(--purple-border);
+    }
+
+    /* =====================================================================
+       Callout Boxes, Equations & Tables
+       ===================================================================== */
+    .callout {
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin: 20px 0;
+      border: 1px solid var(--border);
+      border-left-width: 5px;
+      break-inside: avoid;
+    }
+
+    .callout-blue { background: var(--blue-bg); border-color: var(--blue-border); border-left-color: var(--blue); }
+    .callout-emerald { background: var(--emerald-bg); border-color: var(--emerald-border); border-left-color: var(--emerald); }
+    .callout-amber { background: var(--amber-bg); border-color: var(--amber-border); border-left-color: var(--amber); }
+    .callout-purple { background: var(--purple-bg); border-color: var(--purple-border); border-left-color: var(--purple); }
+    .callout-rose { background: var(--rose-bg); border-color: var(--rose-border); border-left-color: var(--rose); }
+
+    .callout-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .callout-blue .callout-title { color: var(--blue); }
+    .callout-emerald .callout-title { color: var(--emerald); }
+    .callout-amber .callout-title { color: #b45309; }
+    .callout-purple .callout-title { color: var(--purple); }
+    .callout-rose .callout-title { color: var(--rose); }
+
+    .callout p:last-child,
+    .callout ul:last-child,
+    .callout ol:last-child {
+      margin-bottom: 0;
+    }
+
+    .eq-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin: 20px 0;
+      break-inside: avoid;
+    }
+
+    .eq-math {
+      font-family: var(--font-mono);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-heading);
+      text-align: center;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed var(--border-strong);
+      word-break: break-word;
+    }
+
+    .eq-legend {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.68;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 18px 0 22px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      break-inside: avoid;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 580px;
+      font-size: 0.9rem;
+    }
+
+    thead th {
+      background: var(--bg-subtle);
+      color: var(--text-heading);
+      font-weight: 800;
+      text-align: left;
+      padding: 11px 13px;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      color: var(--text-primary);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr.row-highlight {
+      background: var(--blue-bg);
+    }
+
+    .pos { color: var(--emerald); font-weight: 800; }
+    .neg { color: var(--rose); font-weight: 800; }
+
+    .pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .pill-blue { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-border); }
+    .pill-emerald { background: var(--emerald-bg); color: var(--emerald); border-color: var(--emerald-border); }
+    .pill-amber { background: var(--amber-bg); color: #b45309; border-color: var(--amber-border); }
+    .pill-purple { background: var(--purple-bg); color: var(--purple); border-color: var(--purple-border); }
+    .pill-rose { background: var(--rose-bg); color: var(--rose); border-color: var(--rose-border); }
+
+    /* =====================================================================
+       Dual-Layout Pure-Vector SVG Diagrams
+       ===================================================================== */
+    .diagram-box {
+      margin: 22px 0 26px;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 14px 14px;
+      break-inside: avoid;
+    }
+
+    .diagram-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .svg-desktop { display: block; }
+    .svg-mobile { display: none; }
+
+    @media (max-width: 767px) {
+      .svg-desktop { display: none; }
+      .svg-mobile { display: block; }
+    }
+
+    .diagram-cap {
+      margin-top: 12px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      text-align: center;
+      line-height: 1.55;
+    }
+
+    /* Takeaway Blocks */
+    .takeaway-block {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--blue);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      break-inside: avoid;
+    }
+
+    .takeaway-block.t-emerald { border-top-color: var(--emerald); }
+    .takeaway-block.t-purple { border-top-color: var(--purple); }
+
+    .takeaway-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-heading);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .takeaway-num {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--blue-bg);
+      color: var(--blue);
+      flex-shrink: 0;
+    }
+
+    .takeaway-block.t-emerald .takeaway-num { background: var(--emerald-bg); color: var(--emerald); }
+    .takeaway-block.t-purple .takeaway-num { background: var(--purple-bg); color: var(--purple); }
+
+    .doc-footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* =====================================================================
+       Print-to-PDF Styling
+       ===================================================================== */
+    @media print {
+      body {
+        background: #ffffff;
+        font-size: 11pt;
+        line-height: 1.6;
+      }
+
+      .page-layout {
+        display: block;
+        max-width: 100%;
+        padding: 0;
+      }
+
+      .toc-sidebar,
+      .toc-mobile {
+        display: none !important;
+      }
+
+      .article-main {
+        border: none;
+        padding: 0;
+      }
+
+      .svg-desktop {
+        display: block !important;
+      }
+
+      .svg-mobile {
+        display: none !important;
+      }
+
+      .diagram-box,
+      .callout,
+      .eq-box,
+      .table-wrap,
+      .takeaway-block {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      h2, h3 {
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+
+      pre {
+        background: #f8fafc;
+        color: #0f172a;
+        border: 1px solid #cbd5e1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-layout">
+    <!-- Desktop Sticky Left Sidebar TOC -->
+    <aside class="toc-sidebar" aria-label="文章目錄">
+      <div class="toc-title">目錄導覽</div>
+      <ul class="toc-list" id="desktop-toc">
+        <li><a href="#sec-overview">30 秒白話總覽</a></li>
+        <li><a href="#sec-1">1. 問題背景與兩道牆</a></li>
+        <li><a href="#sec-2">2. 8 種可編輯外殼元件</a></li>
+        <li><a href="#sec-3">3. 雙層遞迴核心架構</a></li>
+        <li><a class="toc-sub" href="#sec-3-1">3.1 對比式改進步驟</a></li>
+        <li><a class="toc-sub" href="#sec-3-2">3.2 平行 vs. 序列 (k=3)</a></li>
+        <li><a class="toc-sub" href="#sec-3-3">3.3 盲選裁判與渲染盲區</a></li>
+        <li><a class="toc-sub" href="#sec-3-4">3.4 改殼層遞迴與經驗庫</a></li>
+        <li><a href="#sec-4">4. 實驗結果與深度評價</a></li>
+        <li><a class="toc-sub" href="#sec-4-1">4.1 主戰果與基線對照</a></li>
+        <li><a class="toc-sub" href="#sec-4-2">4.2 關鍵消融實驗</a></li>
+        <li><a class="toc-sub" href="#sec-4-3">4.3 干擾變因檢驗</a></li>
+        <li><a class="toc-sub" href="#sec-4-4">4.4 延遲、算力與逃生通道</a></li>
+        <li><a class="toc-sub" href="#sec-4-5">4.5 綜合評價：強項 vs. 硬傷</a></li>
+        <li><a href="#sec-5">5. 實務工程啟發（3 項）</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Article Content -->
+    <main class="article-main">
+      <!-- Mobile Collapsible Top TOC -->
+      <details class="toc-mobile" id="mobile-toc-details">
+        <summary>文章目錄導覽</summary>
+        <ul class="toc-list">
+          <li><a href="#sec-overview">30 秒白話總覽</a></li>
+          <li><a href="#sec-1">1. 問題背景與開放世界的兩道牆</a></li>
+          <li><a href="#sec-2">2. 執行外殼的編輯面：8 種元件與成本分層</a></li>
+          <li><a href="#sec-3">3. 核心方法：雙層遞迴架構詳解</a></li>
+          <li><a class="toc-sub" href="#sec-3-1">3.1 任務層遞迴：Propose → Probe → Compose</a></li>
+          <li><a class="toc-sub" href="#sec-3-2">3.2 擴大探索預算（k &gt; 1）：平行 vs. 序列</a></li>
+          <li><a class="toc-sub" href="#sec-3-3">3.3 盲選裁判與交付物渲染盲區</a></li>
+          <li><a class="toc-sub" href="#sec-3-4">3.4 改殼層遞迴：經驗沉澱與安全重用</a></li>
+          <li><a href="#sec-4">4. 關鍵實驗結果、算力權衡與深度評價</a></li>
+          <li><a href="#sec-5">5. 值得帶走的實務工程啟發（3 項）</a></li>
+        </ul>
+      </details>
+
+      <!-- Header & Metadata -->
+      <header class="meta-block">
+        <div class="meta-kicker">Technical Paper Study Note · Recursive Agent Harnessing</div>
+        <h1>HARNESS²: Recursive Agent Harnessing for an Open World</h1>
+        <p class="meta-subtitle">透過「任務層」與「改殼層」雙層遞迴，在缺乏標準答案的開放世界任務流中同步演化執行外殼與改殼能力</p>
+        <div class="meta-rows">
+          <div><strong>作者：</strong>Ruiyao Xu¹, Yanfei Chen², Zhongying CuiZhu², Bhavana Dalvi Mishra², Yifei Ming², Han Yu², Rujun Han², Chen-Yu Lee², Tomas Pfister²</div>
+          <div><strong>機構：</strong>¹ Northwestern University &nbsp;·&nbsp; ² Google Cloud AI Research &nbsp;·&nbsp; <strong>日期：</strong>2026-10-12</div>
+        </div>
+        <div class="meta-chips">
+          <span class="chip">arXiv:2610.14224v1</span>
+          <span class="chip">github.com/google-research/harness2</span>
+          <span class="chip">harness2.github.io</span>
+        </div>
+      </header>
+
+      <!-- 30-Second Overview -->
+      <section id="sec-overview">
+        <div class="callout callout-blue">
+          <div class="callout-title">30 秒白話總覽</div>
+          <p><strong>開放世界痛點：</strong>當 LLM Agent 從寫程式擴展到複雜的辦公室報表、跨檔案財務對帳與高風險法律審閱時，每個新任務在部署前都未曾見過，且上線當下完全沒有標準答案（ground-truth verifier）能指導系統該怎麼修改外殼；同時，針對單一任務硬調出來的好外殼，直接帶到下一個任務往往會變成誤導模型的雜訊。</p>
+          <p><strong>核心解法：</strong>HARNESS² 將負責解任務的<strong>執行外殼 (Execution Harness)</strong> 與負責學改殼的<strong>改進外殼 (Improvement Harness)</strong> 徹底解耦，建立兩層連動的遞迴。每個新任務都先重置回乾淨的初始執行外殼 <code>H₀</code>，在<strong>任務層遞迴</strong>裡透過對比式「提案—探測—合成（Propose-Probe-Compose）」實際跑出行為對比，在無標準答案下安全優化當下外殼；任務交卷後，再由<strong>改殼層遞迴</strong>把有實證支撐的可執行元件與教訓沉澱至<strong>改殼經驗庫 (Harness Improvement Library)</strong>，讓系統越改越會改。</p>
+          <p><strong>核心戰果：</strong>跨 WorkBuddy-Bench、JobBench 與 LAB 三大專業基準與四種模型—外殼配置，僅需單步改進（<code>k = 1</code>）即全面提升 GLM-5 與 Gemini 3.5 Flash 的表現，單步最高分別帶來 <strong>+11.5 分</strong>（WorkBuddy-Bench）、<strong>+4.5 分</strong>（JobBench）與 <strong>+11.8 個百分點</strong>（LAB Partial pass rate），且隨探索預算提升（<code>k = 5</code>）持續穩定成長。</p>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SECTION 1: 問題背景與開放世界的兩道牆
+           =================================================================== -->
+      <section id="sec-1">
+        <h2><span class="sec-badge">01</span>問題背景與開放世界的兩道牆</h2>
+        <p>現代自主 Agent 的實戰表現取決於一個簡潔卻常被低估的等式：<code>Agent = Model + Harness</code>。即使底層大語言模型的參數權重完全凍結（frozen），包覆在模型外圍的<strong>執行外殼 (Execution Harness)</strong>——涵蓋系統提示詞、硬性護欄、記憶、Skills、工具指引、確定性腳本、子代理編排與中介層——依然足以讓同一個模型在相同任務上出現懸殊的成敗差距。隨著 Agent 應用從軟體開發快速外溢至跨檔案報表整合、專案交付與法律文件紅線審閱等高複雜度領域，依賴工程師針對每種新需求手工調校外殼已難以擴展，這促使研究者轉向<strong>遞迴自我改進（Recursive Self-Improvement, RSI）</strong>，讓 AI 系統能自主演化其外殼架構。</p>
+
+        <p>然而，當研究者試圖將外殼 RSI 從封閉基準搬入真實的<strong>開放世界（Open World）</strong>——也就是任務持續湧入、需求不斷變動、且在系統設計階段根本無法窮舉的動態環境——現有方法會立刻撞上兩道緊密相連的高牆：</p>
+
+        <p><strong>第一道牆：測試時缺乏標準答案（No Ground-Truth Verifiers）。</strong>早期的離線外殼優化方法（例如 Meta-Harness 與 AHE）依賴事先準備好的訓練任務、單元測試或驗證集分數，在離線環境中反覆搜尋並挑出一套分數最高的靜態外殼上線。一旦遭遇未曾見過的任務分布，靜態外殼往往迅速失靈。若改在測試當下直接讓模型憑空修改外殼，缺乏客觀驗證訊號會讓改殼變成高風險賭博——論文實驗直接證實，在沒有執行證據與經驗庫的條件下直接修改基礎外殼，WorkBuddy-Bench Code 的分數反而從 <strong>73.4 暴跌至 63.2</strong>。即便退一步仰賴代理指標（proxy signals）或成對輸出評審，單憑一次執行的結果也難以區分「表現變好究竟來自外殼改對了，還是純粹模型抽樣運氣好」。</p>
+
+        <p><strong>第二道牆：改殼經驗無法跨任務累積（Task-Specific RSI Fails to Generalize）。</strong>為了克服靜態外殼的僵化，近期部分線上方法開始在測試時動態改殼，卻普遍落入兩種極端。一種是無狀態的單題改殼（如 Harness Scaling），每道題都花費額外推論預算從頭修補外殼，交卷後便把整個改殼過程丟棄，下一道類似任務進來時系統又得重踩同樣的坑。另一種則是將上一題表現良好的執行外殼直接繼承給下一批任務（如 TTHE），但任務分布一旦發生偏移，上一題為了特定欄位名稱、檔案路徑或單一法規寫死的特化補丁，就會瞬間淪為干擾新任務的雜訊，引發越改越亂的退化循環。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>技術路線</th>
+                <th>代表方法</th>
+                <th>優化時機</th>
+                <th>需標準答案／評分器</th>
+                <th>跨任務傳遞機制</th>
+                <th>開放世界核心痛點</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>離線搜尋優化</strong></td>
+                <td>Meta-Harness</td>
+                <td>部署前離線</td>
+                <td><span class="pill pill-rose">需要</span></td>
+                <td>部署單一靜態執行外殼</td>
+                <td>遇到未見過的新任務分布即失效</td>
+              </tr>
+              <tr>
+                <td><strong>單次測試時改殼</strong></td>
+                <td>Harness Scaling</td>
+                <td>線上逐任務</td>
+                <td><span class="pill pill-emerald">不需要</span></td>
+                <td>不傳遞，每題重頭來過</td>
+                <td>重複踩坑，缺乏對比極易越改越糟</td>
+              </tr>
+              <tr>
+                <td><strong>直接繼承執行外殼</strong></td>
+                <td>TTHE</td>
+                <td>線上批次</td>
+                <td><span class="pill pill-amber">依賴代理／測試</span></td>
+                <td>直接繼承執行外殼本體</td>
+                <td>任務特化補丁在分布偏移時成為雜訊</td>
+              </tr>
+              <tr class="row-highlight">
+                <td><strong>雙層遞迴改殼</strong></td>
+                <td><strong>HARNESS²（本文）</strong></td>
+                <td><strong>線上逐任務</strong></td>
+                <td><span class="pill pill-emerald">不需要（行為對比）</span></td>
+                <td><strong>每題重置 H₀；持續更新改殼經驗庫</strong></td>
+                <td><strong>即時客製化當下外殼，跨任務只累積實證經驗</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-amber">
+          <div class="callout-title">破局視角：從「萬用瑞士刀」轉向「工匠＋滿牆工具箱」</div>
+          <p>HARNESS² 最核心的架構洞見，在於拒絕把上一題改出來的成品直接套到下一題，而是將<strong>「解任務的執行外殼 (Execution Harness)」</strong>與<strong>「學改殼的改進外殼 (Improvement Harness)」</strong>徹底拆分。傳統離線方法試圖打造一把出廠即定型的<strong>萬用瑞士刀（單一靜態外殼）</strong>，但把所有領域規則硬塞進同一套常駐外殼只會讓 context 膨脹且規則衝突。HARNESS² 真正培養並留下的，是一個<strong>經驗老道的工匠與滿牆工具箱（改進外殼與改殼經驗庫）</strong>：每當新任務進來，工匠都從乾淨的工作台（初始執行外殼 <code>H₀</code>）出發，按需挑選牆上驗證過的舊工具進行改裝與實測，交付成品後再把這次的新工具與實證心得掛回牆上。</p>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SECTION 2: 執行外殼的編輯面：8 種元件與成本分層
+           =================================================================== -->
+      <section id="sec-2">
+        <h2><span class="sec-badge">02</span>執行外殼的編輯面：8 種元件與成本分層</h2>
+        <p>為了讓外殼演化具備可審計性與可重用性，HARNESS² 延續並擴展 AHE 的檔案級拆解設計，將執行期外殼暴露為 <strong>K = 8 種可編輯元件</strong>。每一項元件都直接掛載為執行環境中的獨立檔案，因此任何一次外殼修改本質上都是一份乾淨的檔案 <code>diff</code>。這套介面同時相容於 OpenCode（四份常駐文字檔各自獨立）與 Codex（常駐文字集中於 <code>AGENTS.md</code>，其餘按需元件完全相同）等開源執行外殼；在初始狀態下，常駐檔案僅包含基準任務說明，而各個按需目錄則放置命名佔位符（placeholder），讓<strong>改殼編輯器 (Harness Editor)</strong> 能自動發現系統開放了哪些可調整的槓桿。</p>
+
+        <!-- DIAGRAM 2: 8 Editable Harness Components (Dual-Layout Pure Vector SVG) -->
+        <figure class="diagram-box">
+          <!-- DESKTOP HORIZONTAL SVG -->
+          <svg class="svg-desktop" viewBox="0 0 980 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="8 種可編輯執行外殼元件執行期架構圖（桌面版）">
+            <defs>
+              <marker id="d2-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="#2563eb" />
+              </marker>
+              <marker id="d2-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="#7c3aed" />
+              </marker>
+              <marker id="d2-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="#059669" />
+              </marker>
+              <marker id="d2-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="#e11d48" />
+              </marker>
+              <marker id="d2-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="#0f172a" />
+              </marker>
+            </defs>
+
+            <!-- LEFT: Context Construction (Blue) -->
+            <rect x="12" y="12" width="318" height="386" rx="14" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.8" />
+            <text x="28" y="38" font-size="14" font-weight="800" fill="#2563eb">1. 上下文建構（Context Construction）</text>
+            <text x="28" y="56" font-size="11.5" fill="#475569">決定什麼資訊進入模型上下文，以及何時進入</text>
+
+            <!-- C1 -->
+            <rect x="24" y="70" width="294" height="72" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4" />
+            <rect x="34" y="80" width="30" height="20" rx="5" fill="#2563eb" />
+            <text x="49" y="94" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">C1</text>
+            <text x="72" y="95" font-size="13" font-weight="800" fill="#0f172a">System prompt</text>
+            <rect x="234" y="80" width="74" height="20" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1" />
+            <text x="271" y="94" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">every call</text>
+            <text x="34" y="124" font-family="monospace" font-size="11.5" fill="#475569">systemprompt.md</text>
+
+            <!-- C2 -->
+            <rect x="24" y="152" width="294" height="72" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4" />
+            <rect x="34" y="162" width="30" height="20" rx="5" fill="#2563eb" />
+            <text x="49" y="176" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">C2</text>
+            <text x="72" y="177" font-size="13" font-weight="800" fill="#0f172a">Guardrails</text>
+            <rect x="234" y="162" width="74" height="20" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1" />
+            <text x="271" y="176" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">every call</text>
+            <text x="34" y="206" font-family="monospace" font-size="11.5" fill="#475569">guardrails.md</text>
+
+            <!-- C3 -->
+            <rect x="24" y="234" width="294" height="72" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4" />
+            <rect x="34" y="244" width="30" height="20" rx="5" fill="#2563eb" />
+            <text x="49" y="258" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">C3</text>
+            <text x="72" y="259" font-size="13" font-weight="800" fill="#0f172a">Memory</text>
+            <rect x="234" y="244" width="74" height="20" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1" />
+            <text x="271" y="258" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">every call</text>
+            <text x="34" y="288" font-family="monospace" font-size="11.5" fill="#475569">LongTermMEMORY.md</text>
+
+            <!-- C6 -->
+            <rect x="24" y="316" width="294" height="70" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.6" />
+            <rect x="34" y="326" width="30" height="20" rx="5" fill="#2563eb" />
+            <text x="49" y="340" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">C6</text>
+            <text x="72" y="341" font-size="13" font-weight="800" fill="#0f172a">Skills</text>
+            <rect x="232" y="326" width="76" height="20" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1" />
+            <text x="270" y="340" text-anchor="middle" font-size="10.5" font-weight="700" fill="#059669">on invoke</text>
+            <text x="34" y="370" font-family="monospace" font-size="11.5" fill="#475569">skills/&lt;n&gt;/SKILL.md</text>
+
+            <!-- Arrow Context -> Frozen Model -->
+            <line x1="330" y1="180" x2="386" y2="180" stroke="#2563eb" stroke-width="2.2" marker-end="url(#d2-blue)" />
+
+            <!-- CENTER: Frozen Model M -->
+            <circle cx="465" cy="180" r="74" fill="#ffffff" stroke="#0f172a" stroke-width="2.4" />
+            <circle cx="465" cy="180" r="66" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.4" />
+            <text x="465" y="168" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">凍結基礎模型</text>
+            <text x="465" y="191" text-anchor="middle" font-size="16" font-weight="800" fill="#2563eb">Frozen Model M</text>
+            <text x="465" y="212" text-anchor="middle" font-size="11" fill="#475569">權重完全不變</text>
+
+            <!-- Down Arrow -> Trajectory + Deliverable -->
+            <line x1="465" y1="254" x2="465" y2="306" stroke="#0f172a" stroke-width="2" marker-end="url(#d2-slate)" />
+            <rect x="380" y="312" width="170" height="62" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" />
+            <text x="465" y="338" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">執行軌跡 + 交付物</text>
+            <text x="465" y="359" text-anchor="middle" font-size="11.5" fill="#64748b">trajectory (τ) + deliverable (y)</text>
+
+            <!-- Bidirectional Arrows Model <-> Middleware -->
+            <line x1="539" y1="158" x2="594" y2="158" stroke="#7c3aed" stroke-width="2" marker-end="url(#d2-purple)" />
+            <text x="566" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="#7c3aed">call</text>
+            <line x1="598" y1="194" x2="543" y2="194" stroke="#059669" stroke-width="2" marker-end="url(#d2-emerald)" />
+            <text x="570" y="211" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">result</text>
+
+            <!-- Dashed Delegation Arrow Model -> Orchestration -->
+            <path d="M 526 226 Q 558 320 594 338" fill="none" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#d2-rose)" />
+
+            <!-- RIGHT TOP: Middleware Control (Purple) wrapping Tool Interface (Emerald) -->
+            <rect x="600" y="12" width="368" height="266" rx="14" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.8" />
+            <text x="616" y="38" font-size="14" font-weight="800" fill="#7c3aed">4. 中介層控制（Middleware Control）</text>
+            <text x="616" y="56" font-size="11.5" fill="#475569">於模型裁量之外，強制攔截每次工具呼叫與回合邊界</text>
+
+            <!-- C8 Plugin -->
+            <rect x="614" y="70" width="132" height="194" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.6" />
+            <rect x="624" y="82" width="30" height="20" rx="5" fill="#7c3aed" />
+            <text x="639" y="96" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">C8</text>
+            <text x="662" y="97" font-size="13" font-weight="800" fill="#0f172a">Plugin</text>
+            <text x="624" y="132" font-family="monospace" font-size="10.5" fill="#475569">plugin/&lt;name&gt;.ts</text>
+            <rect x="624" y="152" width="112" height="24" rx="12" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1" />
+            <text x="680" y="168" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7c3aed">inside tool loop</text>
+            <text x="624" y="204" font-size="11" fill="#475569">無法被模型無視</text>
+            <text x="624" y="222" font-size="11" fill="#475569">之硬性程式掛鉤</text>
+
+            <!-- Arrow Plugin <-> Tool Interface -->
+            <line x1="746" y1="148" x2="764" y2="148" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#d2-purple)" />
+            <line x1="768" y1="180" x2="750" y2="180" stroke="#059669" stroke-width="1.8" marker-end="url(#d2-emerald)" />
+
+            <!-- Nested Tool Interface (Emerald) -->
+            <rect x="770" y="70" width="184" height="194" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.6" />
+            <text x="782" y="92" font-size="12.5" font-weight="800" fill="#059669">2. 工具介面（Tool）</text>
+
+            <!-- C4 -->
+            <rect x="780" y="102" width="164" height="72" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" />
+            <rect x="788" y="110" width="28" height="18" rx="4" fill="#059669" />
+            <text x="802" y="123" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">C4</text>
+            <text x="822" y="124" font-size="12" font-weight="800" fill="#0f172a">Tool guidance</text>
+            <text x="788" y="146" font-family="monospace" font-size="10" fill="#475569">tool_guidance.md</text>
+            <text x="788" y="164" font-size="10.5" font-weight="700" fill="#b45309">every call</text>
+
+            <!-- C7 -->
+            <rect x="780" y="182" width="164" height="72" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5" />
+            <rect x="788" y="190" width="28" height="18" rx="4" fill="#059669" />
+            <text x="802" y="203" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">C7</text>
+            <text x="822" y="204" font-size="12" font-weight="800" fill="#0f172a">Scripts</text>
+            <text x="788" y="226" font-family="monospace" font-size="10" fill="#475569">scripts/&lt;name&gt;.py</text>
+            <text x="788" y="244" font-size="10.5" font-weight="700" fill="#059669">via bash（確定性）</text>
+
+            <!-- RIGHT BOTTOM: Orchestration (Rose) -->
+            <rect x="600" y="292" width="368" height="106" rx="14" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.8" />
+            <text x="616" y="316" font-size="14" font-weight="800" fill="#e11d48">3. 編排與委派（Orchestration）</text>
+            <rect x="614" y="328" width="340" height="58" rx="9" fill="#ffffff" stroke="#fecdd3" stroke-width="1.4" />
+            <rect x="624" y="338" width="30" height="20" rx="5" fill="#e11d48" />
+            <text x="639" y="352" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">C5</text>
+            <text x="662" y="353" font-size="13" font-weight="800" fill="#0f172a">Subagents</text>
+            <rect x="854" y="338" width="90" height="20" rx="10" fill="#fff1f2" stroke="#fecdd3" stroke-width="1" />
+            <text x="899" y="352" text-anchor="middle" font-size="10.5" font-weight="700" fill="#e11d48">task tool</text>
+            <text x="624" y="376" font-family="monospace" font-size="11" fill="#475569">sub_agents/&lt;n&gt;/AGENT.md（獨立上下文視窗）</text>
+          </svg>
+
+          <!-- MOBILE VERTICAL LARGE-FONT SVG -->
+          <svg class="svg-mobile" viewBox="0 0 420 920" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="8 種可編輯執行外殼元件執行期架構圖（手機版）">
+            <defs>
+              <marker id="m2-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="#2563eb" />
+              </marker>
+              <marker id="m2-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="#7c3aed" />
+              </marker>
+              <marker id="m2-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="#e11d48" />
+              </marker>
+            </defs>
+
+            <!-- Group 1: Context Construction -->
+            <rect x="10" y="10" width="400" height="278" rx="14" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.8" />
+            <text x="24" y="38" font-size="15.5" font-weight="800" fill="#2563eb">1. 上下文建構（Context Construction）</text>
+            <rect x="24" y="52" width="372" height="48" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" />
+            <text x="36" y="75" font-size="14" font-weight="800" fill="#0f172a">C1 System prompt · systemprompt.md</text>
+            <text x="36" y="93" font-size="12.5" fill="#b45309">every call（常駐成本）</text>
+            <rect x="24" y="108" width="372" height="48" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" />
+            <text x="36" y="131" font-size="14" font-weight="800" fill="#0f172a">C2 Guardrails · guardrails.md</text>
+            <text x="36" y="149" font-size="12.5" fill="#b45309">every call（硬性規則）</text>
+            <rect x="24" y="164" width="372" height="48" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" />
+            <text x="36" y="187" font-size="14" font-weight="800" fill="#0f172a">C3 Memory · LongTermMEMORY.md</text>
+            <text x="36" y="205" font-size="12.5" fill="#b45309">every call（領域事實）</text>
+            <rect x="24" y="220" width="372" height="54" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.6" />
+            <text x="36" y="244" font-size="14" font-weight="800" fill="#0f172a">C6 Skills · skills/&lt;n&gt;/SKILL.md</text>
+            <text x="36" y="264" font-size="12.5" font-weight="700" fill="#059669">on invoke（按需呼叫 · 零常駐成本）</text>
+
+            <line x1="210" y1="288" x2="210" y2="318" stroke="#2563eb" stroke-width="2.2" marker-end="url(#m2-blue)" />
+
+            <!-- Center: Frozen Model -->
+            <rect x="20" y="324" width="380" height="86" rx="14" fill="#ffffff" stroke="#0f172a" stroke-width="2.4" />
+            <text x="210" y="354" text-anchor="middle" font-size="16" font-weight="800" fill="#2563eb">凍結基礎模型 Frozen Model M</text>
+            <text x="210" y="378" text-anchor="middle" font-size="13.5" fill="#475569">權重完全不變 → 產出軌跡 τ 與交付物 y</text>
+            <text x="210" y="398" text-anchor="middle" font-size="12.5" fill="#64748b">下方互動：工具迴圈攔截與子代理委派</text>
+
+            <line x1="210" y1="410" x2="210" y2="440" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#m2-purple)" />
+
+            <!-- Group 4 + 2: Middleware & Tool Interface -->
+            <rect x="10" y="446" width="400" height="302" rx="14" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.8" />
+            <text x="24" y="474" font-size="15.5" font-weight="800" fill="#7c3aed">4. 中介層控制 &amp; 2. 工具介面</text>
+
+            <rect x="24" y="488" width="372" height="64" rx="9" fill="#ffffff" stroke="#7c3aed" stroke-width="1.6" />
+            <text x="36" y="514" font-size="14.5" font-weight="800" fill="#0f172a">C8 Plugin · plugin/&lt;name&gt;.ts</text>
+            <text x="36" y="538" font-size="13" fill="#7c3aed">inside tool loop（強制攔截，模型無法跳過）</text>
+
+            <rect x="24" y="564" width="372" height="170" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5" />
+            <text x="36" y="590" font-size="14.5" font-weight="800" fill="#059669">工具介面（Tool Interface）</text>
+            <rect x="36" y="602" width="348" height="54" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" />
+            <text x="48" y="625" font-size="14" font-weight="800" fill="#0f172a">C4 Tool guidance · tool_guidance.md</text>
+            <text x="48" y="645" font-size="12.5" fill="#b45309">every call（工具使用準則）</text>
+            <rect x="36" y="666" width="348" height="56" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5" />
+            <text x="48" y="689" font-size="14" font-weight="800" fill="#0f172a">C7 Scripts · scripts/&lt;name&gt;.py</text>
+            <text x="48" y="710" font-size="12.5" font-weight="700" fill="#059669">via bash（確定性程式計算與驗收）</text>
+
+            <line x1="210" y1="748" x2="210" y2="778" stroke="#e11d48" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#m2-rose)" />
+
+            <!-- Group 3: Orchestration -->
+            <rect x="10" y="784" width="400" height="122" rx="14" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.8" />
+            <text x="24" y="812" font-size="15.5" font-weight="800" fill="#e11d48">3. 編排與委派（Orchestration）</text>
+            <rect x="24" y="826" width="372" height="66" rx="9" fill="#ffffff" stroke="#fecdd3" stroke-width="1.4" />
+            <text x="36" y="852" font-size="14.5" font-weight="800" fill="#0f172a">C5 Subagents · sub_agents/&lt;n&gt;/AGENT.md</text>
+            <text x="36" y="876" font-size="13" fill="#e11d48">task tool（獨立視窗 · 適合大輸入小輸出）</text>
+          </svg>
+          <figcaption class="diagram-cap">圖 1｜HARNESS² 的 8 種可編輯執行外殼元件。所有元件均以檔案形式掛載，圍繞凍結基礎模型 M 運作。</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>元件</th>
+                <th>檔案路徑</th>
+                <th>啟動時機</th>
+                <th>執行期角色與 Token 成本特性</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>C1 System prompt</strong></td>
+                <td><code>systemprompt.md</code></td>
+                <td><span class="pill pill-amber">Every call</span></td>
+                <td>角色設定與頂層流程；常駐上下文，每字皆消耗每輪預算。</td>
+              </tr>
+              <tr>
+                <td><strong>C2 Guardrails</strong></td>
+                <td><code>guardrails.md</code></td>
+                <td><span class="pill pill-amber">Every call</span></td>
+                <td>不分任務或工具皆成立的硬性約束；常駐成本。</td>
+              </tr>
+              <tr>
+                <td><strong>C3 Memory</strong></td>
+                <td><code>LongTermMEMORY.md</code></td>
+                <td><span class="pill pill-amber">Every call</span></td>
+                <td>跨任務保留的通用領域事實；常駐成本（嚴禁寫入單一案件特例）。</td>
+              </tr>
+              <tr>
+                <td><strong>C4 Tool guidance</strong></td>
+                <td><code>tool_descriptions/tool_guidance.md</code></td>
+                <td><span class="pill pill-amber">Every call</span></td>
+                <td>規定既有工具的使用時機與避坑守則；常駐成本。</td>
+              </tr>
+              <tr>
+                <td><strong>C5 Subagents</strong></td>
+                <td><code>sub_agents/&lt;n&gt;/AGENT.md</code></td>
+                <td><span class="pill pill-rose">task tool</span></td>
+                <td>唯一新增獨立推理視窗的元件；僅回傳精簡文字結果，保護主視窗。</td>
+              </tr>
+              <tr>
+                <td><strong>C6 Skills</strong></td>
+                <td><code>skills/&lt;n&gt;/SKILL.md</code></td>
+                <td><span class="pill pill-emerald">skill tool</span></td>
+                <td>按需載入的專業 SOP（可夾帶 <code>scripts/*</code>）；未觸發時零成本。</td>
+              </tr>
+              <tr>
+                <td><strong>C7 Scripts</strong></td>
+                <td><code>scripts/&lt;name&gt;.py</code></td>
+                <td><span class="pill pill-emerald">Via bash</span></td>
+                <td>確定性程式能力，取代模型逐 token 硬算或手工檢查。</td>
+              </tr>
+              <tr>
+                <td><strong>C8 Plugin</strong></td>
+                <td><code>plugin/&lt;name&gt;.ts</code></td>
+                <td><span class="pill pill-purple">Inside loop</span></td>
+                <td>攔截工具呼叫與回合邊界；不佔常駐提示詞且模型無法無視。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>為了避免自動改殼產出無法執行的損壞檔案樹，Prompt 1 在提案上線前設有嚴格的靜態驗證器，違反以下三條硬規則之一即整份提案作廢（重試一次仍失敗則退回原外殼）：第一，<strong>每份 Skill 必須在常駐文字具名觸發行</strong>（於 <code>systemprompt.md</code> 或 <code>guardrails.md</code> 寫明載入條件與精確目錄名，否則模型永遠不會開啟它）；第二，<strong>常駐文字禁止出現 Jinja 雙大括號 <code>{{</code> 或語句標籤</strong>，以免執行前樣板渲染直接報錯；第三，<strong>所有被引用的腳本必須隨提案實體交付</strong>，且 Skill 專屬輔助腳本須置於 <code>skills/&lt;skill-name&gt;/scripts/</code> 路徑內。</p>
+      </section>
+
+      <!-- ===================================================================
+           SECTION 3: 核心方法：雙層遞迴架構詳解
+           =================================================================== -->
+      <section id="sec-3">
+        <h2><span class="sec-badge">03</span>核心方法：雙層遞迴架構詳解</h2>
+        <p>HARNESS² 在一個不重播已完成任務的線上任務流（one-pass deployment stream）中運行。其運作核心由兩層耦合的遞迴構成：面對當前任務 <code>qₜ</code>，系統先重置回乾淨的初始執行外殼 <code>H₀</code>，並在<strong>改進外殼 (Improvement Harness)</strong> <code>Rₜ</code> 保持凍結的條件下，透過<strong>任務層遞迴</strong>優化當下執行外殼並產出最終交付物；任務交卷後，系統再啟動<strong>改殼層遞迴</strong>，由<strong>經驗反思器 (Experience Reflector)</strong> 復盤整段改殼紀錄，將實證有效的可執行元件與教訓更新至 <code>Rₜ₊₁</code>，供下一道任務查閱。</p>
+
+        <!-- DIAGRAM 1: Two-Level Recursion Overview (Dual-Layout Pure Vector SVG) -->
+        <figure class="diagram-box">
+          <!-- DESKTOP HORIZONTAL SVG -->
+          <svg class="svg-desktop" viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HARNESS2 雙層遞迴全景圖（桌面版）">
+            <defs>
+              <marker id="d1-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="#475569" />
+              </marker>
+              <marker id="d1-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="#7c3aed" />
+              </marker>
+            </defs>
+
+            <!-- Zone 1: Task-Level Recursion -->
+            <rect x="12" y="14" width="654" height="300" rx="14" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.8" />
+            <text x="28" y="38" font-size="14" font-weight="800" fill="#2563eb">任務層遞迴（Task-Level Recursion）— 任務 t（改進外殼 Rₜ 保持凍結）</text>
+
+            <!-- Step 0: Reset H0 -->
+            <rect x="24" y="56" width="116" height="126" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.6" />
+            <rect x="34" y="65" width="64" height="20" rx="10" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1" />
+            <text x="66" y="79" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2563eb">每題重置</text>
+            <text x="82" y="106" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">初始外殼 H₀</text>
+            <text x="82" y="128" text-anchor="middle" font-size="11.5" fill="#475569">執行基準 Rollout</text>
+            <text x="82" y="147" text-anchor="middle" font-size="11.5" fill="#475569">取得參考軌跡 e⁰</text>
+            <text x="82" y="168" text-anchor="middle" font-size="10.5" fill="#64748b">暴露真實弱點</text>
+
+            <line x1="140" y1="119" x2="164" y2="119" stroke="#475569" stroke-width="1.8" marker-end="url(#d1-slate)" />
+
+            <!-- Step 1: Propose -->
+            <rect x="168" y="52" width="148" height="134" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" />
+            <text x="242" y="73" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">1. Propose 提案</text>
+            <rect x="178" y="83" width="128" height="44" rx="7" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.2" />
+            <text x="242" y="101" text-anchor="middle" font-size="11.5" font-weight="800" fill="#059669">INV 通則流程派</text>
+            <text x="242" y="118" text-anchor="middle" font-size="10.5" fill="#475569">流程、工具與驗證</text>
+            <rect x="178" y="133" width="128" height="44" rx="7" fill="#fffbeb" stroke="#fde68a" stroke-width="1.2" />
+            <text x="242" y="151" text-anchor="middle" font-size="11.5" font-weight="800" fill="#d97706">DOM 領域專業派</text>
+            <text x="242" y="168" text-anchor="middle" font-size="10.5" fill="#475569">領域口徑與規則</text>
+
+            <line x1="316" y1="119" x2="340" y2="119" stroke="#475569" stroke-width="1.8" marker-end="url(#d1-slate)" />
+
+            <!-- Step 2: Probe -->
+            <rect x="344" y="56" width="126" height="126" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" />
+            <text x="407" y="79" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">2. Probe 探測</text>
+            <text x="407" y="103" text-anchor="middle" font-size="11.5" fill="#475569">相同模型與環境</text>
+            <text x="407" y="122" text-anchor="middle" font-size="11.5" fill="#475569">實跑候選外殼</text>
+            <rect x="355" y="137" width="104" height="32" rx="6" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1" />
+            <text x="407" y="157" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">產出行為對比</text>
+
+            <line x1="470" y1="119" x2="494" y2="119" stroke="#475569" stroke-width="1.8" marker-end="url(#d1-slate)" />
+
+            <!-- Step 3: Compose -->
+            <rect x="498" y="52" width="154" height="134" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.6" />
+            <text x="575" y="74" text-anchor="middle" font-size="12.5" font-weight="800" fill="#059669">3. Compose 合成</text>
+            <text x="575" y="97" text-anchor="middle" font-size="11.5" fill="#475569">檢視基準、diff 與軌跡</text>
+            <text x="575" y="116" text-anchor="middle" font-size="11.5" fill="#475569">只合併有證據的改動</text>
+            <text x="575" y="135" text-anchor="middle" font-size="10.5" fill="#64748b">（無證據則 KEEP_BASE）</text>
+            <rect x="512" y="148" width="126" height="28" rx="6" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1" />
+            <text x="575" y="166" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">實跑合成外殼 H'</text>
+
+            <line x1="575" y1="186" x2="575" y2="210" stroke="#059669" stroke-width="1.8" marker-end="url(#d1-slate)" />
+
+            <!-- Final Selector & Output -->
+            <rect x="24" y="214" width="628" height="84" rx="10" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.6" />
+            <rect x="36" y="226" width="298" height="60" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+            <text x="185" y="248" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">盲選裁判（Final Selector，僅 k &gt; 1）</text>
+            <text x="185" y="270" text-anchor="middle" font-size="11" fill="#475569">匿名比對渲染後成品 · 隔離外殼、軌跡與分數</text>
+
+            <line x1="334" y1="256" x2="366" y2="256" stroke="#059669" stroke-width="1.8" marker-end="url(#d1-slate)" />
+
+            <rect x="372" y="226" width="268" height="60" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.4" />
+            <text x="506" y="248" text-anchor="middle" font-size="12.5" font-weight="800" fill="#059669">交卷交付物 y + 採納外殼 H*ₜ</text>
+            <text x="506" y="270" text-anchor="middle" font-size="11" fill="#475569">完整改殼過程寫入步驟紀錄 Dₜ</text>
+
+            <!-- Bridge Arrow -->
+            <line x1="666" y1="160" x2="704" y2="160" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#d1-purple)" />
+            <rect x="669" y="134" width="32" height="20" rx="5" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1" />
+            <text x="685" y="148" text-anchor="middle" font-size="11" font-weight="800" fill="#7c3aed">Dₜ</text>
+
+            <!-- Zone 2: Harnessing-Level Recursion -->
+            <rect x="708" y="14" width="280" height="300" rx="14" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.8" />
+            <text x="724" y="38" font-size="14" font-weight="800" fill="#7c3aed">改殼層遞迴（Harnessing-Level）</text>
+
+            <!-- Experience Reflector -->
+            <rect x="722" y="56" width="252" height="108" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.6" />
+            <text x="848" y="80" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">經驗反思器（Reflector）</text>
+            <text x="848" y="102" text-anchor="middle" font-size="11.5" fill="#475569">不以盲選勝負論英雄，逐元件歸因</text>
+            <text x="848" y="122" text-anchor="middle" font-size="11" fill="#475569">&lt;edits&gt; 標記 helped / hurt / confounded</text>
+            <text x="848" y="145" text-anchor="middle" font-size="11" font-weight="700" fill="#7c3aed">有實證才寫 &lt;experience&gt;，否則 NO_ENTRY</text>
+
+            <line x1="848" y1="164" x2="848" y2="190" stroke="#7c3aed" stroke-width="2" marker-end="url(#d1-purple)" />
+
+            <!-- Improvement Harness / Library -->
+            <rect x="722" y="194" width="252" height="104" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8" />
+            <text x="848" y="218" text-anchor="middle" font-size="13" font-weight="800" fill="#7c3aed">改進外殼／改殼經驗庫（Rₜ₊₁）</text>
+            <text x="848" y="240" text-anchor="middle" font-size="11.5" fill="#475569">Append-only 獨立條目資料夾</text>
+            <text x="848" y="259" text-anchor="middle" font-size="11" fill="#475569">存真實可執行外殼樹 H*ₜ（非摘要）</text>
+            <text x="848" y="278" text-anchor="middle" font-size="11" fill="#475569">＋ EXPERIENCE.md ＋ index 索引</text>
+
+            <!-- Feedback Loop -->
+            <polyline points="848,298 848,372 82,372 82,320" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#d1-purple)" />
+            <line x1="242" y1="372" x2="242" y2="320" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#d1-purple)" />
+            <line x1="575" y1="372" x2="575" y2="320" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="4,4" marker-end="url(#d1-purple)" />
+
+            <rect x="180" y="348" width="600" height="48" rx="24" fill="#ffffff" stroke="#7c3aed" stroke-width="1.6" />
+            <text x="480" y="368" text-anchor="middle" font-size="12" font-weight="800" fill="#7c3aed">進入任務 t + 1：執行外殼重置回乾淨 H₀（防特化補丁汙染）</text>
+            <text x="480" y="386" text-anchor="middle" font-size="11" fill="#475569">更新後的經驗庫 Rₜ₊₁ 持續留存，掛載於 context/library/ 指導 Propose（主要）與 Compose（輔助）</text>
+          </svg>
+
+          <!-- MOBILE VERTICAL LARGE-FONT SVG -->
+          <svg class="svg-mobile" viewBox="0 0 420 930" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HARNESS2 雙層遞迴全景圖（手機版）">
+            <defs>
+              <marker id="m1-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="#475569" />
+              </marker>
+              <marker id="m1-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="#7c3aed" />
+              </marker>
+            </defs>
+
+            <!-- Zone 1 -->
+            <rect x="10" y="10" width="400" height="538" rx="14" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.8" />
+            <text x="24" y="38" font-size="15.5" font-weight="800" fill="#2563eb">任務層遞迴（Task-Level · 任務 t）</text>
+
+            <rect x="24" y="52" width="372" height="72" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.6" />
+            <text x="210" y="78" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">每題重置回初始外殼 H₀</text>
+            <text x="210" y="104" text-anchor="middle" font-size="13.5" fill="#475569">先跑基準 Rollout，取得參考軌跡 e⁰</text>
+
+            <line x1="210" y1="124" x2="210" y2="146" stroke="#475569" stroke-width="2" marker-end="url(#m1-slate)" />
+
+            <rect x="24" y="150" width="372" height="106" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" />
+            <text x="210" y="175" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">1. Propose（分軌提案）</text>
+            <rect x="36" y="187" width="168" height="58" rx="8" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.2" />
+            <text x="120" y="211" text-anchor="middle" font-size="14" font-weight="800" fill="#059669">INV 通則流程派</text>
+            <text x="120" y="232" text-anchor="middle" font-size="12.5" fill="#475569">流程、工具與驗證</text>
+            <rect x="216" y="187" width="168" height="58" rx="8" fill="#fffbeb" stroke="#fde68a" stroke-width="1.2" />
+            <text x="300" y="211" text-anchor="middle" font-size="14" font-weight="800" fill="#d97706">DOM 領域專業派</text>
+            <text x="300" y="232" text-anchor="middle" font-size="12.5" fill="#475569">領域口徑與規則</text>
+
+            <line x1="210" y1="256" x2="210" y2="278" stroke="#475569" stroke-width="2" marker-end="url(#m1-slate)" />
+
+            <rect x="24" y="282" width="372" height="68" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" />
+            <text x="210" y="308" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">2. Probe（受控探測）</text>
+            <text x="210" y="333" text-anchor="middle" font-size="13.5" fill="#475569">相同模型與環境實跑候選，製造行為對比</text>
+
+            <line x1="210" y1="350" x2="210" y2="372" stroke="#475569" stroke-width="2" marker-end="url(#m1-slate)" />
+
+            <rect x="24" y="376" width="372" height="72" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.6" />
+            <text x="210" y="402" text-anchor="middle" font-size="15" font-weight="800" fill="#059669">3. Compose（證據導向合成）</text>
+            <text x="210" y="428" text-anchor="middle" font-size="13.5" fill="#475569">只合併有軌跡支持的改動；無證據則 KEEP_BASE</text>
+
+            <line x1="210" y1="448" x2="210" y2="470" stroke="#475569" stroke-width="2" marker-end="url(#m1-slate)" />
+
+            <rect x="24" y="474" width="372" height="60" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6" />
+            <text x="210" y="499" text-anchor="middle" font-size="14.5" font-weight="800" fill="#059669">盲選裁判（k &gt; 1）→ 交付物 y + H*ₜ</text>
+            <text x="210" y="522" text-anchor="middle" font-size="12.5" fill="#475569">只看匿名成品，隔離外殼、軌跡與分數</text>
+
+            <!-- Bridge -->
+            <line x1="210" y1="548" x2="210" y2="578" stroke="#7c3aed" stroke-width="2.4" marker-end="url(#m1-purple)" />
+            <rect x="135" y="551" width="150" height="22" rx="11" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1" />
+            <text x="210" y="566" text-anchor="middle" font-size="12.5" font-weight="800" fill="#7c3aed">完整步驟紀錄 Dₜ</text>
+
+            <!-- Zone 2 -->
+            <rect x="10" y="582" width="400" height="236" rx="14" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.8" />
+            <text x="24" y="610" font-size="15.5" font-weight="800" fill="#7c3aed">改殼層遞迴（Harnessing-Level）</text>
+
+            <rect x="24" y="624" width="372" height="78" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.6" />
+            <text x="210" y="650" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">經驗反思器（Experience Reflector）</text>
+            <text x="210" y="674" text-anchor="middle" font-size="13" fill="#475569">逐元件歸因 &lt;edits&gt;（含 confounded）</text>
+            <text x="210" y="693" text-anchor="middle" font-size="13" font-weight="700" fill="#7c3aed">有實證才寫 &lt;experience&gt;，否則 NO_ENTRY</text>
+
+            <line x1="210" y1="702" x2="210" y2="724" stroke="#7c3aed" stroke-width="2" marker-end="url(#m1-purple)" />
+
+            <rect x="24" y="728" width="372" height="78" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8" />
+            <text x="210" y="754" text-anchor="middle" font-size="15" font-weight="800" fill="#7c3aed">改進外殼／改殼經驗庫（Rₜ₊₁）</text>
+            <text x="210" y="777" text-anchor="middle" font-size="13" fill="#475569">Append-only 存真實外殼樹 H*ₜ ＋ EXPERIENCE.md</text>
+            <text x="210" y="796" text-anchor="middle" font-size="13" fill="#475569">更新 index 索引，舊條目不覆寫</text>
+
+            <line x1="210" y1="818" x2="210" y2="842" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="5,4" marker-end="url(#m1-purple)" />
+            <rect x="10" y="846" width="400" height="74" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8" />
+            <text x="210" y="872" text-anchor="middle" font-size="14.5" font-weight="800" fill="#7c3aed">↺ 進入任務 t + 1</text>
+            <text x="210" y="898" text-anchor="middle" font-size="13" fill="#475569">執行外殼重置回 H₀；Rₜ₊₁ 唯讀掛載指導下一題</text>
+          </svg>
+          <figcaption class="diagram-cap">圖 2｜HARNESS² 雙層遞迴全景架構。對內在無標準答案下以行為對比優化當下外殼，對外將實證經驗沉澱至改進外殼。</figcaption>
+        </figure>
+
+        <!-- 3.1 -->
+        <h3 id="sec-3-1">3.1 任務層遞迴：對比式改進步驟（Propose → Probe → Compose）</h3>
+        <p>如果沒有對比式探測機制、直接讓單一編輯器讀完失敗軌跡就修改外殼，實務上極易爆發兩種災難：一是把「通用流程疏失」（例如寫完檔案沒重開檢查）和「專業領域缺漏」（例如不懂特定產業的報表對帳口徑）混在一起亂改；二是改完未經實測就上線，常駐文字塞得太肥導致模型提早耗盡步數、最後連交付物都寫不出來（空交卷是專業任務中最昂貴的失敗）。</p>
+
+        <p>HARNESS² 因此把單次改殼拆解為受控 A/B 實驗的三個階段——<strong>Propose（分軌提案）→ Probe（控制變因探測）→ Compose（證據導向合成）</strong>。以論文中的 <strong>JobBench 影視製片對帳任務（Producers task1）</strong>為例，整個端到端運作如下：任務要求 Agent 整合排程、人員名冊與預算表產出多份連動交付物。系統先以初始外殼 <code>H₀</code> 執行基準 rollout，雖然事後評測僅得 <strong>43.1 分</strong>（系統全程看不到此分數），但基準軌跡清楚暴露了兩大程序缺陷——Agent 寫入數字前從未跨檔案核對來源，且寫出交付物後也從未重新打開驗證。</p>
+
+        <ul>
+          <li><strong>Propose（分軌提案）：</strong>系統不派單一全能編輯器，而是將<strong>改殼編輯器 (Harness Editor)</strong> 拆分為職責互不重疊的兩派。<strong>通則流程派（Invariant, INV）</strong>只負責 Agent「怎麼做事」，它針對軌跡缺陷在 <code>guardrails.md</code>（C2）加入硬規則要求先盤點全部輸入檔、交卷前必重開驗證，並撰寫 <code>verify_outputs.py</code>（C7）腳本檢查寫出的 Excel 公式是否對讀者顯示為空白。<strong>領域專業派（Domain-specific, DOM）</strong>只負責「從業者懂什麼」，它新增一份對帳 <code>SKILL.md</code>（C6）定義排程、場地、人力與預算表衝突時的權威層級與工時上限，並在 <code>tool_guidance.md</code>（C4）提醒儲存格常把數字存成 <code>"$50"</code>、<code>"1,200"</code> 等字串，運算前須先剝除符號。</li>
+          <li><strong>Probe（控制變因探測）：</strong>系統將 INV 與 DOM 兩套候選外殼放回<strong>完全相同的凍結模型與容器環境</strong>下各實跑一次。這一步的目的不是「驗證標準答案」，而是藉由並列比較基準軌跡與候選軌跡，製造客觀的<strong>行為對比（behavioral contrast）</strong>——直接觀察新加的規則是否真的讓模型執行了跨檔核對與重開驗收，以及是否引發新的副作用。</li>
+          <li><strong>Compose（證據導向合成）：</strong><strong>外殼合成器 (Harness Composer)</strong> 一次讀取基準執行、候選外殼對 <code>H₀</code> 的 diff 以及所有探測軌跡。它拒絕「看起來像好習慣」的空泛理由，要求每一項保留的改動都必須對應到軌跡裡的具體行為改善；若某項編輯在探測中造成交白卷，則直接標為不安全並丟棄，當證據不足時更明確鼓勵選擇 <code>KEEP_BASE</code>（維持原外殼）。在這個製片案例中，四項改動皆獲得明確軌跡證據支撐，合成重跑後模型成功補齊缺失的備忘錄章節並完成跨檔核對，最終分數由 <strong>43.1 躍升至 77.8（+34.7）</strong>。</li>
+        </ul>
+
+        <div class="eq-box">
+          <div class="eq-math">(H', e', ξ) = Φ(qₜ, H, E; Rₜ)</div>
+          <div class="eq-legend">
+            <strong>符號與案例對照（Equation 1）：</strong>輸入當前任務 <code>qₜ</code>（製片對帳任務）、目前執行外殼 <code>H</code>（初始為 <code>H₀</code>）、任務內歷史紀錄 <code>E</code>（包含基準軌跡），以及本題期間凍結不變的改進外殼 <code>Rₜ</code>；經單次對比改進步驟 <code>Φ</code> 後，輸出合成後的新執行外殼 <code>H'</code>（整合 C2/C4/C6/C7 四項改動）、其實跑執行紀錄 <code>e' = (τ, y)</code>（新軌跡與最終交付物），以及記錄所有候選探測與合成決策依據的步驟紀錄 <code>ξ</code>。
+          </div>
+        </div>
+
+        <!-- 3.2 -->
+        <h3 id="sec-3-2">3.2 擴大探索預算（k &gt; 1）：平行遞迴 vs. 序列遞迴（以 k = 3 算帳）</h3>
+        <p>當測試時願意投入更多推論預算（<code>k &gt; 1</code>，論文主實驗設 <code>k = 5</code>），HARNESS² 提供<strong>平行遞迴（Parallel Recursion）</strong>與<strong>序列遞迴（Sequential Recursion）</strong>兩種擴展路線。兩者在相同預算 <code>k</code> 下消耗的執行器實跑次數與編輯器／合成器數量完全對齊。以 <strong><code>k = 3</code></strong> 為例，兩種模式恰好都消耗 <strong>12 次執行器 rollout、6 個改殼編輯器與 3 個外殼合成器</strong>：</p>
+
+        <!-- DIAGRAM 3: Parallel vs Sequential k=3 (Dual-Layout Pure Vector SVG) -->
+        <figure class="diagram-box">
+          <!-- DESKTOP HORIZONTAL SVG -->
+          <svg class="svg-desktop" viewBox="0 0 1000 508" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="平行遞迴與序列遞迴在 k=3 時的算力帳與證據流對照圖（桌面版）">
+            <defs>
+              <marker id="d3-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="#2563eb" />
+              </marker>
+              <marker id="d3-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="#059669" />
+              </marker>
+            </defs>
+
+            <!-- Panel A: Parallel -->
+            <rect x="12" y="10" width="976" height="232" rx="14" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.8" />
+            <text x="28" y="36" font-size="14" font-weight="800" fill="#2563eb">(a) 平行遞迴 Parallel（k = 3）— 寬度海選＋共享證據池混搭</text>
+            <rect x="742" y="18" width="230" height="26" rx="13" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.2" />
+            <text x="857" y="35" text-anchor="middle" font-size="11.5" font-weight="800" fill="#2563eb">算力帳：3 基準 + 6 探測 + 3 實跑 = 12 次</text>
+
+            <rect x="26" y="56" width="126" height="168" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.6" />
+            <text x="89" y="80" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">3 次基準執行</text>
+            <rect x="38" y="92" width="102" height="26" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+            <text x="89" y="109" text-anchor="middle" font-size="11" fill="#475569">Base-1 (H₀)</text>
+            <rect x="38" y="124" width="102" height="26" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+            <text x="89" y="141" text-anchor="middle" font-size="11" fill="#475569">Base-2 (H₀)</text>
+            <rect x="38" y="156" width="102" height="26" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+            <text x="89" y="173" text-anchor="middle" font-size="11" fill="#475569">Base-3 (H₀)</text>
+            <text x="89" y="207" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2563eb">整包共享基準池 B</text>
+
+            <line x1="152" y1="140" x2="176" y2="140" stroke="#2563eb" stroke-width="1.8" marker-end="url(#d3-blue)" />
+
+            <rect x="180" y="56" width="154" height="168" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" />
+            <text x="257" y="79" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">6 個平行編輯器</text>
+            <text x="257" y="96" text-anchor="middle" font-size="10.5" fill="#64748b">（皆讀取全部 3 條基準）</text>
+            <rect x="192" y="106" width="130" height="46" rx="7" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.2" />
+            <text x="257" y="125" text-anchor="middle" font-size="11.5" font-weight="800" fill="#059669">INV-1, INV-2, INV-3</text>
+            <text x="257" y="143" text-anchor="middle" font-size="10.5" fill="#475569">3 份通則流程候選</text>
+            <rect x="192" y="160" width="130" height="46" rx="7" fill="#fffbeb" stroke="#fde68a" stroke-width="1.2" />
+            <text x="257" y="179" text-anchor="middle" font-size="11.5" font-weight="800" fill="#d97706">DOM-1, DOM-2, DOM-3</text>
+            <text x="257" y="197" text-anchor="middle" font-size="10.5" fill="#475569">3 份領域專業候選</text>
+
+            <line x1="334" y1="140" x2="358" y2="140" stroke="#2563eb" stroke-width="1.8" marker-end="url(#d3-blue)" />
+
+            <rect x="362" y="56" width="144" height="168" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" />
+            <text x="434" y="82" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">6 次平行探測</text>
+            <text x="434" y="104" text-anchor="middle" font-size="11.5" fill="#475569">每個候選各實跑 1 次</text>
+            <rect x="374" y="122" width="120" height="84" rx="8" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.4" />
+            <text x="434" y="146" text-anchor="middle" font-size="12" font-weight="800" fill="#7c3aed">共享大證據池 P</text>
+            <text x="434" y="167" text-anchor="middle" font-size="10.5" fill="#475569">集中 3 基準＋</text>
+            <text x="434" y="185" text-anchor="middle" font-size="10.5" fill="#475569">6 候選與探測軌跡</text>
+
+            <line x1="506" y1="140" x2="530" y2="140" stroke="#2563eb" stroke-width="1.8" marker-end="url(#d3-blue)" />
+
+            <rect x="534" y="56" width="166" height="168" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.6" />
+            <text x="617" y="79" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">3 個獨立合成器</text>
+            <text x="617" y="96" text-anchor="middle" font-size="10.5" fill="#64748b">（皆看全池，反共識押注）</text>
+            <rect x="546" y="106" width="142" height="30" rx="6" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1" />
+            <text x="617" y="125" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">Composer 1 → H'₁</text>
+            <rect x="546" y="142" width="142" height="30" rx="6" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1" />
+            <text x="617" y="161" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">Composer 2 → H'₂</text>
+            <rect x="546" y="178" width="142" height="30" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+            <text x="617" y="197" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">Composer 3 → H'₃</text>
+
+            <line x1="700" y1="140" x2="724" y2="140" stroke="#2563eb" stroke-width="1.8" marker-end="url(#d3-blue)" />
+
+            <rect x="728" y="76" width="102" height="128" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" />
+            <text x="779" y="104" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">3 次實跑</text>
+            <text x="779" y="128" text-anchor="middle" font-size="11" fill="#475569">產出 3 份</text>
+            <text x="779" y="146" text-anchor="middle" font-size="11" fill="#475569">最終交付物</text>
+            <text x="779" y="172" text-anchor="middle" font-size="10.5" fill="#64748b">（可含 KEEP_BASE）</text>
+
+            <line x1="830" y1="140" x2="854" y2="140" stroke="#2563eb" stroke-width="1.8" marker-end="url(#d3-blue)" />
+
+            <rect x="858" y="64" width="116" height="152" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8" />
+            <text x="916" y="96" text-anchor="middle" font-size="12.5" font-weight="800" fill="#059669">盲選裁判</text>
+            <text x="916" y="118" text-anchor="middle" font-size="11" fill="#475569">匿名洗牌成品</text>
+            <text x="916" y="138" text-anchor="middle" font-size="11" fill="#475569">對照 source/</text>
+            <text x="916" y="164" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">選出 1 份交卷</text>
+            <text x="916" y="186" text-anchor="middle" font-size="10.5" fill="#059669">反查得 H*ₜ</text>
+
+            <!-- Panel B: Sequential -->
+            <rect x="12" y="258" width="976" height="238" rx="14" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.8" />
+            <text x="28" y="284" font-size="14" font-weight="800" fill="#059669">(b) 序列遞迴 Sequential（k = 3）— 深度接力修正＋檢查點保留</text>
+            <rect x="728" y="266" width="244" height="26" rx="13" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.2" />
+            <text x="850" y="283" text-anchor="middle" font-size="11.5" font-weight="800" fill="#059669">算力帳：3 基準 + 3×(2 探測 + 1 檢查點) = 12 次</text>
+
+            <rect x="26" y="304" width="126" height="170" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.6" />
+            <text x="89" y="330" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">3 次基準執行</text>
+            <text x="89" y="356" text-anchor="middle" font-size="11" fill="#475569">H⁽⁰⁾ = H₀</text>
+            <text x="89" y="380" text-anchor="middle" font-size="11" fill="#475569">固定共享底稿</text>
+            <text x="89" y="400" text-anchor="middle" font-size="11" fill="#475569">全程保留</text>
+            <rect x="38" y="424" width="102" height="32" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+            <text x="89" y="444" text-anchor="middle" font-size="10.5" font-weight="700" fill="#059669">掛載 context/</text>
+
+            <line x1="152" y1="389" x2="176" y2="389" stroke="#059669" stroke-width="1.8" marker-end="url(#d3-emerald)" />
+
+            <rect x="180" y="304" width="194" height="170" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" />
+            <text x="277" y="328" text-anchor="middle" font-size="12.5" font-weight="800" fill="#059669">第 1 輪（在 H₀ 上改）</text>
+            <text x="277" y="352" text-anchor="middle" font-size="11.5" fill="#475569">1 INV + 1 DOM 提案</text>
+            <text x="277" y="372" text-anchor="middle" font-size="11.5" fill="#475569">→ 2 次探測 → 1 合成器</text>
+            <rect x="194" y="392" width="166" height="62" rx="8" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.2" />
+            <text x="277" y="416" text-anchor="middle" font-size="12" font-weight="800" fill="#059669">檢查點 H⁽¹⁾ 實跑</text>
+            <text x="277" y="438" text-anchor="middle" font-size="10.5" fill="#475569">產出 on-policy 證據 e⁽¹⁾</text>
+
+            <line x1="374" y1="389" x2="398" y2="389" stroke="#059669" stroke-width="1.8" marker-end="url(#d3-emerald)" />
+
+            <rect x="402" y="304" width="194" height="170" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" />
+            <text x="499" y="328" text-anchor="middle" font-size="12.5" font-weight="800" fill="#059669">第 2 輪（在 H⁽¹⁾ 上改）</text>
+            <text x="499" y="352" text-anchor="middle" font-size="11.5" fill="#475569">按需讀取檔案系統歷史</text>
+            <text x="499" y="372" text-anchor="middle" font-size="11.5" fill="#475569">→ 2 次探測 → 1 合成器</text>
+            <rect x="416" y="392" width="166" height="62" rx="8" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.2" />
+            <text x="499" y="416" text-anchor="middle" font-size="12" font-weight="800" fill="#059669">檢查點 H⁽²⁾ 實跑</text>
+            <text x="499" y="438" text-anchor="middle" font-size="10.5" fill="#475569">支援跨輪合併或回滾舊版</text>
+
+            <line x1="596" y1="389" x2="620" y2="389" stroke="#059669" stroke-width="1.8" marker-end="url(#d3-emerald)" />
+
+            <rect x="624" y="304" width="204" height="170" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" />
+            <text x="726" y="328" text-anchor="middle" font-size="12.5" font-weight="800" fill="#059669">第 3 輪（在 H⁽²⁾ 上改）</text>
+            <text x="726" y="352" text-anchor="middle" font-size="11.5" fill="#475569">統整全歷史紀錄與軌跡</text>
+            <text x="726" y="372" text-anchor="middle" font-size="11.5" fill="#475569">→ 2 次探測 → 1 合成器</text>
+            <rect x="638" y="392" width="176" height="62" rx="8" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.2" />
+            <text x="726" y="416" text-anchor="middle" font-size="12" font-weight="800" fill="#059669">檢查點 H⁽³⁾ 實跑</text>
+            <text x="726" y="438" text-anchor="middle" font-size="10.5" fill="#475569">不強迫交最後一輪</text>
+
+            <line x1="828" y1="389" x2="854" y2="389" stroke="#059669" stroke-width="1.8" marker-end="url(#d3-emerald)" />
+
+            <rect x="858" y="314" width="116" height="150" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.8" />
+            <text x="916" y="346" text-anchor="middle" font-size="12.5" font-weight="800" fill="#059669">盲選裁判</text>
+            <text x="916" y="370" text-anchor="middle" font-size="11" fill="#475569">從已實跑檢查點</text>
+            <text x="916" y="388" text-anchor="middle" font-size="11" fill="#475569">與基準成品中</text>
+            <text x="916" y="414" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">盲選 1 份交卷</text>
+            <text x="916" y="438" text-anchor="middle" font-size="10.5" fill="#059669">避免後面改歪</text>
+          </svg>
+
+          <!-- MOBILE VERTICAL LARGE-FONT SVG -->
+          <svg class="svg-mobile" viewBox="0 0 420 1070" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="平行遞迴與序列遞迴在 k=3 時的對比圖（手機版）">
+            <defs>
+              <marker id="m3-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="#2563eb" />
+              </marker>
+              <marker id="m3-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="#059669" />
+              </marker>
+            </defs>
+
+            <rect x="10" y="10" width="400" height="504" rx="14" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.8" />
+            <text x="24" y="38" font-size="15.5" font-weight="800" fill="#2563eb">(a) 平行遞迴 Parallel（k = 3 · 共 12 次）</text>
+
+            <rect x="24" y="52" width="372" height="62" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.5" />
+            <text x="210" y="77" text-anchor="middle" font-size="14.5" font-weight="800" fill="#0f172a">3 次基準執行（Base-1, 2, 3）</text>
+            <text x="210" y="100" text-anchor="middle" font-size="13" fill="#475569">整包構成共享基準池 B</text>
+
+            <line x1="210" y1="114" x2="210" y2="136" stroke="#2563eb" stroke-width="2" marker-end="url(#m3-blue)" />
+
+            <rect x="24" y="140" width="372" height="68" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+            <text x="210" y="166" text-anchor="middle" font-size="14.5" font-weight="800" fill="#0f172a">6 個平行編輯器（3 INV + 3 DOM）</text>
+            <text x="210" y="191" text-anchor="middle" font-size="13" fill="#475569">6 個編輯器皆看全部 3 條基準軌跡</text>
+
+            <line x1="210" y1="208" x2="210" y2="230" stroke="#2563eb" stroke-width="2" marker-end="url(#m3-blue)" />
+
+            <rect x="24" y="234" width="372" height="68" rx="10" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.5" />
+            <text x="210" y="260" text-anchor="middle" font-size="14.5" font-weight="800" fill="#7c3aed">6 次探測 → 倒進共享大證據池 P</text>
+            <text x="210" y="285" text-anchor="middle" font-size="13" fill="#475569">彙整 3 基準＋6 候選與實跑軌跡</text>
+
+            <line x1="210" y1="302" x2="210" y2="324" stroke="#2563eb" stroke-width="2" marker-end="url(#m3-blue)" />
+
+            <rect x="24" y="328" width="372" height="72" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.5" />
+            <text x="210" y="354" text-anchor="middle" font-size="14.5" font-weight="800" fill="#0f172a">3 個獨立合成器各自看全池混搭</text>
+            <text x="210" y="379" text-anchor="middle" font-size="13" fill="#475569">產出 H'₁, H'₂, H'₃ 並各實跑 1 次（3 次）</text>
+
+            <line x1="210" y1="400" x2="210" y2="422" stroke="#2563eb" stroke-width="2" marker-end="url(#m3-blue)" />
+
+            <rect x="24" y="426" width="372" height="72" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8" />
+            <text x="210" y="454" text-anchor="middle" font-size="15" font-weight="800" fill="#059669">盲選裁判（Final Selector）</text>
+            <text x="210" y="480" text-anchor="middle" font-size="13" fill="#475569">比對匿名渲染成品，挑出 1 份交卷並反查 H*ₜ</text>
+
+            <rect x="10" y="534" width="400" height="524" rx="14" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.8" />
+            <text x="24" y="562" font-size="15.5" font-weight="800" fill="#059669">(b) 序列遞迴 Sequential（k = 3 · 共 12 次）</text>
+
+            <rect x="24" y="576" width="372" height="62" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.5" />
+            <text x="210" y="601" text-anchor="middle" font-size="14.5" font-weight="800" fill="#0f172a">3 次基準執行（H⁽⁰⁾ = H₀）</text>
+            <text x="210" y="624" text-anchor="middle" font-size="13" fill="#475569">作為共享底稿寫入檔案系統 context/</text>
+
+            <line x1="210" y1="638" x2="210" y2="660" stroke="#059669" stroke-width="2" marker-end="url(#m3-emerald)" />
+
+            <rect x="24" y="664" width="372" height="74" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+            <text x="210" y="690" text-anchor="middle" font-size="14.5" font-weight="800" fill="#059669">第 1 輪：1 INV + 1 DOM → 2 探測 → H⁽¹⁾</text>
+            <text x="210" y="715" text-anchor="middle" font-size="13" fill="#475569">實跑檢查點 H⁽¹⁾，留下 on-policy 證據 e⁽¹⁾</text>
+
+            <line x1="210" y1="738" x2="210" y2="760" stroke="#059669" stroke-width="2" marker-end="url(#m3-emerald)" />
+
+            <rect x="24" y="764" width="372" height="74" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+            <text x="210" y="790" text-anchor="middle" font-size="14.5" font-weight="800" fill="#059669">第 2 輪：在 H⁽¹⁾ 上改 → 2 探測 → H⁽²⁾</text>
+            <text x="210" y="815" text-anchor="middle" font-size="13" fill="#475569">按需讀檔查歷史，支援跨輪合併或回滾</text>
+
+            <line x1="210" y1="838" x2="210" y2="860" stroke="#059669" stroke-width="2" marker-end="url(#m3-emerald)" />
+
+            <rect x="24" y="864" width="372" height="74" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+            <text x="210" y="890" text-anchor="middle" font-size="14.5" font-weight="800" fill="#059669">第 3 輪：在 H⁽²⁾ 上改 → 2 探測 → H⁽³⁾</text>
+            <text x="210" y="915" text-anchor="middle" font-size="13" fill="#475569">實跑檢查點 H⁽³⁾，不假設最後一輪一定最好</text>
+
+            <line x1="210" y1="938" x2="210" y2="960" stroke="#059669" stroke-width="2" marker-end="url(#m3-emerald)" />
+
+            <rect x="24" y="964" width="372" height="78" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.8" />
+            <text x="210" y="992" text-anchor="middle" font-size="15" font-weight="800" fill="#059669">盲選裁判（Final Selector）</text>
+            <text x="210" y="1018" text-anchor="middle" font-size="13" fill="#475569">從已實跑的檢查點與基準成品中匿名挑出 1 份</text>
+          </svg>
+          <figcaption class="diagram-cap">圖 3｜預算 k = 3 時平行遞迴與序列遞迴的結構與算力對照。兩者皆消耗 12 次執行器實跑，最後交由同一套盲選裁判把關。</figcaption>
+        </figure>
+
+        <p><strong>平行遞迴（Pool-and-Aggregate）：</strong>借鏡 RSA（Recursive Self-Aggregation）的聚合思想，平行遞迴並非各跑 3 條互不相干的平行線，而是先執行 3 次基準 rollout 形成共享基準池 <code>B</code>，讓全部 6 個編輯器（3 INV + 3 DOM）同時閱讀完整的 <code>B</code>，以分辨「3 次都發生的系統性缺陷」與「1/3 機率的抽樣雜訊」。接著 6 個候選各自探測 1 次並全部匯入共享大證據池 <code>P</code>，最後由 3 個獨立的<strong>外殼合成器 (Harness Composer)</strong> 各自檢視完整的 <code>B + P</code>，跨組混搭出 3 套最終外殼並各實跑一次。</p>
+
+        <p>這裡衍生出一個關鍵的工程問題：<strong>3 個合成器使用相同模型、相同 Prompt 且看到完全相同的證據池，為何不會產出一模一樣的外殼？</strong>原因在於三個機制的疊加：首先，每個合成器都是跑在 OpenCode 裡的多步驟 Agentic Session，自行決定先開哪個檔案、先比對哪段 diff，在非零採樣溫度下（<span class="tag-unstated">原文未說明</span> 具體 temperature 數值，<span class="tag-inferred">推論</span> 為非零值）多輪工具呼叫極易產生路徑分化；其次，Prompt 3 刻意下達「反共識」指令（<em>"Do not aim for the consensus answer — commit to the harness you can defend"</em>），鼓勵各合成器押注最有把握的組合。然而，共享同一模型與同一批證據也帶來真實風險——論文失敗分析（Figure 14）顯示，在 WB-code 的資安標頭注入任務中，編輯器誤判了一條規則（禁止將 key 轉小寫），導致池內全部 4 個候選都繼承了這個錯誤前提，集體卡死在 42 分。</p>
+
+        <p><strong>序列遞迴（Iterative Refinement）與 Context Window 管理：</strong>序列遞迴將相同的 12 次算力改排為深度接力——先以 3 次基準執行作為固定底稿，接著串聯 3 輪改進（<code>H₀ → H⁽¹⁾ → H⁽²⁾ → H⁽³⁾</code>）。第 2 輪與第 3 輪的合成器不僅能看到上一輪檢查點實跑出的 <strong>on-policy 證據</strong>，Prompt 4 還賦予它「跨輪撿回先前被拒點子」以及「若越改越歪可直接原樣回滾至先前檢查點」的彈性。為了避免多輪歷史塞爆 context window，HARNESS² 將所有軌跡、diff 與檢查點全部掛載為工作目錄 <code>context/</code> 下的檔案，由 Agent 透過工具按需讀取（not inlined），並將任務內預算限制在 <code>k ≤ 5</code>。<span class="tag-unstated">原文未說明</span> 當 <code>k</code> 更大時是否對舊輪次進行自動摘要壓縮；<span class="tag-inferred">推論</span> 隨著序列輪數拉長，檔案總量增加仍會提高 Agent 翻查歷史的步數與 token 開銷，這也是為何在 <code>k = 5</code> 時平行模式最終表現略勝序列模式。</p>
+
+        <!-- 3.3 -->
+        <h3 id="sec-3-3">3.3 最後一關：盲選裁判（Final Selector）與交付物渲染的盲區</h3>
+        <p>當 <code>k &gt; 1</code> 時，不論前段採用平行或序列模式，最終都由同一套<strong>盲選裁判 (Final Selector)</strong> 從 <code>n</code> 份已執行狀態中挑出 1 份交卷。這裡的<strong>交付物（Deliverable, <code>y</code>）</strong>是與中間思考軌跡 <code>τ</code> 分離的最終成品，依任務型態可能是修好的程式碼庫、可離線開啟的單頁 HTML、寫入磁碟的 Excel 報表與 PDF 表單，或加上修訂標記的法律 Word 檔（<code>.docx</code>）。</p>
+
+        <p>盲選裁判的工作目錄嚴格隔離，僅包含三項內容：<code>context/task.md</code>（原始任務要求）、<code>context/source/</code>（任務附帶的原始輸入素材，供裁判親自打開核對事實），以及匿名且打亂順序的 <code>context/candidates/&lt;random_id&gt;.md</code>（各候選交付物渲染後的 Markdown 文字檔）。裁判完全看不到外殼檔案、執行軌跡與任何評分標準（系統設有程式防呆，一旦偵測到 rubric 或分數即拒絕啟動），且 Prompt 5 明確強調「挑回未修改基準外殼的成品是完全合法且受期待的結果」，絕不偏袒所謂「最終版」。裁判須嚴格依以下 6 條優先順序評斷：</p>
+        <ol>
+          <li><strong>交付完整度（Delivery）：</strong>所有要求的檔案、路徑與章節是否全數到齊。</li>
+          <li><strong>格式服從度（Conformance）：</strong>欄位名稱、順序、工作表結構是否嚴格符合要求（自以為貼心的額外說明欄、改名標題或未求值的公式皆視為偏離）。</li>
+          <li><strong>事實忠實度（Fidelity）：</strong>實際翻查 <code>context/source/</code> 核對數據、專有名詞與限制條件，拒絕任何編造。</li>
+          <li><strong>內部一致性（Internal Consistency）：</strong>摘要總計與明細表數據、交叉引用是否完全自洽。</li>
+          <li><strong>實務可用性（Operational Fitness）：</strong>下游人員或自動化程式能否直接開啟、匯入或執行。</li>
+          <li><strong>完成度（Finish）：</strong>無殘留 <code>TODO</code>、空白必填欄或未完成章節。</li>
+        </ol>
+
+        <div class="callout callout-purple">
+          <div class="callout-title">渲染截斷與盲選天花板（含「原文未說明」與「推論」邊界）</div>
+          <p>面對動輒數千列的大型 Excel 報表，系統會先將候選成品渲染為 Markdown 並在過長時插入截斷標記（renderer-truncation marker）；裁判本身是 Agentic Session，會去翻查 <code>context/source/</code> 核對事實，但並未附上各候選的原始二進位交付檔，Prompt 5 明確指示裁判「只針對實際看得到的內容評斷」。<span class="tag-unstated">原文未說明</span> 平行與序列模式下進入盲選的 <code>n</code> 份候選精確組成公式，亦未公開 Excel 轉 Markdown 渲染器的實作細節；<span class="tag-inferred">推論</span> 平行模式主要匯入 <code>k</code> 個合成外殼（含選了 <code>KEEP_BASE</code> 的版本）與／或基準成品，序列模式則匯入各輪檢查點 <code>H⁽¹⁾...H⁽ᵏ⁾</code> 與基準成品，且渲染器會讀取儲存格求值後的數值以抓出未計算公式。</p>
+          <p>這種「只看渲染截斷成品、無法跑隱藏測試」的機制存在無法迴避的盲區。論文失敗分析（Figure 14）坦承「盲選挑到較弱候選」正是主要翻車類型之一：例如在 WB-code 某題中，候選池裡有 95、85、85、80 與 55 分五個版本，裁判因 55 分那份外觀「最簡潔完整」而選中它，沒發現其引擎會把清單渲染成空白；在 WB-web 某題中，5 個候選有 4 個拿滿分 100，裁判卻挑了只拿 70 分的第 5 個，漏掉了一條「必須將頁面狀態暴露於全域」的靜態檢查。</p>
+        </div>
+
+        <!-- 3.4 -->
+        <h3 id="sec-3-4">3.4 改殼層遞迴（Harnessing-Level Recursion）：經驗沉澱與安全重用</h3>
+        <p>任務交卷後，系統啟動<strong>改殼層遞迴</strong>，由<strong>經驗反思器 (Experience Reflector)</strong> 接手掛載於 <code>context/</code> 的完整改殼紀錄 <code>Dₜ</code>（包含基準外殼與軌跡、所有候選外殼與探測紀錄、合成決策筆記及最終交卷結果）。Prompt 6 訂立了一條極為關鍵的防汙染原則：<strong>「被盲選挑中的候選，並不是唯一的證據」</strong>。因為盲選只看交付物、看不到外殼，勝出外殼裡可能混有無效改動，落選候選裡也可能藏著修好大漏洞的元件。因此反思器必須無視最終勝負，直接比對每個候選的 diff 與軌跡，產出兩項結構化輸出：</p>
+
+        <ul>
+          <li><strong>逐元件歸因表（<code>&lt;edits&gt;</code>）：</strong>針對每個被修改過的元件，標記 <code>helped</code>、<code>hurt</code>、<code>no observed effect</code> 或最關鍵的 <code>confounded</code>（因素混淆）。只要某候選同時更動多個元件導致無法隔離功勞歸屬，系統就強制標記 <code>confounded</code>——作者直言，一筆老實承認無法歸因的紀錄很有價值，但一條瞎猜的假因果會毒害後續所有任務。</li>
+          <li><strong>最多一條可遷移教訓（<code>&lt;experience&gt;</code>）：</strong>唯有在歸因表具備紮實行為對比證據（不能僅靠 <code>confounded</code> 撐腰）時，才允許提煉最多一條粒度適中的跨任務模式（例如 Prompt 6 示範的粒度對照：太泛如「要更細心」無效、太死如「1 月 1 日手續費漲至 250」無法跨任務，剛剛好則是「當一份文件執行多個連續動作且其中之一會終止執行者權限時，須將終止動作排在最後」）；若證據不足則輸出 <code>NO_ENTRY</code>。</li>
+        </ul>
+
+        <div class="eq-box">
+          <div class="eq-math">Rₜ₊₁ = UPDATE(Rₜ, H*ₜ, Dₜ)</div>
+          <div class="eq-legend">
+            <strong>更新機制與邊界（Equation 4）：</strong>系統以本題採納的執行外殼 <code>H*ₜ</code> 與完整紀錄 <code>Dₜ</code> 更新改進外殼。跨任務過程中，模型權重、各階段 Prompt 與決策規則全程凍結，唯一持續成長的只有<strong>改殼經驗庫 (Harness Improvement Library)</strong>。<span class="tag-unstated">原文未說明</span> 當反思器輸出 <code>NO_ENTRY</code> 時，底層程式究竟是整筆跳過不入庫，還是仍保留 <code>H*ₜ</code> 與 <code>&lt;edits&gt;</code> 歸因表；<span class="tag-inferred">推論</span> 因 Prompt 6 強調「即使寫了 <code>NO_ENTRY</code>，<code>&lt;edits&gt;</code> 歸因表仍值得寫完」，該歸因紀錄很可能仍被保留供審查，只是不會新增為可遷移經驗條目。
+          </div>
+        </div>
+
+        <p>在儲存結構上，改殼經驗庫按領域各自獨立，採用<strong>只增不改（append-only）</strong>的資料夾設計，不會覆寫或自動合併舊條目（以下條目命名 <code>entry_01/</code> 為示意，<span class="tag-unstated">原文未說明</span> 確切命名規則，但內部存放的三類核心資產皆由論文明確定義）：</p>
+
+<pre><code>context/library/
+├── index               # 目錄索引：列出所有條目清單，供後續編輯器按需查閱
+├── entry_01/           # 第 1 題獨立條目（不覆寫、不合併）
+│   ├── EXPERIENCE.md   # 記錄適用情境 (cue)、可遷移做法 (lesson)、證據與信心度
+│   └── harness/        # 第 1 題採納的完整可執行外殼樹 H*₁（真實程式碼與 Skill，非散文摘要）
+│       ├── guardrails.md
+│       ├── skills/reconcile-budget/SKILL.md
+│       └── scripts/verify_outputs.py
+└── entry_02/           # 第 2 題新增條目（Append-only）
+    ├── EXPERIENCE.md
+    └── harness/</code></pre>
+
+        <p>當下一道任務 <code>t + 1</code> 啟動時，執行外殼重置回乾淨的 <code>H₀</code>，而更新後的 <code>context/library/</code> 則以唯讀參考書架的形式掛載。經驗庫的主要使用者是 <strong>Propose 階段的改殼編輯器</strong>（Compose 階段亦可輔助查閱，而盲選裁判則完全隔離）。編輯器若要借用歷史元件，必須遵守兩條硬紀律：第一，<strong>必須實體複製</strong>目標元件與其輔助腳本到當前任務的 <code>context/harness/</code>，不可隔空呼叫唯讀目錄內的檔案；第二，<strong>流程可借、工作區事實必須重驗</strong>——舊元件裡涉及特定欄位對照或數值門檻的描述，在新任務中一律只能視為「待驗證的假設（hypothesis）」，須對照新任務的基準軌跡重新查核。</p>
+      </section>
+
+      <!-- ===================================================================
+           SECTION 4: 關鍵實驗結果、算力權衡與深度評價
+           =================================================================== -->
+      <section id="sec-4">
+        <h2><span class="sec-badge">04</span>關鍵實驗結果、算力權衡與深度評價</h2>
+        <p>作者在三個跨領域專業基準上進行三次隨機排序任務流的平均評測：<strong>WorkBuddy-Bench</strong>（涵蓋 Code / Web / Office 三領域，以隱藏測試結合裁判計算通過率）、<strong>JobBench</strong>（長週期跨檔案專業專案，以加權 rubric 計分）以及 <strong>LAB</strong>（Harvey 法律基準，報告單項標準通過率 Partial）。主實驗以 <strong>Gemini 3.5 Flash</strong> 與 <strong>GLM-5</strong> 作為凍結執行器，分別套用 OpenCode 與 Codex 兩套現成初始外殼，預設的改殼編輯器與盲選裁判則為 Claude Opus 4.8。</p>
+
+        <h3 id="sec-4-1">4.1 主戰果與基線對照</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>代表性配置（OpenCode 外殼）</th>
+                <th>基準外殼</th>
+                <th>HARNESS² (k=1)</th>
+                <th>+ 平行遞迴 (k=5)</th>
+                <th>關鍵戰果解讀</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>WorkBuddy-Bench（GLM-5）</strong></td>
+                <td>64.2</td>
+                <td>75.7（<span class="pos">+11.5</span>）</td>
+                <td>79.6（<span class="pos">再 +3.9</span>）</td>
+                <td>單步改進即反超 Gemini 3.5 Flash 基準（72.4）</td>
+              </tr>
+              <tr>
+                <td><strong>WorkBuddy-Bench（3.5 Flash）</strong></td>
+                <td>72.4</td>
+                <td>77.5（<span class="pos">+5.1</span>）</td>
+                <td>80.8（<span class="pos">再 +3.3</span>）</td>
+                <td>全面超越未改版 Claude Code（76.2 / 71.2 / 78.5）</td>
+              </tr>
+              <tr>
+                <td><strong>JobBench（3.5 Flash）</strong></td>
+                <td>31.5</td>
+                <td>36.0（<span class="pos">+4.5</span>）</td>
+                <td>39.0（<span class="pos">再 +3.0</span>）</td>
+                <td>長週期複雜專業專案穩定擴展收益</td>
+              </tr>
+              <tr>
+                <td><strong>LAB Partial（GLM-5）</strong></td>
+                <td>59.6</td>
+                <td>71.4（<span class="pos">+11.8pp</span>）</td>
+                <td>78.1（<span class="pos">再 +6.7pp</span>）</td>
+                <td>高風險法律基準大幅受惠於外殼補強</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>這組主結果傳達了兩個極具說服力的訊號：首先，<strong>弱模型配上優化後的執行外殼，足以反超強模型的原廠基準</strong>（GLM-5 單步改殼後於 WorkBuddy-Bench 拿下 75.7，直接勝過 Gemini 3.5 Flash 的 72.4）。其次，在缺乏標準答案的環境下，缺乏對比探測與經驗庫的線上基線極易翻車——只檢索記憶不改外殼的 <strong>ReasoningBank</strong> 在程式任務上最低倒扣 <strong>6.6 分</strong>；無分軌、無經驗庫的 <strong>Harness Scaling</strong> 更在 12 組基準配置中有 <strong>7 組輸給未改版基準</strong>。</p>
+
+        <h3 id="sec-4-2">4.2 最具工程價值的消融實驗</h3>
+        <p>以 Gemini 3.5 Flash 搭配 OpenCode 為例，機制消融（Table 3，<code>k = 1</code>）證實三個核心設計缺一不可：拔掉<strong>改殼經驗庫</strong>會使 WorkBuddy-Bench 掉 <strong>3.1 分</strong>、JobBench 掉 <strong>1.8 分</strong>；把 INV/DOM 分軌換成兩個通用編輯器（w/o scoping）會讓 WorkBuddy 掉 <strong>2.9 分</strong>、JobBench 狂掉 <strong>3.7 分</strong>；跳過合成直接二選一（w/o composition）則掉 <strong>1.6</strong> 與 <strong>1.9 分</strong>。</p>
+
+        <p>更具實務衝擊力的是<strong>元件消融（Table 6，於 <code>k = 5</code> 改完後拔除元件重跑）</strong>：拔除 <strong>Skills（C6）</strong>導致三領域平均暴跌 <strong>-5.3 分</strong>（傷害最重）；拔除 <strong>Scripts（C7）</strong>平均掉 <strong>-3.7 分</strong>，且在 Office 報表任務單項暴跌 <strong>-7.4 分</strong>；反觀拔除所有 <strong>Prompt 類元件</strong>，三領域平均僅微降 <strong>-1.5 分</strong>。這直接打破了「調校 Agent 就是不斷加長 System Prompt」的迷思——真正拉開實戰表現的，是按需載入的專業 SOP（Skills）與確定性程式（Scripts）。</p>
+
+        <h3 id="sec-4-3">4.3 拆解最大干擾變因：是「強模型帶弱模型」的紅利嗎？</h3>
+        <p>主實驗採用強大的 Claude Opus 4.8 幫 Flash 與 GLM-5 改殼，難免令人懷疑收益是否全來自「大帶小」。作者在 Figure 8 補做了<strong>同模型自改實驗（Same Model as Executor and Editor，<code>k = 2</code>）</strong>，橫跨 GLM-5、Gemini 3.5/3.7 Flash、Opus 4.8 與最強的 <strong>Claude Opus 5</strong>。結果五個模型在三個基準上<strong>全數正成長</strong>：GLM-5 自己改自己在 LAB 照樣大漲 <strong>+13.7 分</strong>，就連 Opus 5 自己改自己也在 JobBench 斬獲 <strong>+5.5 分</strong>（62.4 → 67.9）。這證明 HARNESS² 的結構化對比改殼本身就能釋放模型潛力，而非純粹依賴更強的外部編輯器。（附帶一提，JobBench 的最終評分裁判同樣使用 Claude Opus 4.8，與主實驗編輯器同源，可能存在些微風格偏好對齊；但 WorkBuddy-Bench 包含大量確定性單元測試且跨模型自改一致有效，核心結論依然穩健。）</p>
+
+        <h3 id="sec-4-4">4.4 線上延遲、算力帳與工程逃生通道</h3>
+        <p>從工程落地的現實面審視，完整版 HARNESS² 的線上成本非常沉重：即使是最省的 <code>k = 1</code>，牆上時間（wall-clock latency）仍卡著 3 段無法省略的串行執行；而根據 Figure 6 的總 token 統計，在 <code>k = 5</code> 時 WorkBuddy-Bench 單題即消耗<strong>超過 1,000 萬（&gt;10M）tokens</strong>，長週期的 JobBench 單題更直接衝破 <strong>1 億（&gt;100M）tokens</strong>。因此完整版管線絕不適用於即時對話，僅適合高價值、非同步長週期任務。</p>
+
+        <p>然而，論文的 <strong>Direct Editing w/o Execution（不執行直接改殼，Figure 7 左圖）</strong>實驗為工程落地保留了一條極具價值的逃生通道——上線面對新任務時，完全跳過基準執行與 Probe 探測，直接讓編輯器參考已累積的改殼經驗庫對 <code>H₀</code> 一次性修改後直接執行交卷：</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>線上直接改殼設定（完全不跑基準與 Probe，3.5 Flash + OpenCode）</th>
+                <th>WB-code</th>
+                <th>WB-web</th>
+                <th>WB-office</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>初始基準外殼（Base harness）</td>
+                <td>73.4</td>
+                <td>69.9</td>
+                <td>74.0</td>
+              </tr>
+              <tr>
+                <td>無經驗庫直接盲改（w/o library）</td>
+                <td>63.2（<span class="neg">-10.2</span>）</td>
+                <td>65.0（<span class="neg">-4.9</span>）</td>
+                <td>77.1（<span class="pos">+3.1</span>）</td>
+              </tr>
+              <tr>
+                <td>掛載 <code>k = 1</code> 累積之經驗庫</td>
+                <td>73.8（<span class="pos">+0.4</span>）</td>
+                <td>72.6（<span class="pos">+2.7</span>）</td>
+                <td>77.5（<span class="pos">+3.5</span>）</td>
+              </tr>
+              <tr class="row-highlight">
+                <td><strong>掛載 <code>k = 5</code> 累積之經驗庫</strong></td>
+                <td><strong>74.3（<span class="pos">+0.9</span>）</strong></td>
+                <td><strong>74.3（<span class="pos">+4.4</span>）</strong></td>
+                <td><strong>79.1（<span class="pos">+5.1</span>）</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p><span class="tag-inferred">推論</span> 這組數據指向一套務實的企業級落地架構：將昂貴的完整版 Propose-Probe-Compose（甚至 <code>k = 5</code>）搬到<strong>離線／背景非同步排程</strong>，定期針對失敗或高價值的歷史 trace 慢慢養肥經驗庫；而真正面向使用者的<strong>線上服務路徑</strong>則不跑探測迴圈，僅靠經驗庫做一次性的輕量組裝即執行交付。</p>
+
+        <h3 id="sec-4-5">4.5 綜合評價：核心強項 vs. 無法迴避的硬傷</h3>
+        <div class="callout callout-emerald">
+          <div class="callout-title">核心強項</div>
+          <ul>
+            <li><strong>無標準答案下實現穩定的正期望值與 Pareto 優勢：</strong>多數線上改殼法一沒驗證器就退化，HARNESS² 不僅穩住下限，在算力—分數曲線上（Figure 6）甚至比拿訓練集離線搜尋的 Meta-Harness 花更少總 token、拿更高分。</li>
+            <li><strong>跨基準與跨模型的真實遷移能力：</strong>將 JobBench 養成的經驗庫遷移至 WorkBuddy-Bench（Figure 7 右圖），Office 領域能再多賺 <strong>+2.9 分</strong>；將為 Flash 優化的外殼直接套給 GLM-5 使用（Figure 12），Code 領域也能直接暴漲 <strong>+17.3 分</strong>。</li>
+          </ul>
+        </div>
+        <div class="callout callout-rose">
+          <div class="callout-title">無法迴避的硬傷</div>
+          <ul>
+            <li><strong>高昂的測試時算力與延遲：</strong>單題千萬至破億 token 的消耗，使其無法直接部署於低延遲互動場景。</li>
+            <li><strong>盲選天花板與共享模型偏見：</strong>缺乏客觀驗證器時，盲選裁判看截斷成品仍可能把 95 分丟掉選 55 分，同模型產生的多個候選也容易集體掉進相同的錯誤前提。</li>
+            <li><strong>經驗庫長期膨脹問題未解：</strong>目前僅為單純的 append-only 檔案櫃，尚未實作元件去重合併、過時經驗淘汰與大規模檢索機制。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SECTION 5: 值得帶走的實務工程啟發 (STRICTLY 3 ITEMS)
+           =================================================================== -->
+      <section id="sec-5">
+        <h2><span class="sec-badge">05</span>值得帶走的實務工程啟發</h2>
+        <p>即使團隊短期內不部署高算力的線上遞迴管線，HARNESS² 在外殼成本分層、經驗庫解耦與實驗調校紀律上，仍有三個可直接帶進日常 Agent 開發的核心原則：</p>
+
+        <div class="takeaway-block">
+          <div class="takeaway-title">
+            <span class="takeaway-num">01</span>
+            <span>外殼設計的「成本分層」：別再把所有規矩都往 System Prompt 塞</span>
+          </div>
+          <p>元件消融明確證實，真正扛住 Agent 表現上限的是按需載入的專業 SOP（Skills，拔除掉 5.3 分）與確定性程式（Scripts，拔除掉 3.7 分），而非不斷加長的常駐提示詞（僅掉 1.5 分）。設計外殼時應嚴格遵循由低到高的成本優先順序：有明確觸發情境的流程首選獨立 <code>SKILL.md</code>（務必在常駐文字補上具名觸發行，未觸發時零成本）；重複的格式轉換、數字清洗與輸出驗收一律外包給確定性 <strong>Scripts</strong>；僅在「輸入龐大、回傳精簡」的調查任務使用 <strong>Subagent</strong> 隔離視窗；遇到模型屢教不改的行為，改用 <strong>Middleware Plugin</strong> 程式攔截——正如 Figure 19 的 <code>deliverable_watchdog.ts</code> 所展現的，當工具呼叫達 25 次（<code>FIRST_WARN = 25</code>）且 <code>output/</code> 仍為空時，直接在工具回傳值尾端強制附加警告，因為<em>「寫在 Prompt 裡的指令模型可以無視，掛在工具結果後面的一行警告它躲不掉」</em>。<strong>Always-on Prompt</strong> 應留作最後手段，並嚴守「每加一段就刪一段」的預算紀律。</p>
+        </div>
+
+        <div class="takeaway-block t-emerald">
+          <div class="takeaway-title">
+            <span class="takeaway-num">02</span>
+            <span>把「執行外殼」跟「經驗庫」拆開：用「背景養庫＋線上輕量」務實落地</span>
+          </div>
+          <p>實務上最常見的反模式，是每踩一次客訴坑就往同一份全域 System Prompt 疊加規則，最終導致外殼越疊越肥、指令互相打架。更穩健的架構是讓線上服務保持乾淨的基準外殼 <code>H₀</code>，並將「經驗沉澱」移至背景非同步執行——定期分析失敗的線上 trace，把實證有效的修法存成<strong>「真實可執行的元件檔（Skill / Script）＋ <code>EXPERIENCE.md</code> 使用說明」</strong>，而非只存幾句抽象的文字心得。跨任務重用舊元件時，務必嚴守<strong>「流程可借、事實重驗」</strong>：檢查步驟與程式骨架可以直接複製，但任何涉及特定欄位名稱、數值門檻或檔案結構的假設，到了新任務都必須重新查核。</p>
+        </div>
+
+        <div class="takeaway-block t-purple">
+          <div class="takeaway-title">
+            <span class="takeaway-num">03</span>
+            <span>調校 Agent 要像做受控實驗：分軌診斷、留證據、承認 <code>confounded</code></span>
+          </div>
+          <p>無論是人工調校還是自動演化 Agent，都應建立嚴謹的實驗紀律。首先，將<strong>流程與工具問題（INV）</strong>和<strong>領域專業知識問題（DOM）</strong>分開診斷與修補，避免頭痛醫腳；其次，每一條新增的規則或元件都必須指得出對應的軌跡出錯瞬間，缺乏證據支撐時應果斷維持原狀（<code>KEEP_BASE</code>），因為沒有證據的改動只會消耗上下文並增加退化風險；最後，當一次更動了多個元件而無法隔離功勞歸屬時，應誠實標記為 <code>confounded</code> 或選擇不入庫（<code>NO_ENTRY</code>），遠比把未經證實的假因果寫進團隊知識庫來得安全。</p>
+        </div>
+      </section>
+
+      <footer class="doc-footer">
+        HARNESS² (arXiv:2610.14224v1) Standalone Technical Study Note · Pure-Vector Offline HTML Edition
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      try {
+        const tocLinks = Array.from(document.querySelectorAll('#desktop-toc a'));
+        const mobileDetails = document.getElementById('mobile-toc-details');
+        const mobileLinks = Array.from(document.querySelectorAll('#mobile-toc-details a'));
+
+        // Auto-close mobile TOC after tapping a section link
+        mobileLinks.forEach((link) => {
+          link.addEventListener('click', () => {
+            if (mobileDetails) mobileDetails.removeAttribute('open');
+          });
+        });
+
+        // Lightweight IntersectionObserver for active desktop TOC highlighting
+        if ('IntersectionObserver' in window && tocLinks.length > 0) {
+          const targets = tocLinks
+            .map((a) => document.querySelector(a.getAttribute('href')))
+            .filter(Boolean);
+
+          const setActive = (id) => {
+            tocLinks.forEach((a) => {
+              const match = a.getAttribute('href') === '#' + id;
+              a.classList.toggle('active', match);
+            });
+          };
+
+          const observer = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  setActive(entry.target.id);
+                }
+              });
+            },
+            { rootMargin: '-12% 0px -75% 0px', threshold: 0 }
+          );
+
+          targets.forEach((el) => observer.observe(el));
+        }
+      } catch (err) {
+        console.error('TOC script error:', err);
+      }
+    })();
+  </script>
+</body>
+</html>
