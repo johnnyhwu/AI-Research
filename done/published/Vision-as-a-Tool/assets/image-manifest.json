@@ -1,10 +1,10 @@
 {
-  "source_pdf": "done/unpublished/Vision-as-a-Tool/2611.17797v1.pdf",
+  "source_pdf": "done/published/Vision-as-a-Tool/2611.17797v1.pdf",
   "generated_by": "pdf-figure-table-parser skill (pymupdf caption-anchored region render)",
   "images": [
     {
       "id": "img-001",
-      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-001.png",
+      "file": "done/published/Vision-as-a-Tool/assets/images/picture-001.png",
       "type": "figure",
       "page": 1,
       "caption": "Figure 1. Overview of VHarness, an instantiation of the Vision-as-a-Tool (VaaT) paradigm. Given a target visual input across",
@@ -13,7 +13,7 @@
     },
     {
       "id": "img-002",
-      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-002.png",
+      "file": "done/published/Vision-as-a-Tool/assets/images/picture-002.png",
       "type": "figure",
       "page": 4,
       "caption": "Figure 2. Qualitative comparisons across Image-to-HTML, Image-to-SVG, and Image-to-3D tasks. From left to right, we show the",
@@ -22,7 +22,7 @@
     },
     {
       "id": "img-003",
-      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-003.png",
+      "file": "done/published/Vision-as-a-Tool/assets/images/picture-003.png",
       "type": "table",
       "page": 5,
       "caption": "Table 1. Quantitative comparison of ﬁnal rendered artifacts with (w/) and without (w/o) VHarness across Image-to-HTML, Image-to-",
@@ -31,7 +31,7 @@
     },
     {
       "id": "img-004",
-      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-004.png",
+      "file": "done/published/Vision-as-a-Tool/assets/images/picture-004.png",
       "type": "figure",
       "page": 7,
       "caption": "Figure 3. Illustrative examples of the ﬁve atomic actions in VHarness across Image-to-HTML, Image-to-SVG, and Image-to-3D",
@@ -40,7 +40,7 @@
     },
     {
       "id": "img-005",
-      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-005.png",
+      "file": "done/published/Vision-as-a-Tool/assets/images/picture-005.png",
       "type": "table",
       "page": 7,
       "caption": "Table 2. Ablation study with GPT-6-astra on the Image-to-SVG",
@@ -49,7 +49,7 @@
     },
     {
       "id": "img-006",
-      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-006.png",
+      "file": "done/published/Vision-as-a-Tool/assets/images/picture-006.png",
       "type": "figure",
       "page": 7,
       "caption": "Figure 4. Reﬁnement trajectories of GPT-5.6-sol with DINOv2",
@@ -58,7 +58,7 @@
     },
     {
       "id": "img-007",
-      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-007.png",
+      "file": "done/published/Vision-as-a-Tool/assets/images/picture-007.png",
       "type": "table",
       "page": 7,
       "caption": "Table 3. Ablation study on replacing the ﬁve atomic actions with a",
@@ -67,7 +67,7 @@
     },
     {
       "id": "img-008",
-      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-008.png",
+      "file": "done/published/Vision-as-a-Tool/assets/images/picture-008.png",
       "type": "figure",
       "page": 12,
       "caption": "Figure 5. Examples of workspace inputs provided to the coding agent in Image-to-HTML. For each test case, the workspace",
@@ -76,7 +76,7 @@
     },
     {
       "id": "img-009",
-      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-009.png",
+      "file": "done/published/Vision-as-a-Tool/assets/images/picture-009.png",
       "type": "figure",
       "page": 13,
       "caption": "Figure 6. Representative benchmark test cases for Image-to-HTML (top) and Image-to-SVG (bottom).",
@@ -85,7 +85,7 @@
     },
     {
       "id": "img-010",
-      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-010.png",
+      "file": "done/published/Vision-as-a-Tool/assets/images/picture-010.png",
       "type": "figure",
       "page": 14,
       "caption": "Figure 7. Representative benchmark test cases in 3DCodeBench.",
@@ -94,7 +94,7 @@
     },
     {
       "id": "img-011",
-      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-011.png",
+      "file": "done/published/Vision-as-a-Tool/assets/images/picture-011.png",
       "type": "figure",
       "page": 14,
       "caption": "Figure 8. Input-output examples of the ﬁve atomic visual actions (transcribe, grep, inspect, align, and diff) implemented",
@@ -103,7 +103,7 @@
     },
     {
       "id": "img-012",
-      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-012.png",
+      "file": "done/published/Vision-as-a-Tool/assets/images/picture-012.png",
       "type": "figure",
       "page": 15,
       "caption": "Figure 9. Exact backend prompts for the single-image perception actions (grep, and inspect).",
@@ -112,7 +112,7 @@
     },
     {
       "id": "img-013",
-      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-013.png",
+      "file": "done/published/Vision-as-a-Tool/assets/images/picture-013.png",
       "type": "figure",
       "page": 16,
       "caption": "Figure 10. Exact backend prompts for the artifact veriﬁcation actions (align, transcribe and diff).",
@@ -121,7 +121,7 @@
     },
     {
       "id": "img-014",
-      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-014.png",
+      "file": "done/published/Vision-as-a-Tool/assets/images/picture-014.png",
       "type": "figure",
       "page": 17,
       "caption": "Figure 11. Exact skill instructions for the w/o VHarness baseline on Image-to-HTML and Image-to-SVG.",
@@ -130,7 +130,7 @@
     },
     {
       "id": "img-015",
-      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-015.png",
+      "file": "done/published/Vision-as-a-Tool/assets/images/picture-015.png",
       "type": "figure",
       "page": 18,
       "caption": "Figure 12. Exact skill instructions for the w/o VHarness baseline on Image-to-3D.",
@@ -139,7 +139,7 @@
     },
     {
       "id": "img-016",
-      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-016.png",
+      "file": "done/published/Vision-as-a-Tool/assets/images/picture-016.png",
       "type": "figure",
       "page": 19,
       "caption": "Figure 13. Complete skill instructions for the Freestyle ablation on Image-to-HTML.",
@@ -148,7 +148,7 @@
     },
     {
       "id": "img-017",
-      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-017.png",
+      "file": "done/published/Vision-as-a-Tool/assets/images/picture-017.png",
       "type": "figure",
       "page": 20,
       "caption": "Figure 14. Complete skill instructions for the Freestyle ablation on Image-to-3D.",
@@ -157,7 +157,7 @@
     },
     {
       "id": "img-018",
-      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-018.png",
+      "file": "done/published/Vision-as-a-Tool/assets/images/picture-018.png",
       "type": "table",
       "page": 22,
       "caption": "Table 4. Summary of model conﬁgurations and inference hyperparameters across the main experiments and ablation study. All coding",
@@ -166,7 +166,7 @@
     },
     {
       "id": "img-019",
-      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-019.png",
+      "file": "done/published/Vision-as-a-Tool/assets/images/picture-019.png",
       "type": "table",
       "page": 23,
       "caption": "Table 5. Average recorded output tokens per case by the coding agent Pθ across Image-to-HTML, Image-to-SVG, and Image-to-3D.",
@@ -175,7 +175,7 @@
     },
     {
       "id": "img-020",
-      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-020.png",
+      "file": "done/published/Vision-as-a-Tool/assets/images/picture-020.png",
       "type": "figure",
       "page": 23,
       "caption": "Figure 15. Atomic action invocation distributions across tasks. Proportions are computed by normalizing the average per-case call",
@@ -184,7 +184,7 @@
     },
     {
       "id": "img-021",
-      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-021.png",
+      "file": "done/published/Vision-as-a-Tool/assets/images/picture-021.png",
       "type": "table",
       "page": 23,
       "caption": "Table 6. Average number of atomic visual action calls per case invoked by the text-only coding agent GLM-5.2 under VHarness across",
@@ -193,7 +193,7 @@
     },
     {
       "id": "img-022",
-      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-022.png",
+      "file": "done/published/Vision-as-a-Tool/assets/images/picture-022.png",
       "type": "table",
       "page": 24,
       "caption": "Table 7. Average per-case invocations of native harness tools (Read, Bash, Write, Edit, and Other) and total VHarness atomic visual actions across Image-to-HTML, Image-to-SVG, and Image-to-3D. Other includes task-management and MCP resource tools.",
@@ -202,7 +202,7 @@
     },
     {
       "id": "img-023",
-      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-023.png",
+      "file": "done/published/Vision-as-a-Tool/assets/images/picture-023.png",
       "type": "table",
       "page": 25,
       "caption": "Table 8. Quantitative comparison on the same 50 cases evaluation testset. GPT-5.5 and GPT-5.6-sol are evaluated with (w/) and without (w/o) VHarness on all 50 cases per task. Arrows indicate the preferred direction for each metric, and bold marks the best displayed result in each column.",
@@ -211,7 +211,7 @@
     },
     {
       "id": "img-024",
-      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-024.png",
+      "file": "done/published/Vision-as-a-Tool/assets/images/picture-024.png",
       "type": "figure",
       "page": 26,
       "caption": "Figure 16. Cross-model and cross-metric reﬁnement trajectories on Image-to-3D. We plot DINOv2 (left) and global SSIM (right)",
@@ -220,7 +220,7 @@
     },
     {
       "id": "img-025",
-      "file": "done/unpublished/Vision-as-a-Tool/assets/images/picture-025.png",
+      "file": "done/published/Vision-as-a-Tool/assets/images/picture-025.png",
       "type": "figure",
       "page": 27,
       "caption": "Figure 17. Multi-step reﬁnement trajectories of the text-only coding agent GLM-5.2 with VHarness on Image-to-HTML (top) and",
