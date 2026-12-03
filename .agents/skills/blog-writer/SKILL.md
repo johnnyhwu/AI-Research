@@ -54,9 +54,25 @@ needs them (see `references/writer-reviewer-spec.md`).
 ## Inputs & Fallback
 
 In `<dir>/`:
-- Notes/chatlog file (`.md`, `.txt`, `.json` — detect by what's present).
+- Notes/chatlog file (`.html` visual study note, or legacy `.md`, `.txt`, `.json` — detect by what's present).
 - `assets/image-manifest.json` (read only `id`, `caption`, `page`, `type`,
   `nearby_text`, and `source_pdf`).
+
+### Visual HTML Notes Mode (Decomposition + Diagram Convergence)
+
+When the input note is a standalone `.html` study note:
+1. **Extract conceptual SVGs first**: run
+   ```bash
+   python3 .agents/skills/blog-writer/scripts/extract_html_svgs.py <dir>/<note>.html <dir>/assets/diagrams
+   ```
+   This saves standalone desktop/mobile pure-vector SVGs into `<dir>/assets/diagrams/` and harmonizes brand colors.
+2. **Decompose to clean Markdown (`article.md`) with zero information loss**:
+   - Preserve every mechanism, formula (as standard LaTeX), table, KPI number, worked example, caveat, and epistemic boundary (`原文未說明` / `推論`).
+   - Do **not** copy raw HTML layout wrappers (`<div class="callout">`, Tailwind classes, `<style>`, `<script>`) into `article.md`; convert callouts to blockquotes, tables to Markdown tables, and inline SVGs to `![caption](assets/diagrams/<desktop-file>.svg)`.
+3. **Diagram Convergence (圖表合流)**:
+   - Keep the extracted conceptual/architecture SVGs for explaining *how the method works*.
+   - Cross-reference `assets/image-manifest.json` (text fields only, never open the PDF) and embed the key empirical paper figures (`assets/images/picture-NNN.png`) that the HTML note cites or discusses (main benchmark results, ablations, scaling/trade-off curves, failure analyses).
+4. **Move to `done/unpublished/<TopicDir>`**, rewrite `assets/image-manifest.json` bucket prefixes, and run `verify_manifest.py` (exit 0).
 
 **No manifest but a source PDF exists:** stop and run Step 1
 (`pdf-figure-table-parser`) in a dedicated subagent first.

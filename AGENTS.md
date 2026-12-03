@@ -78,10 +78,17 @@ Expected contents once both steps have run:
 ```
 <bucket>/<TopicDir>/
   <paper>.pdf                                   # source PDF, real filename kept
-  <notes>.<ext>                                 # discussion notes/chatlog (.md/.txt/.json), detect by what's there
-  assets/image-manifest.json, assets/images/    # Step 1
-  article.md                                    # Step 2
+  <notes>.<ext>                                 # discussion notes (.html visual study note, or legacy .md/.txt/.json)
+  assets/image-manifest.json, assets/images/    # Step 1 (original paper empirical figures & tables)
+  assets/diagrams/*.svg                         # Step 2 (optional: conceptual SVGs extracted from .html notes)
+  article.md                                    # Step 2 (diagram convergence: conceptual SVGs + paper figures)
 ```
+
+### Visual HTML Notes & Diagram Convergence
+When `<TopicDir>/` contains a visual `.html` study note (e.g. from Gemini paper discussions) alongside a source PDF:
+- **Step 1 still runs in isolation** (`pdf-figure-table-parser` on the PDF) to capture real empirical plots, ablation tables, and screenshots.
+- **Step 2 decomposes the HTML** into clean platform-neutral Markdown (`article.md`), extracts conceptual pure-vector SVGs into `assets/diagrams/` via `.agents/skills/blog-writer/scripts/extract_html_svgs.py`, and **merges** key empirical figures from `image-manifest.json` ("圖表合流": conceptual architecture via SVG, real benchmark data via PDF figures).
+- Legacy `.md` / `.txt` / `.json` notes continue to work identically.
 
 Step 1 writes straight to `<TopicDir>/assets/` in whichever bucket the topic
 currently sits (no `parsed/` level; `done/published/SkillOpt/` is the one
