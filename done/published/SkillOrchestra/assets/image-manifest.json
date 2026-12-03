@@ -1,10 +1,10 @@
 {
-  "source_pdf": "done/unpublished/SkillOrchestra/2602.19672v1.pdf",
+  "source_pdf": "done/published/SkillOrchestra/2602.19672v1.pdf",
   "generated_by": "pdf-figure-table-parser skill (pymupdf caption-anchored region render)",
   "images": [
     {
       "id": "img-001",
-      "file": "done/unpublished/SkillOrchestra/assets/images/picture-001.png",
+      "file": "done/published/SkillOrchestra/assets/images/picture-001.png",
       "type": "figure",
       "page": 1,
       "caption": "Figure 1: Performance-cost tradoffs in multi-turn model routing (left) and agent orchestration (right). SkillOrchestra and SkillOrchestra+ lie on the Pareto frontier, with higher accuracy at lower cost than all baselines.",
@@ -13,7 +13,7 @@
     },
     {
       "id": "img-002",
-      "file": "done/unpublished/SkillOrchestra/assets/images/picture-002.png",
+      "file": "done/published/SkillOrchestra/assets/images/picture-002.png",
       "type": "figure",
       "page": 2,
       "caption": "Figure 2: Comparison of model routing and agent orchestration approaches. (Left) Model routing performs static, query-level model selection without dynamic mode or tool reasoning. (Middle) Direct agent orchestration learns routing end-to-end with implicit capability modeling and is prone to routing collapse. (Right) Skill-aware agent orchestration leverages a reusable Skill Handbook with explicit skill-level capability modeling, enabling balanced agent utilization and extensibility.",
@@ -22,7 +22,7 @@
     },
     {
       "id": "img-003",
-      "file": "done/unpublished/SkillOrchestra/assets/images/picture-003.png",
+      "file": "done/published/SkillOrchestra/assets/images/picture-003.png",
       "type": "figure",
       "page": 4,
       "caption": "Figure 3: Overview of SkillOrchestra. (Left) A global Skill Handbook is constructed by discovering and refining reusable skills and execution-level insights from agent traces, while jointly estimating each agent’s skill competence and associated cost. (Middle) An orchestrator-specific handbook is selected via Pareto validation to achieve a principled trade-off between performance and cost. (Right) At deployment, the orchestrator performs mode-aware and skill- grounded agent selection using the selected handbook.",
@@ -31,7 +31,7 @@
     },
     {
       "id": "img-004",
-      "file": "done/unpublished/SkillOrchestra/assets/images/picture-004.png",
+      "file": "done/published/SkillOrchestra/assets/images/picture-004.png",
       "type": "figure",
       "page": 7,
       "caption": "Figure 4: Example instantiation of a learned Skill Handbook. The handbook decouples capability requirements from agent identity through three components: (left) mode-level routing insights, (middle) a hierarchical registry of reusable skills, and (right) agent profiles encoding skill-specific competence estimates and execution cost statistics.",
@@ -40,7 +40,7 @@
     },
     {
       "id": "img-005",
-      "file": "done/unpublished/SkillOrchestra/assets/images/picture-005.png",
+      "file": "done/published/SkillOrchestra/assets/images/picture-005.png",
       "type": "table",
       "page": 10,
       "caption": "Table 1: Experimental results on QA datasets. Bold = best, underline = second best in each column. SkillOrchestra uses the same orchestrator model as baselines. SkillOrchestra+ reports the best performance obtained by switching among different orchestrator models within the same agent pool while using the same learned Skill Handbook.",
@@ -49,7 +49,7 @@
     },
     {
       "id": "img-006",
-      "file": "done/unpublished/SkillOrchestra/assets/images/picture-006.png",
+      "file": "done/published/SkillOrchestra/assets/images/picture-006.png",
       "type": "figure",
       "page": 11,
       "caption": "Figure 5: Performance and cost comparison: SkillOrches- tra vs. Router-R1. SkillOrchestra achieves up to a 22.5 percentage-point improvement in accuracy while reducing inference cost by ∼2.0×.",
@@ -58,7 +58,7 @@
     },
     {
       "id": "img-007",
-      "file": "done/unpublished/SkillOrchestra/assets/images/picture-007.png",
+      "file": "done/published/SkillOrchestra/assets/images/picture-007.png",
       "type": "figure",
       "page": 12,
       "caption": "Figure 6: Skill-based orchestration mitigates routing collapse and generalizes across orchestrators. (Left) Router-R1 collapses to a single large model (98% Llama3.1-70B), while SkillOrchestra distributes calls according to capability differences. (right) A Skill Handbook learned from Qwen2.5-3B transfers across orchestrator backbones without retraining, consistently improving performance and achieving larger gains with stronger backbones.",
@@ -67,7 +67,7 @@
     },
     {
       "id": "img-008",
-      "file": "done/unpublished/SkillOrchestra/assets/images/picture-008.png",
+      "file": "done/published/SkillOrchestra/assets/images/picture-008.png",
       "type": "table",
       "page": 13,
       "caption": "Table 2: Analysis of SkillOrchestra’s Skill Handbook design. HB: Has Handbook, Disc: Skill Discovery, Ref: Handbook Refinement, Sel: Handbook Selection, FG: Fine-grained Skills. Orchestrator: Qwen3-8B.",
@@ -76,7 +76,7 @@
     },
     {
       "id": "img-009",
-      "file": "done/unpublished/SkillOrchestra/assets/images/picture-009.png",
+      "file": "done/published/SkillOrchestra/assets/images/picture-009.png",
       "type": "figure",
       "page": 25,
       "caption": "Figure 7: Full trace of an AMC example. The router first analyzes the required skills, calls Mixtral-8x22B-Instruct, which derives the correct form but miscounts the solutions; it then routes to LLaMA-3.1-70B-Instruct to correctly restrict θ ∈[0, 2π) and count distinct solutions, producing the correct final answer.",
@@ -85,7 +85,7 @@
     },
     {
       "id": "img-010",
-      "file": "done/unpublished/SkillOrchestra/assets/images/picture-010.png",
+      "file": "done/published/SkillOrchestra/assets/images/picture-010.png",
       "type": "figure",
       "page": 29,
       "caption": "Figure 8: Full trace of an AMC example. While the router (Qwen2.5-3B) has access to the Skill Handbook, it autonomously determines that the problem can be solved using its internal capability, refrains from issuing any <search> calls, and produces the correct final answer. This example highlights the flexibility of skill-based routing,",
@@ -94,7 +94,7 @@
     },
     {
       "id": "img-011",
-      "file": "done/unpublished/SkillOrchestra/assets/images/picture-011.png",
+      "file": "done/published/SkillOrchestra/assets/images/picture-011.png",
       "type": "figure",
       "page": 34,
       "caption": "Figure 9: Full trace for a PopQA example. Guided by skill-based analysis, the router detects that the initial model response is incomplete or ambiguous, re-routes to alternative models, and performs cross-model verification before finalizing the answer. This demonstrates robust recovery from intermediate errors.",
@@ -103,7 +103,7 @@
     },
     {
       "id": "img-012",
-      "file": "done/unpublished/SkillOrchestra/assets/images/picture-012.png",
+      "file": "done/published/SkillOrchestra/assets/images/picture-012.png",
       "type": "figure",
       "page": 42,
       "caption": "Figure 10: Agent orchestration instruction used for FRAMES, integrating the task query, execution history context, and the selected Skill Handbook to enable skill-aware orchestration.",
