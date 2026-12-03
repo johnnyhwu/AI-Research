@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillOrchestra 完整視覺化學習筆記｜arXiv:2602.19672v1</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Inter、Noto Sans TC 與 JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', '-apple-system', 'BlinkMacSystemFont', 'PingFang TC', 'Microsoft JhengHei', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 全局編輯級技術文件基礎排版 */
+    body {
+      background-color: #f8fafc;
+      color: #1e293b;
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 確保 SVG 內文字銳利清晰 */
+    svg text {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      text-rendering: geometricPrecision;
+    }
+
+    /* 雙版面響應式 SVG 切換：>= 768px 桌面橫向，< 768px 手機直向 */
+    .svg-desktop {
+      display: none;
+    }
+    .svg-mobile {
+      display: block;
+    }
+    @media (min-width: 768px) {
+      .svg-desktop {
+        display: block;
+      }
+      .svg-mobile {
+        display: none;
+      }
+    }
+
+    /* 純 HTML/CSS 離線數學公式排版樣式 */
+    .math-block {
+      font-family: 'Cambria Math', 'Times New Roman', 'Inter', serif;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      line-height: 1.6;
+    }
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.25em;
+      line-height: 1.15;
+    }
+    .math-frac > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 0.3em 0.12em;
+    }
+    .math-frac > span:last-child {
+      padding: 0.12em 0.3em 0;
+    }
+    .math-op {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.2em;
+      line-height: 1.08;
+    }
+    .math-op-sub {
+      font-size: 0.72em;
+      margin-top: 0.1em;
+    }
+    .math-op-sup {
+      font-size: 0.72em;
+      margin-bottom: 0.08em;
+    }
+
+    /* 目錄高亮狀態 */
+    .toc-link.active {
+      background-color: #eff6ff;
+      color: #2563eb;
+      font-weight: 700;
+    }
+    .mobile-toc-link.active {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+
+    /* 隱藏行動端橫向捲軸但保留滑動 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 友善列印樣式 */
+    @media print {
+      body {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        line-height: 1.6 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-avoid-break {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .svg-desktop {
+        display: block !important;
+      }
+      .svg-mobile {
+        display: none !important;
+      }
+      main {
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#f8fafc] text-[#1e293b] selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- ===================================================================== -->
+  <!-- 行動版頂部橫向可滑動目錄導覽 (< 1024px)                                 -->
+  <!-- ===================================================================== -->
+  <nav class="no-print sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur lg:hidden" aria-label="行動版章節導覽">
+    <div class="mx-auto flex max-w-5xl items-center gap-2 overflow-x-auto px-4 py-2.5 text-xs font-semibold text-slate-600 no-scrollbar">
+      <span class="shrink-0 rounded-md bg-slate-100 px-2 py-1 text-slate-500">章節</span>
+      <a href="#sec-hero" data-target="sec-hero" class="mobile-toc-link shrink-0 rounded-full px-3 py-1 transition-colors hover:bg-slate-100">總覽</a>
+      <a href="#sec-ch1" data-target="sec-ch1" class="mobile-toc-link shrink-0 rounded-full px-3 py-1 transition-colors hover:bg-slate-100">1. 問題與崩潰</a>
+      <a href="#sec-ch2" data-target="sec-ch2" class="mobile-toc-link shrink-0 rounded-full px-3 py-1 transition-colors hover:bg-slate-100">2. 系統與手冊</a>
+      <a href="#sec-ch3" data-target="sec-ch3" class="mobile-toc-link shrink-0 rounded-full px-3 py-1 transition-colors hover:bg-slate-100">3. 離線學習</a>
+      <a href="#sec-ch4" data-target="sec-ch4" class="mobile-toc-link shrink-0 rounded-full px-3 py-1 transition-colors hover:bg-slate-100">4. 線上推論</a>
+      <a href="#sec-ch5" data-target="sec-ch5" class="mobile-toc-link shrink-0 rounded-full px-3 py-1 transition-colors hover:bg-slate-100">5. 實驗與評價</a>
+      <a href="#sec-ch6" data-target="sec-ch6" class="mobile-toc-link shrink-0 rounded-full px-3 py-1 transition-colors hover:bg-slate-100">6. 實務帶走</a>
+    </div>
+  </nav>
+
+  <!-- 主版面容器：桌面版為左側寬裕文章區 ＋ 右側黏性目錄 -->
+  <div class="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-6 sm:px-6 lg:flex-row lg:items-start lg:px-8 lg:py-10">
+
+    <!-- ===================================================================== -->
+    <!-- 主要文章內容區                                                          -->
+    <!-- ===================================================================== -->
+    <main class="min-w-0 flex-1 space-y-14">
+
+      <!-- =================================================================== -->
+      <!-- HERO 區：頂部總覽                                                    -->
+      <!-- =================================================================== -->
+      <header id="sec-hero" class="scroll-mt-20 rounded-2xl border border-slate-200 bg-white p-6 sm:p-9">
+        <!-- 論文元資訊列 -->
+        <div class="mb-4 flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 font-semibold text-[#2563eb]">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#2563eb]"></span>
+            arXiv:2602.19672v1 (2026-02)
+          </span>
+          <span class="rounded-full border border-slate-200 bg-slate-50 px-3 py-1">Jiayu Wang 等人｜UW-Madison &amp; Salesforce AI Research</span>
+          <a href="https://github.com/jiayuww/SkillOrchestra" target="_blank" rel="noopener noreferrer" class="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-mono text-[#2563eb] hover:border-blue-300 hover:bg-blue-50">
+            github.com/jiayuww/SkillOrchestra
+          </a>
+        </div>
+
+        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl lg:leading-tight">
+          SkillOrchestra: Learning to Route Agents via Skill Transfer
+        </h1>
+        <p class="mt-2 text-sm font-medium text-slate-500 sm:text-base">
+          深度技術學習筆記｜以顯式「技能手冊」解耦能力需求與 Agent 身分，取代高成本 RL 編排
+        </p>
+
+        <!-- 核心導讀（完整白話段落） -->
+        <div class="mt-6 space-y-4 rounded-xl border-l-4 border-[#2563eb] bg-blue-50/50 p-5 text-[15px] leading-[1.8] text-slate-800">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#2563eb]">核心導讀</div>
+          <p>
+            現代 AI 系統正快速從單一大型語言模型（LLM）演進為<strong>複合式 AI 系統（Compound AI Systems）</strong>——在深度研究、科學探索與複雜多步推理任務中，系統需要不斷在「上網檢索資料」、「撰寫並執行 Python 程式碼」與「彙整最終答案」之間來回切換，並在每一步動態挑選不同專長與價位的模型與工具組合。在這樣的架構裡，負責指揮調度的<strong>編排器（Orchestrator）</strong>直接決定了整個系統的準確率上限與推論帳單。
+          </p>
+          <p>
+            然而，現有的兩條主流路由路線在多輪互動場景下雙雙卡關：傳統的靜態模型路由器（Model Router）只看初始提問就一次定生死，完全無法因應多步驟執行過程中動態變化的能力需求；而近期興起的強化學習（RL）編排器雖然支援多輪決策，卻面臨訓練成本極度高昂、知識綁死在編排器參數權重中導致換模型池就得重練，以及極容易發生<strong>「路由崩潰（Routing Collapse）」</strong>——也就是政策退化成不管題目難易，幾乎全數無腦呼叫池子裡最貴的大模型。
+          </p>
+          <p>
+            <strong>SkillOrchestra</strong> 提出了一種優雅的典範轉移：它不去微調編排器的模型參數，而是改從少量真實的成功與失敗執行軌跡中，離線歸納出一份結構化、可讀且可複用的<strong>技能手冊（Skill Handbook）</strong>。這份手冊將「任務當下需要什麼能力（技能）」與「池中哪個 Agent 最擅長且最划算（檔案）」徹底解耦。上線推論時，編排器只需查閱這份量身篩選過粒度的手冊，就能在準確率與成本之間做出穩定、均衡的派工決策，而且這份手冊還能直接跨不同編排器骨幹零重訓遷移。
+          </p>
+        </div>
+
+        <!-- 4 張核心數據亮點卡 -->
+        <div class="mt-7 grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <div class="text-xs font-semibold text-slate-500">相對 SOTA RL 最高準確率提升</div>
+            <div class="mt-1.5 text-2xl font-extrabold text-[#2563eb]">+22.5%</div>
+            <p class="mt-1 text-xs leading-relaxed text-slate-600">在數學推理（MATH / AMC23）大幅超越 Router-R1，且推論花費近乎砍半。</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <div class="text-xs font-semibold text-slate-500">宣稱離線學習成本降幅</div>
+            <div class="mt-1.5 text-2xl font-extrabold text-[#059669]">700× / 300×</div>
+            <p class="mt-1 text-xs leading-relaxed text-slate-600">分別相對 Router-R1 與 ToolOrchestra（算式口徑見第五章批判評價）。</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <div class="text-xs font-semibold text-slate-500">FRAMES 帕累托最優表現</div>
+            <div class="mt-1.5 text-2xl font-extrabold text-[#d97706]">84.3% / $72.7</div>
+            <p class="mt-1 text-xs leading-relaxed text-slate-600">全面勝過 ToolOrchestra (76.3% / $92.7) 與 GPT-5、Claude Opus 4.5、Gemini 3 Pro。</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <div class="text-xs font-semibold text-slate-500">跨編排器零重訓遷移增益</div>
+            <div class="mt-1.5 text-2xl font-extrabold text-[#7c3aed]">+14.8% ~ 24.3%</div>
+            <p class="mt-1 text-xs leading-relaxed text-slate-600">Qwen2.5-3B 學得之手冊直接套用至 7B / 8B / Mixtral 骨幹全面暴漲。</p>
+          </div>
+        </div>
+      </header>
+
+      <!-- =================================================================== -->
+      <!-- 第一章：問題背景、操作模式與路由崩潰                                   -->
+      <!-- =================================================================== -->
+      <section id="sec-ch1" class="scroll-mt-20 space-y-6">
+        <div class="flex items-center gap-3.5 border-b border-slate-200 pb-3.5">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#2563eb] text-sm font-bold text-white">1</span>
+          <div>
+            <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">問題背景、操作模式與路由崩潰</h2>
+            <p class="text-xs text-slate-500 sm:text-sm">為何多輪複合系統需要「先選模式、再選 Agent」？以及現有方法為何卡關？</p>
+          </div>
+        </div>
+
+        <!-- 1.1 多輪編排的兩階段決策 -->
+        <article class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 space-y-4">
+          <h3 class="text-lg font-bold text-slate-900">1.1 多輪編排的兩階段決策框架</h3>
+          <p class="text-[15px] text-slate-700">
+            在一個多步驟的 Agentic 任務環境中，使用者的原始指令 <span class="font-mono font-semibold">q</span> 會觸發一段最多 <span class="font-mono font-semibold">T</span> 輪的互動軌跡 <span class="font-mono">τ = (s<sub>0</sub>, a<sub>0</sub>, z<sub>0</sub>, o<sub>0</sub>, ..., s<sub>T</sub>)</span>。在每一個時間步 <span class="font-mono">t</span>，系統狀態 <span class="font-mono">s<sub>t</sub></span> 包含了原始題目與先前累積的互動歷史。此時，<strong>編排器（Orchestrator）</strong>並不是在「所有模型 × 所有工具」的龐大笛卡兒積裡盲目亂配，而是將單步動作 <span class="font-mono">a<sub>t</sub> = (ψ<sub>t</sub>, A<sub>t</sub>)</span> 拆解為兩個層次：
+          </p>
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div class="rounded-xl border border-blue-200 bg-blue-50/50 p-4">
+              <div class="text-xs font-bold text-[#2563eb]">階段一：決定「做什麼」— 選擇操作模式（π<sub>mode</sub>）</div>
+              <p class="mt-1.5 text-sm text-slate-700">
+                編排器先根據當前狀態 <span class="font-mono">s<sub>t</sub></span>，從抽象的能力層級中挑選一個<strong>操作模式（Operational Mode, ψ<sub>t</sub> ∈ Ψ）</strong>，例如決定現在該去檢索外部資訊（<span class="font-mono">search</span>）、寫程式運算（<span class="font-mono">code</span>），還是彙整作答（<span class="font-mono">answer</span>）。
+              </p>
+            </div>
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
+              <div class="text-xs font-bold text-[#059669]">階段二：決定「派誰做」— 選擇 Agent 實例（π<sub>route</sub>）</div>
+              <p class="mt-1.5 text-sm text-slate-700">
+                在論文定義中，一個 <strong>Agent</strong> 是一個「骨幹模型＋工具子集」的配對 <span class="font-mono">A = (m, T<sub>A</sub>)</span>。選定操作模式 <span class="font-mono">ψ<sub>t</sub></span> 後，編排器便從該模式合法的 Agent 集合 <span class="font-mono">A<sub>ψ<sub>t</sub></sub></span> 中挑出最適合的執行者，產出執行軌跡 <span class="font-mono">z<sub>t</sub></span> 並接收環境觀測 <span class="font-mono">o<sub>t</sub></span>。
+              </p>
+            </div>
+          </div>
+
+          <h4 class="pt-2 text-base font-bold text-slate-900">為什麼還要多一層「操作模式」，不直接選 Agent 就好？</h4>
+          <p class="text-[15px] text-slate-700">
+            把單步決策拆成「先選模式、再挑 Agent」背後有三個極具價值的工程考量：
+          </p>
+          <ol class="list-decimal space-y-2.5 pl-5 text-[15px] text-slate-700">
+            <li>
+              <strong>同步鎖定工具、模型池與技能清單，大幅縮小搜尋空間</strong>：一旦選定操作模式，該模式能用的工具組 <span class="font-mono">T<sub>ψ</sub></span>、候選模型池 <span class="font-mono">M<sub>ψ</sub></span>，以及技能手冊裡要查閱的技能子集 <span class="font-mono">Σ<sub>ψ</sub></span> 都會瞬間限縮（例如切進 <span class="font-mono">code</span> 模式就只看寫程式相關技能，完全排除檢索技能），大幅減少編排器推理時的雜訊干擾。
+            </li>
+            <li>
+              <strong>同一個模型在不同模式下的表現與成本截然不同</strong>：在 SkillOrchestra 裡，Agent 檔案是「依模式分開建檔」的。例如 <span class="font-mono">GPT-5</span> 在 <span class="font-mono">search</span> 模式下既昂貴又未必比開源模型準，但在 <span class="font-mono">answer</span> 模式下卻是解決高難度推理的主力；拆出模式層級，才能精準估計每個模型在各階段的真實勝率與花費。
+            </li>
+            <li>
+              <strong>承載「何時該切換階段」的跨模式高層次經驗</strong>：多輪任務中許多失敗並不是選錯模型，而是「該換階段時沒換」。有了明確的模式層級，系統就能把「遇到多步驟計算或多個日期差時，應立刻切換至 <span class="font-mono">code</span> 模式而非繼續 <span class="font-mono">search</span>」這類跨階段洞察獨立記錄下來。
+            </li>
+          </ol>
+        </article>
+
+        <!-- 1.2 實驗一 vs 實驗二模式定義對照表 -->
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white print-avoid-break">
+          <div class="border-b border-slate-200 bg-slate-50 px-6 py-4">
+            <h3 class="text-base font-bold text-slate-900">1.2 實驗一 vs. 實驗二的「操作模式」定義對照（拆解 <span class="font-mono text-[#2563eb]">search</span> 命名陷阱）</h3>
+            <p class="mt-1 text-sm text-slate-600">
+              論文在兩個截然不同的設定下驗證了同一套方法。初讀論文時最容易混淆的是：<strong>在純 Model Routing 實驗中明明沒有外部搜尋引擎，為什麼也叫 <span class="font-mono">search</span> 模式？</strong>其實那是為了對齊基準方法 Router-R1 所沿用的標籤，實際意義是「去向外部模型池請教」。
+            </p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[660px] text-left text-sm">
+              <thead class="border-b border-slate-200 bg-slate-50/70 text-xs font-bold uppercase text-slate-500">
+                <tr>
+                  <th class="px-5 py-3.5">實驗場景</th>
+                  <th class="px-5 py-3.5"><span class="font-mono text-[#2563eb]">search</span> 模式</th>
+                  <th class="px-5 py-3.5"><span class="font-mono text-[#d97706]">code</span> 模式</th>
+                  <th class="px-5 py-3.5"><span class="font-mono text-[#059669]">answer</span> 模式</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="px-5 py-4 align-top font-bold text-slate-900">
+                    實驗一：多輪 Model Routing
+                    <div class="mt-1 text-xs font-normal text-slate-500">無外部工具，對齊 Router-R1<br/>編排器：Qwen2.5-3B（上限 4 輪）</div>
+                  </td>
+                  <td class="px-5 py-4 align-top">
+                    <strong>非上網搜尋！</strong>指呼叫模型池中的外部 LLM（Qwen2.5-7B、Llama-3.1-8B/70B、Mistral-7B、Mixtral-8x22B、Gemma-2-27B）幫忙解子任務或提供知識。
+                  </td>
+                  <td class="px-5 py-4 align-top text-slate-400">無此模式</td>
+                  <td class="px-5 py-4 align-top">
+                    編排器自己彙整先前結果並輸出最終答案；若題目夠簡單，編排器甚至可<strong>直接跳過 search，零呼叫自行作答</strong>。
+                  </td>
+                </tr>
+                <tr>
+                  <td class="px-5 py-4 align-top font-bold text-slate-900">
+                    實驗二：完整 Agent Orchestration
+                    <div class="mt-1 text-xs font-normal text-slate-500">FRAMES 基準，對齊 ToolOrchestra<br/>編排器：Qwen3-8B（上限 50 輪）</div>
+                  </td>
+                  <td class="px-5 py-4 align-top">
+                    綁定工具：<span class="font-mono text-xs">{WebSearch (Tavily), LocalSearch (FAISS + Qwen3-Embedding-8B)}</span><br/>
+                    模型池：<span class="font-mono text-xs">{GPT-5, GPT-5-mini, Qwen3-32B}</span>
+                  </td>
+                  <td class="px-5 py-4 align-top">
+                    綁定工具：<span class="font-mono text-xs">{PythonExec 沙盒}</span><br/>
+                    模型池：<span class="font-mono text-xs">{GPT-5, GPT-5-mini, Qwen2.5-Coder-32B}</span>
+                  </td>
+                  <td class="px-5 py-4 align-top">
+                    無外部工具（<span class="font-mono text-xs">∅</span>）<br/>
+                    模型池：<span class="font-mono text-xs">{GPT-5, GPT-5-mini, Llama-3.3-70B, Qwen3-32B, Qwen2.5-Math-72B, Qwen2.5-Math-7B}</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 1.3 現有路線痛點與路由崩潰 -->
+        <article class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 space-y-5">
+          <h3 class="text-lg font-bold text-slate-900">1.3 現有兩條路線的痛點與「路由崩潰」實證</h3>
+          <p class="text-[15px] text-slate-700">
+            在 SkillOrchestra 之前，學界與業界主要依賴兩類路由方案，但各自存在結構性缺陷：
+          </p>
+          <ul class="list-disc space-y-3 pl-5 text-[15px] text-slate-700">
+            <li>
+              <strong>傳統靜態模型路由（Heuristic / Discriminative Routing）</strong>：如 FrugalGPT、RouteLLM、RouterDC、GraphRouter 等方法，透過分類器、相似度或級聯策略，在收到查詢 <span class="font-mono">q</span> 的起點就做出一次性決定。這類方法隱含「一個模型就能從頭到尾搞定整題」的假設，一旦任務進入需要交替檢索、寫程式與多步驗證的 Agentic 流程，單次查詢層級的路由便會失效。
+            </li>
+            <li>
+              <strong>強化學習端對端編排（RL-based Orchestration）</strong>：如使用 14,000 筆樣本跑 PPO 訓練的 <strong>Router-R1</strong>，以及使用 GRPO 訓練的 <strong>ToolOrchestra</strong>。雖然它們能處理多輪決策，但代價極高：不僅訓練耗費大量互動軌跡與算力，更致命的是編排知識全數「隱式（implicit）」綁死在編排器的神經網路權重裡——只要模型池新增模型或更換工具，就必須重新訓練。此外，RL 策略極易陷入<strong>路由崩潰（Routing Collapse）</strong>，退化成幾乎只呼叫同一個強大卻昂貴的模型。
+            </li>
+          </ul>
+
+          <!-- 路由崩潰實證視覺卡片 -->
+          <div class="rounded-xl border border-rose-200 bg-rose-50/50 p-5 print-avoid-break">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-md bg-[#e11d48] px-2.5 py-0.5 text-xs font-bold text-white">實證數據</span>
+              <h4 class="text-base font-bold text-rose-950">RL 編排器的「路由崩潰（Routing Collapse）」究竟有多嚴重？</h4>
+            </div>
+            <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div class="rounded-xl border border-rose-200 bg-white p-4">
+                <div class="text-xs font-bold text-slate-500">多輪 Model Routing — Router-R1 (PPO)</div>
+                <div class="mt-1 flex items-baseline gap-2">
+                  <span class="text-2xl font-extrabold text-[#e11d48]">98.02%</span>
+                  <span class="text-sm font-semibold text-slate-800">呼叫全集中於 Llama-3.1-70B</span>
+                </div>
+                <div class="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div class="h-full w-[98%] rounded-full bg-[#e11d48]"></div>
+                </div>
+                <p class="mt-2 text-xs text-slate-600">其餘五個模型幾乎完全閒置（各自占比皆 <strong>≤ 0.92%</strong>，其中 Qwen2.5-3B 為 0.00%、Mixtral-8x22B 僅 0.04%）。</p>
+              </div>
+              <div class="rounded-xl border border-rose-200 bg-white p-4">
+                <div class="text-xs font-bold text-slate-500">完整 Agent 編排 — ToolOrchestra (GRPO)</div>
+                <div class="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                  <div><span class="text-xl font-extrabold text-[#e11d48]">99.7%</span> <span class="text-xs font-semibold text-slate-700">search 叫 GPT-5-mini</span></div>
+                  <div><span class="text-xl font-extrabold text-[#e11d48]">97.9%</span> <span class="text-xs font-semibold text-slate-700">answer 叫 GPT-5</span></div>
+                </div>
+                <div class="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div class="h-full w-[98%] rounded-full bg-[#e11d48]"></div>
+                </div>
+                <p class="mt-2 text-xs text-slate-600">即使池中有更便宜且足夠勝任的 Qwen3-32B 或數學專才模型，RL 政策仍退化為單一選項依賴。</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 三路線完整比較表 -->
+          <div class="overflow-x-auto rounded-xl border border-slate-200 print-avoid-break">
+            <table class="w-full min-w-[620px] text-left text-sm">
+              <thead class="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase text-slate-500">
+                <tr>
+                  <th class="px-4 py-3">編排路線</th>
+                  <th class="px-4 py-3">代表方法</th>
+                  <th class="px-4 py-3">決策粒度</th>
+                  <th class="px-4 py-3">能力建模方式</th>
+                  <th class="px-4 py-3">核心瓶頸 / 優勢</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="px-4 py-3.5 font-semibold text-slate-900">傳統靜態路由</td>
+                  <td class="px-4 py-3.5 font-mono text-xs">FrugalGPT, RouteLLM, RouterDC, GraphRouter</td>
+                  <td class="px-4 py-3.5">單輪、查詢起點一次決定</td>
+                  <td class="px-4 py-3.5">輸入特徵直接對應模型</td>
+                  <td class="px-4 py-3.5 text-rose-700">無法因應多輪狀態演變與動態工具切換</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3.5 font-semibold text-slate-900">RL 端對端編排</td>
+                  <td class="px-4 py-3.5 font-mono text-xs">Router-R1 (PPO), ToolOrchestra (GRPO)</td>
+                  <td class="px-4 py-3.5">多輪、依狀態逐步決策</td>
+                  <td class="px-4 py-3.5">隱式綁死於編排器權重</td>
+                  <td class="px-4 py-3.5 text-rose-700">訓練極貴、難擴展新模型池、易發生路由崩潰</td>
+                </tr>
+                <tr class="bg-emerald-50/40">
+                  <td class="px-4 py-3.5 font-bold text-emerald-950">SkillOrchestra</td>
+                  <td class="px-4 py-3.5 font-mono text-xs font-semibold text-[#059669]">本論文提出</td>
+                  <td class="px-4 py-3.5 font-medium text-emerald-950">多輪、先選模式再依技能派工</td>
+                  <td class="px-4 py-3.5 font-medium text-emerald-950">顯式抽離為外部<strong>技能手冊</strong></td>
+                  <td class="px-4 py-3.5 font-medium text-[#059669]">解耦能力與身分、低資料成本、均衡派工、可跨骨幹遷移</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- 第二章：系統全景與技能手冊（Skill Handbook）結構解剖                   -->
+      <!-- =================================================================== -->
+      <section id="sec-ch2" class="scroll-mt-20 space-y-6">
+        <div class="flex items-center gap-3.5 border-b border-slate-200 pb-3.5">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#2563eb] text-sm font-bold text-white">2</span>
+          <div>
+            <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">系統全景與技能手冊（Skill Handbook）結構解剖</h2>
+            <p class="text-xs text-slate-500 sm:text-sm">三階段系統運作全景，以及技能手冊底層圖結構與真實文字長相</p>
+          </div>
+        </div>
+
+        <!-- ==================== SVG 圖表 1：三階段系統全景圖 ==================== -->
+        <figure class="overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 print-avoid-break">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
+            <figcaption class="text-sm font-bold text-slate-900">圖 1：SkillOrchestra 三階段系統全景架構</figcaption>
+            <span class="text-xs text-slate-500">藍：離線學習 H* → 琥珀：帕累托篩選 H_base^(O) → 翠綠：線上推論 4 步循環</span>
+          </div>
+
+          <!-- 桌面版橫向 SVG (>= 768px) -->
+          <div class="svg-desktop w-full">
+            <svg viewBox="0 0 1320 660" class="h-auto w-full" role="img" aria-label="SkillOrchestra 橫向三階段系統全景架構圖">
+              <defs>
+                <marker id="s1-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2563eb" />
+                </marker>
+                <marker id="s1-arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#d97706" />
+                </marker>
+                <marker id="s1-arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#059669" />
+                </marker>
+                <marker id="s1-arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#475569" />
+                </marker>
+              </defs>
+
+              <!-- STAGE 1: 離線學習 (Blue) -->
+              <g>
+                <rect x="16" y="16" width="374" height="628" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8" />
+                <rect x="36" y="34" width="74" height="24" rx="12" fill="#2563eb" />
+                <text x="73" y="50.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">STAGE 1</text>
+                <text x="120" y="52" fill="#1e3a8a" font-size="17.5" font-weight="700">離線學習</text>
+                <text x="36" y="76" fill="#2563eb" font-size="12.5" font-weight="600">Skill Handbook Learning</text>
+
+                <rect x="36" y="92" width="334" height="64" rx="11" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" />
+                <text x="203" y="118" text-anchor="middle" fill="#0f172a" font-size="13.5" font-weight="700">輸入：Agent 執行軌跡 (k &lt; 50 題)</text>
+                <text x="203" y="141" text-anchor="middle" fill="#475569" font-size="12.5">
+                  對比 <tspan fill="#059669" font-weight="700">成功軌跡 τ⁺</tspan> vs. <tspan fill="#e11d48" font-weight="700">失敗軌跡 τ⁻</tspan>
+                </text>
+
+                <line x1="203" y1="156" x2="203" y2="180" stroke="#2563eb" stroke-width="2" marker-end="url(#s1-arrow-blue)" />
+
+                <rect x="36" y="182" width="334" height="92" rx="11" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" />
+                <rect x="48" y="194" width="146" height="68" rx="9" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.2" />
+                <text x="121" y="216" text-anchor="middle" fill="#1d4ed8" font-size="13" font-weight="700">探索者 (Discoverer)</text>
+                <text x="121" y="235" text-anchor="middle" fill="#334155" font-size="11.5">隔離能力缺口、抽象技能</text>
+                <text x="121" y="252" text-anchor="middle" fill="#334155" font-size="11.5">累積 Beta 勝率與洞察</text>
+
+                <line x1="194" y1="228" x2="210" y2="228" stroke="#2563eb" stroke-width="1.8" marker-end="url(#s1-arrow-blue)" />
+
+                <rect x="212" y="194" width="146" height="68" rx="9" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.2" />
+                <text x="285" y="216" text-anchor="middle" fill="#1d4ed8" font-size="13" font-weight="700">反思者 (Reflector)</text>
+                <text x="285" y="235" text-anchor="middle" fill="#334155" font-size="11.5">高變異 → 拆分技能</text>
+                <text x="285" y="252" text-anchor="middle" fill="#334155" font-size="11.5">統計無異 → 合併冗餘</text>
+
+                <line x1="203" y1="274" x2="203" y2="298" stroke="#2563eb" stroke-width="2" marker-end="url(#s1-arrow-blue)" />
+
+                <rect x="36" y="300" width="334" height="324" rx="13" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+                <path d="M 36 313 Q 36 300 49 300 L 357 300 Q 370 300 370 313 L 370 342 L 36 342 Z" fill="#dbeafe" />
+                <text x="203" y="327" text-anchor="middle" fill="#1e3a8a" font-size="14.5" font-weight="700">產出：全域技能手冊 H*</text>
+
+                <rect x="50" y="356" width="306" height="76" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+                <circle cx="72" cy="381" r="11" fill="#2563eb" />
+                <text x="72" y="385.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">1</text>
+                <text x="92" y="386" fill="#0f172a" font-size="13.5" font-weight="700">模式切換洞察 (V_Ψ)</text>
+                <text x="92" y="410" fill="#475569" font-size="12">跨階段切換規則、證據與信心度</text>
+
+                <rect x="50" y="444" width="306" height="76" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+                <circle cx="72" cy="469" r="11" fill="#2563eb" />
+                <text x="72" y="473.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">2</text>
+                <text x="92" y="474" fill="#0f172a" font-size="13.5" font-weight="700">技能註冊表 (V_Σ)</text>
+                <text x="92" y="498" fill="#475569" font-size="12">階層式能力定義、觸發指標與範例</text>
+
+                <rect x="50" y="532" width="306" height="78" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+                <circle cx="72" cy="557" r="11" fill="#2563eb" />
+                <text x="72" y="561.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">3</text>
+                <text x="92" y="562" fill="#0f172a" font-size="13.5" font-weight="700">Agent 檔案 (V_P)</text>
+                <text x="92" y="585" fill="#475569" font-size="12">按模式記錄勝率估計、成本、優缺點</text>
+              </g>
+
+              <!-- 連接 1 -> 2 -->
+              <line x1="390" y1="330" x2="442" y2="330" stroke="#475569" stroke-width="2.4" marker-end="url(#s1-arrow-slate)" />
+              <rect x="401" y="298" width="30" height="22" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2" />
+              <text x="416" y="313" text-anchor="middle" fill="#1d4ed8" font-size="12" font-weight="700">H*</text>
+
+              <!-- STAGE 2: 帕累托篩選 (Amber) -->
+              <g>
+                <rect x="446" y="16" width="320" height="628" rx="16" fill="#fffbeb" stroke="#d97706" stroke-width="1.8" />
+                <rect x="466" y="34" width="74" height="24" rx="12" fill="#d97706" />
+                <text x="503" y="50.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">STAGE 2</text>
+                <text x="550" y="52" fill="#78350f" font-size="17.5" font-weight="700">帕累托篩選</text>
+                <text x="466" y="76" fill="#b45309" font-size="12.5" font-weight="600">Pareto-Optimal Handbook Selection</text>
+
+                <rect x="466" y="92" width="280" height="110" rx="11" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5" />
+                <text x="484" y="117" fill="#78350f" font-size="13.5" font-weight="700">輸入要素</text>
+                <text x="484" y="142" fill="#334155" font-size="12.5">• 候選子集 H⁽¹⁾ ... H⁽ᴷ⁾ ⊆ H*</text>
+                <text x="484" y="165" fill="#334155" font-size="12.5">• 目標編排器 (Orchestrator O)</text>
+                <text x="484" y="188" fill="#334155" font-size="12.5">• 驗證集 D_val (整條軌跡評估)</text>
+
+                <line x1="606" y1="202" x2="606" y2="228" stroke="#d97706" stroke-width="2" marker-end="url(#s1-arrow-amber)" />
+
+                <rect x="466" y="230" width="280" height="222" rx="13" fill="#ffffff" stroke="#d97706" stroke-width="1.8" />
+                <text x="606" y="256" text-anchor="middle" fill="#92400e" font-size="14" font-weight="700">最大化「獎勵 − λ · 累積成本」</text>
+
+                <g transform="translate(494, 274)">
+                  <rect x="0" y="0" width="224" height="104" rx="8" fill="#fffbeb" stroke="#fde68a" stroke-width="1" />
+                  <line x1="28" y1="84" x2="204" y2="84" stroke="#94a3b8" stroke-width="1.4" />
+                  <line x1="28" y1="84" x2="28" y2="14" stroke="#94a3b8" stroke-width="1.4" />
+                  <text x="15" y="50" text-anchor="middle" fill="#64748b" font-size="10" transform="rotate(-90 15 50)">準確率 ↑</text>
+                  <text x="116" y="97" text-anchor="middle" fill="#64748b" font-size="10">總成本 ↓</text>
+                  <path d="M 46 68 Q 76 26 178 20" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="4 3" />
+                  <circle cx="56" cy="58" r="4.5" fill="#94a3b8" />
+                  <text x="64" y="70" fill="#64748b" font-size="10">過粗</text>
+                  <circle cx="154" cy="50" r="4.5" fill="#94a3b8" />
+                  <text x="162" y="56" fill="#64748b" font-size="10">過細誤判</text>
+                  <circle cx="100" cy="31" r="8" fill="#fde68a" />
+                  <circle cx="100" cy="31" r="4.5" fill="#d97706" />
+                  <text x="112" y="26" fill="#92400e" font-size="11" font-weight="700">最佳粒度</text>
+                </g>
+
+                <text x="606" y="405" text-anchor="middle" fill="#334155" font-size="12.5">讓技能粒度貼合目標編排器容量</text>
+                <text x="606" y="427" text-anchor="middle" fill="#92400e" font-size="12.5" font-weight="700">避免小模型眼花誤判子技能</text>
+
+                <line x1="606" y1="452" x2="606" y2="478" stroke="#d97706" stroke-width="2" marker-end="url(#s1-arrow-amber)" />
+
+                <rect x="466" y="480" width="280" height="144" rx="13" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+                <text x="606" y="512" text-anchor="middle" fill="#78350f" font-size="14.5" font-weight="700">產出：專屬基礎子集</text>
+                <rect x="526" y="526" width="160" height="36" rx="9" fill="#ffffff" stroke="#d97706" stroke-width="1.5" />
+                <text x="606" y="550" text-anchor="middle" fill="#92400e" font-size="16" font-weight="700">
+                  H<tspan dy="4" font-size="11">base</tspan><tspan dy="-10" font-size="11">(O)</tspan>
+                </text>
+                <text x="606" y="588" text-anchor="middle" fill="#78350f" font-size="12">直接跨編排器遷移、無需重新訓練</text>
+                <text x="606" y="608" text-anchor="middle" fill="#92400e" font-size="11.5" font-weight="600">作為線上常駐底稿</text>
+              </g>
+
+              <!-- 連接 2 -> 3 -->
+              <line x1="766" y1="330" x2="818" y2="330" stroke="#059669" stroke-width="2.4" marker-end="url(#s1-arrow-emerald)" />
+              <rect x="769" y="298" width="46" height="22" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.2" />
+              <text x="792" y="313" text-anchor="middle" fill="#92400e" font-size="11" font-weight="700">H_base</text>
+
+              <!-- STAGE 3: 線上推論部署 (Emerald) -->
+              <g>
+                <rect x="822" y="16" width="482" height="628" rx="16" fill="#ecfdf5" stroke="#059669" stroke-width="2.5" />
+                <rect x="842" y="34" width="74" height="24" rx="12" fill="#059669" />
+                <text x="879" y="50.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">STAGE 3</text>
+                <text x="926" y="52" fill="#064e3b" font-size="17.5" font-weight="700">線上推論部署</text>
+                <text x="842" y="76" fill="#047857" font-size="12.5" font-weight="600">Online Deployment (4-Step Runtime Loop)</text>
+
+                <rect x="842" y="92" width="442" height="52" rx="11" fill="#ffffff" stroke="#34d399" stroke-width="1.6" />
+                <text x="1063" y="114" text-anchor="middle" fill="#065f46" font-size="13.5" font-weight="700">
+                  Step 0：組裝本題手冊 H<tspan dy="3" font-size="10">q</tspan><tspan dy="-3"> = H</tspan><tspan dy="3" font-size="10">base</tspan><tspan dy="-3"> ∪ (可選) 動態檢索 N</tspan><tspan dy="3" font-size="10">k</tspan><tspan dy="-3">(q)</tspan>
+                </text>
+                <text x="1063" y="135" text-anchor="middle" fill="#475569" font-size="11.5">輸入查詢 q ＋ 結構化文字手冊塞入編排器 Prompt</text>
+
+                <line x1="1063" y1="144" x2="1063" y2="166" stroke="#059669" stroke-width="2" marker-end="url(#s1-arrow-emerald)" />
+
+                <rect x="842" y="168" width="442" height="456" rx="13" fill="#ffffff" stroke="#10b981" stroke-width="1.8" stroke-dasharray="6 4" />
+                <rect x="858" y="182" width="218" height="24" rx="12" fill="#d1fae5" />
+                <text x="967" y="198.5" text-anchor="middle" fill="#065f46" font-size="12" font-weight="700">每輪狀態 s_t 的 4 步決策迴圈</text>
+
+                <rect x="858" y="218" width="370" height="78" rx="10" fill="#f0fdf4" stroke="#6ee7b7" stroke-width="1.4" />
+                <rect x="870" y="232" width="24" height="24" rx="6" fill="#059669" />
+                <text x="882" y="248.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">1</text>
+                <text x="904" y="249" fill="#0f172a" font-size="13.5" font-weight="700">Mode Selection：選操作模式 ψ_t</text>
+                <text x="904" y="274" fill="#475569" font-size="12">鎖定合法工具、候選模型池與模式專屬技能</text>
+
+                <line x1="1043" y1="296" x2="1043" y2="314" stroke="#059669" stroke-width="2" marker-end="url(#s1-arrow-emerald)" />
+
+                <rect x="858" y="316" width="370" height="66" rx="10" fill="#f0fdf4" stroke="#6ee7b7" stroke-width="1.4" />
+                <rect x="870" y="336" width="24" height="24" rx="6" fill="#059669" />
+                <text x="882" y="352.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">2</text>
+                <text x="904" y="345" fill="#0f172a" font-size="13.5" font-weight="700">Identify Active Skills：辨識技能與權重</text>
+                <text x="904" y="368" fill="#475569" font-size="12">輸出 &lt;skill_analysis&gt; 所需技能 Σ_t 與權重 w</text>
+
+                <line x1="1043" y1="382" x2="1043" y2="400" stroke="#059669" stroke-width="2" marker-end="url(#s1-arrow-emerald)" />
+
+                <rect x="858" y="402" width="370" height="76" rx="10" fill="#f0fdf4" stroke="#6ee7b7" stroke-width="1.4" />
+                <rect x="870" y="426" width="24" height="24" rx="6" fill="#059669" />
+                <text x="882" y="442.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">3</text>
+                <text x="904" y="432" fill="#0f172a" font-size="13.5" font-weight="700">Competence-Aware Routing：查表權衡</text>
+                <text x="904" y="458" fill="#047857" font-size="12.5" font-weight="700">最大化「加權預估勝率 − λ_c · 模式成本」</text>
+
+                <line x1="1043" y1="478" x2="1043" y2="496" stroke="#059669" stroke-width="2" marker-end="url(#s1-arrow-emerald)" />
+
+                <rect x="858" y="498" width="370" height="106" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2" />
+                <rect x="870" y="514" width="24" height="24" rx="6" fill="#059669" />
+                <text x="882" y="530.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">4</text>
+                <text x="904" y="531" fill="#064e3b" font-size="13.5" font-weight="700">Execute &amp; Update：派工執行與更新狀態</text>
+                <text x="904" y="556" fill="#334155" font-size="12">呼叫最佳 Agent A_t*（或自行回答），回傳觀測 o_t</text>
+                <text x="904" y="581" fill="#047857" font-size="12" font-weight="600">推進至 s_{t+1}，繼續下一輪或收斂輸出最終答案</text>
+
+                <path d="M 1228 551 L 1260 551 L 1260 257 L 1231 257" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#s1-arrow-emerald)" />
+                <rect x="1239" y="390" width="40" height="24" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.3" />
+                <text x="1259" y="406" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="700">s_t+1</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- 手機版直向 SVG (< 768px) -->
+          <div class="svg-mobile w-full">
+            <svg viewBox="0 0 420 1520" class="h-auto w-full" role="img" aria-label="SkillOrchestra 直向三階段系統全景架構圖">
+              <defs>
+                <marker id="m1-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2563eb" />
+                </marker>
+                <marker id="m1-arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#d97706" />
+                </marker>
+                <marker id="m1-arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#059669" />
+                </marker>
+                <marker id="m1-arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#475569" />
+                </marker>
+              </defs>
+
+              <!-- MOBILE STAGE 1 -->
+              <rect x="10" y="10" width="400" height="476" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8" />
+              <rect x="26" y="26" width="74" height="24" rx="12" fill="#2563eb" />
+              <text x="63" y="42.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">STAGE 1</text>
+              <text x="110" y="44" fill="#1e3a8a" font-size="18" font-weight="700">離線學習 (Learning)</text>
+
+              <rect x="26" y="64" width="368" height="62" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" />
+              <text x="210" y="89" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700">輸入：執行軌跡 (k &lt; 50 題)</text>
+              <text x="210" y="113" text-anchor="middle" fill="#475569" font-size="13">對比 <tspan fill="#059669" font-weight="700">成功 τ⁺</tspan> vs. <tspan fill="#e11d48" font-weight="700">失敗 τ⁻</tspan></text>
+
+              <line x1="210" y1="126" x2="210" y2="148" stroke="#2563eb" stroke-width="2" marker-end="url(#m1-arrow-blue)" />
+
+              <rect x="26" y="150" width="368" height="84" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" />
+              <rect x="36" y="160" width="162" height="64" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.2" />
+              <text x="117" y="184" text-anchor="middle" fill="#1d4ed8" font-size="13.5" font-weight="700">探索者 (Discoverer)</text>
+              <text x="117" y="207" text-anchor="middle" fill="#334155" font-size="12">抽象技能、記勝率洞察</text>
+
+              <line x1="198" y1="192" x2="218" y2="192" stroke="#2563eb" stroke-width="1.8" marker-end="url(#m1-arrow-blue)" />
+
+              <rect x="222" y="160" width="162" height="64" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.2" />
+              <text x="303" y="184" text-anchor="middle" fill="#1d4ed8" font-size="13.5" font-weight="700">反思者 (Reflector)</text>
+              <text x="303" y="207" text-anchor="middle" fill="#334155" font-size="12">高變異拆分 / 冗餘合併</text>
+
+              <line x1="210" y1="234" x2="210" y2="256" stroke="#2563eb" stroke-width="2" marker-end="url(#m1-arrow-blue)" />
+
+              <rect x="26" y="258" width="368" height="212" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+              <path d="M 26 270 Q 26 258 38 258 L 382 258 Q 394 258 394 270 L 394 296 L 26 296 Z" fill="#dbeafe" />
+              <text x="210" y="283" text-anchor="middle" fill="#1e3a8a" font-size="15" font-weight="700">產出：全域技能手冊 H*</text>
+
+              <rect x="38" y="308" width="344" height="46" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+              <text x="52" y="336" fill="#0f172a" font-size="13.5" font-weight="700"><tspan fill="#2563eb">1. </tspan>模式切換洞察 (V_Ψ)</text>
+
+              <rect x="38" y="362" width="344" height="46" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+              <text x="52" y="390" fill="#0f172a" font-size="13.5" font-weight="700"><tspan fill="#2563eb">2. </tspan>細粒度技能註冊表 (V_Σ)</text>
+
+              <rect x="38" y="416" width="344" height="46" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+              <text x="52" y="444" fill="#0f172a" font-size="13.5" font-weight="700"><tspan fill="#2563eb">3. </tspan>Agent 檔案 (勝率、成本、優缺點)</text>
+
+              <!-- 1 -> 2 -->
+              <line x1="210" y1="486" x2="210" y2="528" stroke="#475569" stroke-width="2.4" marker-end="url(#m1-arrow-slate)" />
+              <rect x="190" y="495" width="40" height="22" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2" />
+              <text x="210" y="510" text-anchor="middle" fill="#1d4ed8" font-size="12" font-weight="700">H*</text>
+
+              <!-- MOBILE STAGE 2 -->
+              <rect x="10" y="532" width="400" height="332" rx="16" fill="#fffbeb" stroke="#d97706" stroke-width="1.8" />
+              <rect x="26" y="548" width="74" height="24" rx="12" fill="#d97706" />
+              <text x="63" y="564.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">STAGE 2</text>
+              <text x="110" y="566" fill="#78350f" font-size="18" font-weight="700">帕累托篩選 (Selection)</text>
+
+              <rect x="26" y="586" width="368" height="64" rx="10" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5" />
+              <text x="210" y="612" text-anchor="middle" fill="#78350f" font-size="13.5" font-weight="700">候選子集 H⁽¹⁾..H⁽ᴷ⁾ ＋ 編排器 O ＋ 驗證集</text>
+              <text x="210" y="636" text-anchor="middle" fill="#475569" font-size="12.5">依整條軌跡評估「獎勵 − λ · 累積成本」</text>
+
+              <line x1="210" y1="650" x2="210" y2="672" stroke="#d97706" stroke-width="2" marker-end="url(#m1-arrow-amber)" />
+
+              <rect x="26" y="674" width="368" height="78" rx="11" fill="#ffffff" stroke="#d97706" stroke-width="1.8" />
+              <text x="42" y="704" fill="#92400e" font-size="14" font-weight="700">對齊目標編排器容量</text>
+              <text x="42" y="729" fill="#334155" font-size="12.5">挑選最佳技能粒度，避免小模型誤判</text>
+              <g transform="translate(286, 684)">
+                <rect x="0" y="0" width="94" height="58" rx="7" fill="#fffbeb" stroke="#fde68a" stroke-width="1.2" />
+                <line x1="14" y1="46" x2="82" y2="46" stroke="#94a3b8" stroke-width="1.2" />
+                <line x1="14" y1="46" x2="14" y2="10" stroke="#94a3b8" stroke-width="1.2" />
+                <path d="M 22 40 Q 40 16 76 14" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="3 2" />
+                <circle cx="46" cy="21" r="6" fill="#fde68a" />
+                <circle cx="46" cy="21" r="3" fill="#d97706" />
+              </g>
+
+              <line x1="210" y1="752" x2="210" y2="774" stroke="#d97706" stroke-width="2" marker-end="url(#m1-arrow-amber)" />
+
+              <rect x="26" y="776" width="368" height="72" rx="11" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+              <text x="210" y="805" text-anchor="middle" fill="#78350f" font-size="15" font-weight="700">產出：專屬基礎子集 H_base^(O)</text>
+              <text x="210" y="831" text-anchor="middle" fill="#92400e" font-size="12.5" font-weight="600">可跨編排器遷移、無需重新訓練</text>
+
+              <!-- 2 -> 3 -->
+              <line x1="210" y1="864" x2="210" y2="906" stroke="#059669" stroke-width="2.4" marker-end="url(#m1-arrow-emerald)" />
+              <rect x="178" y="873" width="64" height="22" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.2" />
+              <text x="210" y="888" text-anchor="middle" fill="#92400e" font-size="11.5" font-weight="700">H_base</text>
+
+              <!-- MOBILE STAGE 3 -->
+              <rect x="10" y="910" width="400" height="598" rx="16" fill="#ecfdf5" stroke="#059669" stroke-width="2.5" />
+              <rect x="26" y="926" width="74" height="24" rx="12" fill="#059669" />
+              <text x="63" y="942.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">STAGE 3</text>
+              <text x="110" y="944" fill="#064e3b" font-size="18" font-weight="700">線上推論部署</text>
+
+              <rect x="26" y="964" width="368" height="56" rx="10" fill="#ffffff" stroke="#34d399" stroke-width="1.6" />
+              <text x="210" y="988" text-anchor="middle" fill="#065f46" font-size="13.5" font-weight="700">Step 0：組裝 H_q = H_base ∪ N_k(q)</text>
+              <text x="210" y="1009" text-anchor="middle" fill="#475569" font-size="12">查詢 q ＋ 專屬手冊載入編排器 Prompt</text>
+
+              <line x1="210" y1="1020" x2="210" y2="1040" stroke="#059669" stroke-width="2" marker-end="url(#m1-arrow-emerald)" />
+
+              <rect x="26" y="1042" width="368" height="450" rx="12" fill="#ffffff" stroke="#10b981" stroke-width="1.8" stroke-dasharray="6 4" />
+              <rect x="40" y="1054" width="214" height="24" rx="12" fill="#d1fae5" />
+              <text x="147" y="1070.5" text-anchor="middle" fill="#065f46" font-size="12" font-weight="700">每輪狀態 s_t 的 4 步迴圈</text>
+
+              <rect x="38" y="1090" width="300" height="78" rx="9" fill="#f0fdf4" stroke="#6ee7b7" stroke-width="1.4" />
+              <rect x="48" y="1102" width="24" height="22" rx="6" fill="#059669" />
+              <text x="60" y="1117.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">1</text>
+              <text x="80" y="1118" fill="#0f172a" font-size="13.5" font-weight="700">選操作模式 ψ_t</text>
+              <text x="80" y="1141" fill="#475569" font-size="12">鎖定合法工具、候選模型與技能</text>
+
+              <line x1="188" y1="1168" x2="188" y2="1186" stroke="#059669" stroke-width="2" marker-end="url(#m1-arrow-emerald)" />
+
+              <rect x="38" y="1188" width="300" height="66" rx="9" fill="#f0fdf4" stroke="#6ee7b7" stroke-width="1.4" />
+              <rect x="48" y="1208" width="24" height="22" rx="6" fill="#059669" />
+              <text x="60" y="1223.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">2</text>
+              <text x="80" y="1216" fill="#0f172a" font-size="13.5" font-weight="700">辨識活躍技能與權重</text>
+              <text x="80" y="1238" fill="#475569" font-size="12">輸出 &lt;skill_analysis&gt; (Σ_t, w)</text>
+
+              <line x1="188" y1="1254" x2="188" y2="1272" stroke="#059669" stroke-width="2" marker-end="url(#m1-arrow-emerald)" />
+
+              <rect x="38" y="1274" width="300" height="74" rx="9" fill="#f0fdf4" stroke="#6ee7b7" stroke-width="1.4" />
+              <rect x="48" y="1298" width="24" height="22" rx="6" fill="#059669" />
+              <text x="60" y="1313.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">3</text>
+              <text x="80" y="1304" fill="#0f172a" font-size="13.5" font-weight="700">查 Agent 檔案權衡</text>
+              <text x="80" y="1328" fill="#047857" font-size="12.5" font-weight="700">最大化「加權勝率 − λ_c · 成本」</text>
+
+              <line x1="188" y1="1348" x2="188" y2="1366" stroke="#059669" stroke-width="2" marker-end="url(#m1-arrow-emerald)" />
+
+              <rect x="38" y="1368" width="300" height="106" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="2" />
+              <rect x="48" y="1382" width="24" height="22" rx="6" fill="#059669" />
+              <text x="60" y="1397.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">4</text>
+              <text x="80" y="1398" fill="#064e3b" font-size="13.5" font-weight="700">派工執行與更新狀態</text>
+              <text x="80" y="1423" fill="#334155" font-size="12">呼叫最佳 Agent A_t* 回傳觀測 o_t</text>
+              <text x="80" y="1447" fill="#047857" font-size="12" font-weight="600">更新狀態至 s_{t+1} 進入下輪或結案</text>
+
+              <path d="M 338 1421 L 370 1421 L 370 1129 L 341 1129" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#m1-arrow-emerald)" />
+              <rect x="350" y="1264" width="38" height="24" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.3" />
+              <text x="369" y="1280" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="700">s_t+1</text>
+            </svg>
+          </div>
+        </figure>
+
+        <!-- 2.1 手冊底層結構與規模 -->
+        <article class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 space-y-4">
+          <h3 class="text-lg font-bold text-slate-900">2.1 技能手冊的實際長相與規模</h3>
+          <p class="text-[15px] text-slate-700">
+            技能手冊（Skill Handbook）並不是黑盒參數或專有二進位檔。在系統底層，它以圖結構 <span class="font-mono font-semibold">G<sub>H</sub> = (V<sub>Ψ</sub> ∪ V<sub>Σ</sub> ∪ V<sub>P</sub>, E)</span> 儲存，其中邊集合 <span class="font-mono">E</span> 負責建立「模式－技能索引」<span class="font-mono">M: Ψ → 2<sup>Σ</sup></span>，讓系統在選定模式後能直接鎖定該模式專屬技能 <span class="font-mono">Σ<sub>ψ</sub> := M(ψ)</span>，無需遍歷整座技能庫。而在線上推論時，系統會將選定的子圖序列化為<strong>結構化的 Markdown 純文字</strong>，直接塞進編排器的系統 Prompt 裡供其查閱。
+          </p>
+          <p class="text-[15px] text-slate-700">
+            在規模方面，剛完成離線學習的全域手冊 <span class="font-mono font-semibold">H*</span> 可以累積到<strong>上百條細粒度技能</strong>（論文圖 3 舉例為 <span class="font-mono">search</span> 98 條、<span class="font-mono">code</span> 43 條、<span class="font-mono">answer</span> 65 條）。經過帕累托篩選瘦身後，實際進到推論 Prompt 的文字量以附錄印出的實例來看，AMC 數學任務約 <strong>3.5 頁</strong>，多工具的 FRAMES 任務則約 <strong>7～8 頁</strong>。
+          </p>
+        </article>
+
+        <!-- 2.2 三大元件詳解與真實範例 -->
+        <div class="space-y-4">
+          <!-- 元件 1 -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-6 print-avoid-break">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-bold text-slate-900">元件 1：模式切換洞察 (Mode Selection Insights, <span class="font-mono text-[#2563eb]">V<sub>Ψ</sub></span>)</h3>
+              <span class="rounded-md bg-blue-50 px-2.5 py-0.5 font-mono text-xs font-semibold text-[#2563eb]">R_ψ</span>
+            </div>
+            <p class="mt-2 text-sm text-slate-700">
+              記錄各操作模式間的高層次切換規律，指導編排器「在什麼互動狀態下應該切換模式」，同時附上歷史證據題號與信心分數。以下為論文圖 4 的真實實例：
+            </p>
+            <div class="mt-3 rounded-xl border border-blue-200 bg-slate-50 p-4 font-mono text-xs leading-relaxed text-slate-800">
+              <div class="font-bold text-[#2563eb]">Insight ID: 4f49b05a ｜ Confidence: 0.9</div>
+              <div class="mt-1.5">Usage: [✓ Coding] [✗ Search] [✗ Answer]</div>
+              <div class="mt-1">規則：For multi-step calculations or multiple dates/time spans, switch to coding instead of search mode.（遇到多步驟計算或多個日期／時間跨度時，應切到 code 模式，不要留在 search。）</div>
+              <div class="mt-1.5 text-slate-500">Evidence: qid_1, qid_4 ...</div>
+            </div>
+          </div>
+
+          <!-- 元件 2 -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-6 print-avoid-break">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-bold text-slate-900">元件 2：技能註冊表 (Skill Registry, <span class="font-mono text-[#7c3aed]">V<sub>Σ</sub></span>)</h3>
+              <span class="rounded-md bg-purple-50 px-2.5 py-0.5 font-mono text-xs font-semibold text-[#7c3aed]">σ ≡ (D, I)</span>
+            </div>
+            <p class="mt-2 text-sm text-slate-700">
+              將各模式下所需的細粒度能力組織為階層式目錄。每項技能形式化定義為 <span class="font-mono">σ ≡ (D, I)</span>，包含自然語言能力描述 <span class="font-mono">D</span>、語境觸發指標 <span class="font-mono">I</span>（關鍵字、題型結構特徵），以及對應的範例題目。以下為論文圖 4 的階層式實例：
+            </p>
+            <div class="mt-3 rounded-xl border border-purple-200 bg-slate-50 p-4 font-mono text-xs leading-relaxed text-slate-800">
+              <div class="font-bold text-[#7c3aed]">Skill: Coding.data_processing.symbolic_logic</div>
+              <div class="mt-1.5"><strong>Description:</strong> Implement rule-based or constraint-based reasoning programmatically over structured entities and relations.</div>
+              <div class="mt-1"><strong>Indicators:</strong></div>
+              <div class="pl-3">• Explicit logical or relational constraints (e.g., ordering, equivalence)</div>
+              <div class="pl-3">• Structured inputs that can be encoded as rules, graphs, or tables</div>
+              <div class="mt-1.5 text-slate-500">Examples: qid_3, qid_5, qid_8</div>
+            </div>
+          </div>
+
+          <!-- 元件 3 -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-6 print-avoid-break">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-bold text-slate-900">元件 3：Agent 檔案 (Agent Profiles, <span class="font-mono text-[#059669]">V<sub>P</sub></span>)</h3>
+              <span class="rounded-md bg-emerald-50 px-2.5 py-0.5 font-mono text-xs font-semibold text-[#059669]">P_{A,ψ} = ({φ_{A,σ}}, Ĉ_A(ψ), R_{A,ψ}, Γ_A)</span>
+            </div>
+            <p class="mt-2 text-sm text-slate-700">
+              針對「特定 Agent <span class="font-mono">A</span> 在特定模式 <span class="font-mono">ψ</span> 下」，記錄四項關鍵情報：各技能的預估勝率 <span class="font-mono">φ<sub>A,σ</sub></span>、該模式的預估執行成本 <span class="font-mono">Ĉ<sub>A</sub>(ψ)</span>、模式專屬路由訊號／注意事項 <span class="font-mono">R<sub>A,ψ</sub></span>，以及優缺點摘要 <span class="font-mono">Γ<sub>A</sub></span>。下方呈現論文附錄真實 Prompt 片段與 FRAMES 成本統計格式：
+            </p>
+            <div class="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <pre class="overflow-x-auto rounded-xl border border-slate-200 bg-slate-900 p-4 font-mono text-xs leading-relaxed text-slate-100"><code>### Mixtral-8x22B-Instruct (AMC Prompt 實例)
+Overall: 20% success (4/20)
+Skill scores:
+- Pell-type equations: 100%
+- Rational/linear manipulation: 50%
+- Logarithm/exponent identities: 50%
+- Constrained pairing/matching: 0%
+Strengths: algebra.logs_and_exponents, general algebraic manipulation
+Weaknesses: combinatorics.constrained_pairing_matching
+
+## Cost Tiers (cheapest to most expensive)
+Cheap:     Qwen2.5-7B, LLAMA-3.1-8B, Mistral-7B
+Medium:    Gemma-2-27B
+Expensive: LLAMA-3.1-70B, Mixtral-8x22B</code></pre>
+              <pre class="overflow-x-auto rounded-xl border border-emerald-200 bg-slate-900 p-4 font-mono text-xs leading-relaxed text-slate-100"><code>### Coder: GPT-5 (Python env.) — FRAMES 檔案實例
+Skill Perf. est.:
+- data_processing: 40%  |  symbolic_logic: 30%
+
+Agent Routing Insights (R_A,ψ):
+- Use when requiring exact time differences &amp; multiple time spans
+- Avoid when primary need is new information retrieval
+
+Pros &amp; Cons (Γ_A):
++ Reliable constraint verification
+- Longer latency; over-structuring simple reasoning tasks
+
+Est. Cost (Ĉ_A(ψ)):
+- Avg. Completion Tokens: 2,580
+- Avg. Latency: 4.2s  |  Total Avg Cost: $0.20</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- 第三章：離線階段（Offline）——手冊如何從軌跡長出並量身篩選？            -->
+      <!-- =================================================================== -->
+      <section id="sec-ch3" class="scroll-mt-20 space-y-6">
+        <div class="flex items-center gap-3.5 border-b border-slate-200 pb-3.5">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#2563eb] text-sm font-bold text-white">3</span>
+          <div>
+            <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">離線階段（Offline）——手冊如何從軌跡長出並量身篩選？</h2>
+            <p class="text-xs text-slate-500 sm:text-sm">探索建檔 → 統計精煉 → 帕累托最佳手冊篩選（附完整手算範例）</p>
+          </div>
+        </div>
+
+        <!-- 導言：為何不憑空列技能 -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-6">
+          <h3 class="text-base font-bold text-slate-900">為什麼不直接叫 GPT-5 憑空列一份技能表？</h3>
+          <p class="mt-2 text-[15px] text-slate-700">
+            如果直接請強大模型憑空撰寫一份「數學技能清單」或「寫程式技能清單」，實務上會踩進兩個大坑：第一，憑空想像出來的技能分類往往與「模型池中各家模型的真實能力差異」脫鉤（如果每個模型在某條技能上的勝率都差不多，這條技能對路由毫無鑑別力）；第二，人工或憑空生成的清單極容易充斥換句話說的同義詞，反而製造路由雜訊。因此，SkillOrchestra 堅持<strong>完全從真實的「成功 vs. 失敗」執行軌跡中反推技能</strong>，再以統計數據驅動精煉與篩選。
+          </p>
+        </div>
+
+        <!-- 3.1 階段一：技能探索與建檔 -->
+        <article class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 space-y-5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="rounded-md bg-[#2563eb] px-2.5 py-0.5 text-xs font-bold text-white">離線階段一</span>
+            <h3 class="text-lg font-bold text-slate-900">技能探索與建檔 (Discovery &amp; Profile Construction)</h3>
+          </div>
+
+          <p class="text-[15px] text-slate-700">
+            離線學習不需要海量資料，論文預設在每個資料集僅抽取不到 50 題（<span class="font-mono font-semibold">k &lt; 50</span>）組成探索資料集 <span class="font-mono">D<sub>train</sub> = {(q<sub>i</sub>, B<sub>i</sub>)}</span>。這裡有一個非常關鍵的運作細節：系統並不是把單題直接丟給外部模型跑單輪，而是<strong>依然由還沒掛載手冊的基礎編排器去主導跑完一整條多輪軌跡</strong>（過程中自然穿插 <span class="font-mono">search</span>、<span class="font-mono">code</span>、<span class="font-mono">answer</span> 等模式），並在特定操作模式下<strong>輪流替換不同的候選 Agent 重跑</strong>，藉此為每一題累積一組包含成功軌跡 <span class="font-mono">τ<sub>+</sub><sup>ψ</sup></span> 與失敗軌跡 <span class="font-mono">τ<sub>-</sub><sup>ψ</sup></span> 的對照組 <span class="font-mono">B<sub>i</sub></span>。
+          </p>
+
+          <p class="text-[15px] text-slate-700">
+            正因為所有軌跡都是由編排器主導跑完的完整多輪互動，探索模組（Discoverer）就能從同一批對照軌跡中，同步萃取出兩個不同層次的知識：
+          </p>
+
+          <!-- 雙層次提取對照表 -->
+          <div class="overflow-x-auto rounded-xl border border-slate-200 print-avoid-break">
+            <table class="w-full min-w-[580px] text-left text-sm">
+              <thead class="border-b border-slate-200 bg-slate-50 text-xs font-bold text-slate-500">
+                <tr>
+                  <th class="px-4 py-3">產出知識層次</th>
+                  <th class="px-4 py-3">比對對象與範圍</th>
+                  <th class="px-4 py-3">核心分析機制與產出範例</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="px-4 py-3.5 font-bold text-[#7c3aed]">細粒度技能<br/><span class="text-xs font-normal text-slate-500">Fine-grained Skills</span></td>
+                  <td class="px-4 py-3.5"><strong>同一個模式內</strong>，比較不同 Agent 的成敗差異 <span class="font-mono text-xs">D_diff(τ⁺_ψ || τ⁻_ψ)</span></td>
+                  <td class="px-4 py-3.5">問「大家都進了 <span class="font-mono">code</span> 模式，為何 Agent A 過關、Agent B 失敗？」→ LLM 探索者將缺失的能力缺口抽象成新技能（如 <span class="font-mono">code.math.date_calculation</span>）掛入註冊表。</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3.5 font-bold text-[#2563eb]">模式切換洞察<br/><span class="text-xs font-normal text-slate-500">Mode Selection Insights</span></td>
+                  <td class="px-4 py-3.5"><strong>跨模式層級</strong>，比較不同階段切換路徑的成敗</td>
+                  <td class="px-4 py-3.5">問「為何這條軌跡卡死在 <span class="font-mono">search</span>，另一條切去 <span class="font-mono">code</span> 就補救成功？」→ 提煉反覆出現的高頻切換、系統性失敗與補救規律，存入模式中繼資料 <span class="font-mono">R<sub>ψ</sub></span>。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Beta 分佈勝率建模 -->
+          <div class="rounded-xl border border-blue-200 bg-blue-50/40 p-5 space-y-3 print-avoid-break">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#2563eb]">Agent 勝率建模：Beta 分佈更新公式與手算範例</div>
+            <p class="text-sm text-slate-700">
+              對於每個 Agent <span class="font-mono">A</span>、操作模式 <span class="font-mono">ψ</span> 與技能 <span class="font-mono">σ ∈ Σ<sub>ψ</sub></span>，系統以 Beta 分佈 <span class="font-mono">φ<sub>A,σ</sub> ~ Beta(α<sub>A,σ</sub>, β<sub>A,σ</sub>)</span> 建模其成功機率，並依對照軌跡的成敗結果累積計數，同時統計平均 Token、延遲與花費：
+            </p>
+            <div class="math-block flex flex-wrap items-center justify-center gap-x-8 gap-y-3 rounded-lg bg-white p-3.5 text-sm text-slate-900 border border-blue-100 sm:text-base">
+              <span><i>α</i><sub><i>A</i>,<i>σ</i></sub><sup>(<i>t</i>+1)</sup> ← <i>α</i><sub><i>A</i>,<i>σ</i></sub><sup>(<i>t</i>)</sup> + <span class="math-op"><span>∑</span><span class="math-op-sub"><i>τ</i> ∈ <i>B</i><sub><i>i</i></sub></span></span> 𝕀[<i>A</i> 在 <i>τ</i> 的 <i>σ</i> 成功]</span>
+              <span><i>β</i><sub><i>A</i>,<i>σ</i></sub><sup>(<i>t</i>+1)</sup> ← <i>β</i><sub><i>A</i>,<i>σ</i></sub><sup>(<i>t</i>)</sup> + <span class="math-op"><span>∑</span><span class="math-op-sub"><i>τ</i> ∈ <i>B</i><sub><i>i</i></sub></span></span> 𝕀[<i>A</i> 在 <i>τ</i> 的 <i>σ</i> 失敗]</span>
+            </div>
+            <p class="text-sm text-slate-700">
+              <strong>小整數手算範例</strong>：假設探索集裡有 5 題跨越閏年的日期計算題。跑完後，Agent A 贏 4 題、輸 1 題（<span class="font-mono">α=4, β=1</span>），其後驗平均勝率為 <span class="font-mono font-bold text-[#059669]">4 / (4 + 1) = 80%</span>；反觀 Agent B 贏 1 題、輸 4 題（<span class="font-mono">α=1, β=4</span>），勝率僅為 <span class="font-mono font-bold text-[#e11d48]">1 / (1 + 4) = 20%</span>。
+            </p>
+          </div>
+
+          <!-- 原文未說明 / 推論警示盒 -->
+          <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-4 text-xs leading-relaxed text-amber-950">
+            <span class="mr-1.5 inline-flex items-center rounded bg-slate-800 px-2 py-0.5 font-bold text-white">原文未說明</span>
+            <span class="mr-1.5 inline-flex items-center rounded bg-[#d97706] px-2 py-0.5 font-bold text-white">推論</span>
+            論文並未明講 <span class="font-mono">(α, β)</span> 的初始先驗值設定、探索階段是否對模型池中所有 Agent 進行窮舉試跑，也未公開提煉模式切換洞察的具體 Prompt 模板與 <span class="font-mono">Confidence: 0.9</span> 的確切計算公式。至於「尚未掛手冊時最初如何決定每步操作模式」，則係對照 Table 2 <span class="font-mono">No HB</span> 設定所做之合理<strong>推論</strong>：基礎編排器光憑系統指令本來就能自行完成多輪模式決策。
+          </div>
+        </article>
+
+        <!-- 3.2 階段二：統計精煉 -->
+        <article class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="rounded-md bg-[#7c3aed] px-2.5 py-0.5 text-xs font-bold text-white">離線階段二</span>
+            <h3 class="text-lg font-bold text-slate-900">統計精煉 (Handbook Refinement)</h3>
+          </div>
+          <p class="text-[15px] text-slate-700">
+            階段一剛產出的技能手冊往往過於凌亂——某些技能定義得太籠統，另一些則只是換句話說的冗餘條目。因此系統會定期檢視 Agent 檔案中的勝率統計數據，標記出結構異常的候選項目，交給一個 <strong>LLM 反思者（Reflector，論文採用 GPT-5）</strong>審查並重新編修技能定義，同時更新對應的 <span class="font-mono">(α, β)</span> 統計，最終產出乾淨的<strong>全域技能手冊 <span class="font-mono">H*</span></strong>：
+          </p>
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div class="rounded-xl border border-purple-200 bg-purple-50/40 p-4">
+              <div class="text-sm font-bold text-[#7c3aed]">拆分（Splitting）— 抓出「過粗」的混合技能</div>
+              <p class="mt-1.5 text-sm text-slate-700">
+                若某條技能底下的題目，同一個 Agent 表現呈現<strong>高變異數（high variance）</strong>，代表這條技能其實混雜了多種不同能力。例如在 <span class="font-mono">geometry</span> 底下的 10 題中，<span class="font-mono">Qwen2.5-7B</span> 在 5 題「3D 向量內積」全對（5/5），卻在另 5 題「2D 圓相切」全錯（0/5），系統就會將其標記為拆分候選，拆成兩條獨立技能。
+              </p>
+            </div>
+            <div class="rounded-xl border border-purple-200 bg-purple-50/40 p-4">
+              <div class="text-sm font-bold text-[#7c3aed]">合併（Merging）— 消除「冗餘」的重複技能</div>
+              <p class="mt-1.5 text-sm text-slate-700">
+                若兩條技能 <span class="font-mono">(σ<sub>i</sub>, σ<sub>j</sub>)</span> 上，所有候選 Agent 的勝率分佈在<strong>統計上無顯著差異</strong>（例如各家模型在 <span class="font-mono">date_lookup</span> 與 <span class="font-mono">event_year</span> 上的勝率幾乎一模一樣），保留兩條對路由毫無額外鑑別力，系統便會將其整併成一條並合併統計數據。
+              </p>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500">
+            <span class="mr-1 inline-flex items-center rounded bg-slate-200 px-1.5 py-0.5 font-semibold text-slate-700">原文未說明</span> 論文未揭露觸發拆分的高變異數門檻與觸發合併的統計檢定門檻數值。
+          </p>
+        </article>
+
+        <!-- 3.3 階段三：帕累托最佳手冊篩選 -->
+        <article class="rounded-2xl border border-amber-200 bg-white p-6 sm:p-7 space-y-5 print-avoid-break">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="rounded-md bg-[#d97706] px-2.5 py-0.5 text-xs font-bold text-white">離線階段三</span>
+            <h3 class="text-lg font-bold text-slate-900">帕累托最佳手冊篩選 (Pareto-Optimal Handbook Selection)</h3>
+          </div>
+
+          <p class="text-[15px] text-slate-700">
+            論文中一個極具啟發性的核心發現是：<strong>「技能並不是越細越好，最優粒度取決於目標編排器的推理能力。」</strong>細粒度技能分解要求編排器能精準辨識當下互動狀態屬於哪一條子技能。面對 <span class="font-mono">code</span> 模式底下的 <span class="font-mono">symbolic_logic</span>（符號邏輯）與 <span class="font-mono">numerical_approximation</span>（數值逼近），強大模型能清楚區分，但像 <span class="font-mono">Qwen2.5-3B</span> 這類小參數編排器極容易把邏輯約束驗證誤判成數值逼近，結果查錯勝率表、把題目派給只擅長數值計算的模型，端對端表現反而退步。反過來，改用較粗粒度的 <span class="font-mono">data_processing</span>，小模型不易誤判，路由反而更穩。
+          </p>
+          <p class="text-[15px] text-slate-700">
+            因此，系統會從全域手冊 <span class="font-mono">H*</span> 切出 <span class="font-mono">K</span> 個不同粗細粒度的匯出子圖（induced subgraph）候選版本 <span class="font-mono">H<sup>(1)</sup>, H<sup>(2)</sup>, ..., H<sup>(K)</sup> ⊆ H*</span>（註：並非固定三個版本；<span class="inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-700">原文未說明</span> 確切 <span class="font-mono">K</span> 值與切分演算法，<span class="inline-flex items-center rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-900">推論</span> 係沿技能階層樹的深度截斷或保留精煉過程的不同快照）。接著將每一版實際裝上目標編排器 <span class="font-mono">O</span>，在獨立驗證集 <span class="font-mono">D<sub>val</sub></span>（同樣每資料集 <span class="font-mono">k &lt; 50</span> 題）上跑完整條多輪軌跡，求解以下目標函數以定案<strong>專屬基礎子集 <span class="font-mono">H<sub>base</sub><sup>(O)</sup></span></strong>：
+          </p>
+
+          <!-- 帕累托篩選目標函數卡片 -->
+          <div class="rounded-xl border border-amber-200 bg-amber-50/50 p-4 text-center">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#d97706]">帕累托篩選目標函數</div>
+            <div class="math-block mt-2 py-1 text-base text-slate-900 sm:text-lg">
+              <i>H</i><sub>base</sub><sup>(<i>O</i>)</sup> =
+              <span class="math-op"><span>arg max</span><span class="math-op-sub"><i>H</i> ⊆ <i>H</i>*</span></span>
+              <span class="math-op"><span>𝔼</span><span class="math-op-sub"><i>q</i> ~ <i>D</i><sub>val</sub></span></span>
+              <span class="mx-1">[</span>
+              <i>R</i>(<i>τ</i><sub><i>H</i></sub>(<i>q</i>)) − <i>λ</i>
+              <span class="math-op"><span class="math-op-sup">|<i>τ</i><sub><i>H</i></sub>(<i>q</i>)|</span><span>∑</span><span class="math-op-sub"><i>t</i>=0</span></span>
+              <i>C</i>(<i>ψ</i><sub><i>t</i></sub>, <i>A</i><sub><i>t</i></sub>)
+              <span class="mx-1">]</span>
+            </div>
+          </div>
+
+          <!-- 完整兩題手算範例 -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-5 space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#d97706]">完整兩題手算範例（假設 D<sub>val</sub> = {q<sub>1</sub>, q<sub>2</sub>}，成本權重 λ = 0.5）</div>
+            <p class="text-sm text-slate-700">
+              設定 <span class="font-mono font-semibold">λ = 0.5</span> 代表「每多花 $1，總分就扣 0.5 分」。現在將候選版本 <span class="font-mono font-semibold">H<sup>(2)</sup></span> 掛上目標編排器 <span class="font-mono">O</span> 實測：
+            </p>
+            <ul class="list-disc space-y-1.5 pl-5 text-sm text-slate-700">
+              <li><strong>第 1 題 q<sub>1</sub></strong>：跑了 3 步（<span class="font-mono">search</span> $0.10 → <span class="font-mono">code</span> $0.20 → <span class="font-mono">answer</span> $0.10），累積成本 <strong>$0.40</strong>，最終答對（獎勵 <span class="font-mono">R = 1</span>）。單題得分：<span class="font-mono font-bold text-[#059669]">1 − 0.5 × 0.40 = 0.80</span>。</li>
+              <li><strong>第 2 題 q<sub>2</sub></strong>：跑了 2 步（<span class="font-mono">search</span> $0.10 → <span class="font-mono">answer</span> $0.10），累積成本 <strong>$0.20</strong>，最終答錯（獎勵 <span class="font-mono">R = 0</span>）。單題得分：<span class="font-mono font-bold text-[#e11d48]">0 − 0.5 × 0.20 = -0.10</span>。</li>
+              <li><strong>驗證集平均分（期望值）</strong>：<span class="font-mono font-bold text-slate-900">(0.80 + (-0.10)) / 2 = 0.35</span>。對所有候選版本重複計算，挑出平均分最高的那一本作為 <span class="font-mono font-bold">H<sub>base</sub><sup>(O)</sup></span>。</li>
+            </ul>
+          </div>
+
+          <!-- 9 個符號逐一對照表 -->
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full min-w-[540px] text-left text-xs sm:text-sm">
+              <thead class="border-b border-slate-200 bg-slate-50 text-xs font-bold text-slate-500">
+                <tr>
+                  <th class="px-4 py-2.5">公式符號</th>
+                  <th class="px-4 py-2.5">白話含義</th>
+                  <th class="px-4 py-2.5">對應到上述兩題範例</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr><td class="px-4 py-2 font-mono font-semibold">H ⊆ H*</td><td class="px-4 py-2">全域手冊的某一個候選子集</td><td class="px-4 py-2">正在受測的候選版本 H<sup>(2)</sup></td></tr>
+                <tr><td class="px-4 py-2 font-mono font-semibold">D<sub>val</sub></td><td class="px-4 py-2">獨立留出的驗證資料集</td><td class="px-4 py-2">裡面的 2 道題 {q<sub>1</sub>, q<sub>2</sub>}</td></tr>
+                <tr><td class="px-4 py-2 font-mono font-semibold">τ<sub>H</sub>(q)</td><td class="px-4 py-2">掛著手冊 H 幫題目 q 跑完的整條多輪軌跡</td><td class="px-4 py-2">q<sub>1</sub> 跑完的 search → code → answer 紀錄</td></tr>
+                <tr><td class="px-4 py-2 font-mono font-semibold">R(τ<sub>H</sub>(q))</td><td class="px-4 py-2">整條軌跡最終任務獎勵（0 或 1）</td><td class="px-4 py-2">q<sub>1</sub> 得 1，q<sub>2</sub> 得 0</td></tr>
+                <tr><td class="px-4 py-2 font-mono font-semibold">|τ<sub>H</sub>(q)|</td><td class="px-4 py-2">這條軌跡的總步數</td><td class="px-4 py-2">q<sub>1</sub> 跑 3 步，q<sub>2</sub> 跑 2 步</td></tr>
+                <tr><td class="px-4 py-2 font-mono font-semibold">∑ C(ψ<sub>t</sub>, A<sub>t</sub>)</td><td class="px-4 py-2">軌跡每一步模式與派出 Agent 的累積花費</td><td class="px-4 py-2">q<sub>1</sub> 的總花費 $0.40</td></tr>
+                <tr><td class="px-4 py-2 font-mono font-semibold">λ</td><td class="px-4 py-2">效能與成本的權衡係數（越大越重視省錢）</td><td class="px-4 py-2">我們設定的 0.5</td></tr>
+                <tr><td class="px-4 py-2 font-mono font-semibold">𝔼<sub>q~D_val</sub>[·]</td><td class="px-4 py-2">對驗證集所有題目的單題得分取平均</td><td class="px-4 py-2">(0.80 - 0.10) / 2 = 0.35</td></tr>
+                <tr><td class="px-4 py-2 font-mono font-semibold">arg max</td><td class="px-4 py-2">選出平均分最高的「那一本手冊」而非分數</td><td class="px-4 py-2">勝出者定案存入 H<sub>base</sub><sup>(O)</sup></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- 第四章：線上推論部署（Online Deployment）                              -->
+      <!-- =================================================================== -->
+      <section id="sec-ch4" class="scroll-mt-20 space-y-6">
+        <div class="flex items-center gap-3.5 border-b border-slate-200 pb-3.5">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#059669] text-sm font-bold text-white">4</span>
+          <div>
+            <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">線上推論部署（Online Deployment）——執行期完整走讀與實例</h2>
+            <p class="text-xs text-slate-500 sm:text-sm">兩層手冊組裝、每輪 4 步驟循環、角色分工與三個論文真實執行案例</p>
+          </div>
+        </div>
+
+        <!-- 4.1 Step 0 兩層組裝 -->
+        <article class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 space-y-4">
+          <h3 class="text-lg font-bold text-slate-900">4.1 Step 0：兩層式組裝本題專用技能手冊（H<sub>q</sub>）</h3>
+          <p class="text-[15px] text-slate-700">
+            當系統上線收到一個新的使用者查詢 <span class="font-mono font-semibold">q</span> 時，並不會把上百條技能的全域大百科 <span class="font-mono">H*</span> 整本塞進 Prompt，而是採用<strong>「常駐口袋手冊 ＋ 臨時翻大百科」</strong>的兩層組裝策略：
+          </p>
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
+              <div class="text-xs font-bold text-[#059669]">第一層：載入專屬基礎子集 H<sub>base</sub><sup>(O)</sup></div>
+              <p class="mt-1 text-sm text-slate-700">
+                這是離線階段透過帕累托篩選為這顆編排器量身挑出的「常駐底稿」，粒度剛好匹配它的推理容量，確保大多數常見題型都能穩定派工、不會眼花誤判。
+              </p>
+            </div>
+            <div class="rounded-xl border border-blue-200 bg-blue-50/50 p-4">
+              <div class="text-xs font-bold text-[#2563eb]">第二層（可選）：動態語意檢索補齊 N<sub>k</sub>(q)</div>
+              <p class="mt-1 text-sm text-slate-700">
+                若擔心基礎底稿太精簡而漏掉冷門長尾技能，系統可將查詢 <span class="font-mono">q</span> 轉為向量（embedding），去全域手冊 <span class="font-mono">H*</span> 撈出語意最接近的 <span class="font-mono">k</span> 條額外技能連同對應 Agent 檔案臨時拼進去，組成這題專用的 <span class="font-mono font-semibold">H<sub>q</sub></span>。
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- ==================== SVG 圖表 2：FRAMES 多輪線上推論路徑圖 ==================== -->
+        <figure class="overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 print-avoid-break">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
+            <figcaption class="text-sm font-bold text-slate-900">圖 2：FRAMES 多輪線上推論端對端執行路徑（查兩事件日期＋寫程式算天數）</figcaption>
+            <span class="text-xs text-slate-500">編排器：Qwen3-8B｜狀態演進 s₀ → s₁ → s₂ → 最終答案</span>
+          </div>
+
+          <!-- 桌面版橫向 SVG (>= 768px) -->
+          <div class="svg-desktop w-full">
+            <svg viewBox="0 0 1320 420" class="h-auto w-full" role="img" aria-label="FRAMES 三輪線上推論橫向執行路徑圖">
+              <defs>
+                <marker id="s2-arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#d97706" />
+                </marker>
+                <marker id="s2-arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#059669" />
+                </marker>
+              </defs>
+
+              <rect x="20" y="14" width="1280" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.4" />
+              <text x="40" y="41" fill="#0f172a" font-size="13.5" font-weight="700">初始狀態 s₀ = q：</text>
+              <text x="165" y="41" fill="#334155" font-size="13.5">「事件 A 發生日到事件 B 發生日之間，精確相隔幾天？」（Step 0 已載入本題專用技能手冊 H_q）</text>
+
+              <!-- TURN 1: Search -->
+              <g>
+                <rect x="20" y="82" width="380" height="316" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8" />
+                <rect x="38" y="98" width="70" height="24" rx="12" fill="#2563eb" />
+                <text x="73" y="114.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">TURN 1</text>
+                <text x="118" y="116" fill="#1e3a8a" font-size="16" font-weight="700">模式：search（查資料）</text>
+
+                <rect x="38" y="134" width="344" height="58" rx="9" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.3" />
+                <text x="52" y="156" fill="#1d4ed8" font-size="12" font-weight="700">1. 鎖定範圍</text>
+                <text x="52" y="177" fill="#334155" font-size="12">工具：{WebSearch, LocalSearch}｜3 候選模型</text>
+
+                <rect x="38" y="202" width="344" height="58" rx="9" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.3" />
+                <text x="52" y="224" fill="#1d4ed8" font-size="12" font-weight="700">2. 辨識活躍技能與權重</text>
+                <text x="52" y="245" fill="#334155" font-size="12">date_lookup (70%) ＋ entity_lookup (30%)</text>
+
+                <rect x="38" y="270" width="344" height="110" rx="9" fill="#ffffff" stroke="#2563eb" stroke-width="1.6" />
+                <text x="52" y="293" fill="#1e3a8a" font-size="12.5" font-weight="700">3. 派出最佳 Agent：Qwen3-32B</text>
+                <text x="52" y="315" fill="#475569" font-size="12">兩項技能勝率皆 100% 且成本最低 ($0.8/M)</text>
+                <line x1="52" y1="330" x2="368" y2="330" stroke="#e2e8f0" stroke-width="1" />
+                <text x="52" y="351" fill="#059669" font-size="12" font-weight="700">回傳觀測 o₀：取得事件 A、B 確切日期</text>
+                <text x="52" y="370" fill="#475569" font-size="11.5">→ 狀態更新為 s₁（已備齊兩個日期）</text>
+              </g>
+
+              <line x1="400" y1="240" x2="466" y2="240" stroke="#d97706" stroke-width="2.4" marker-end="url(#s2-arrow-amber)" />
+              <rect x="411" y="208" width="44" height="22" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.2" />
+              <text x="433" y="223" text-anchor="middle" fill="#92400e" font-size="11.5" font-weight="700">s₁</text>
+
+              <!-- TURN 2: Code -->
+              <g>
+                <rect x="470" y="82" width="380" height="316" rx="14" fill="#fffbeb" stroke="#d97706" stroke-width="1.8" />
+                <rect x="488" y="98" width="70" height="24" rx="12" fill="#d97706" />
+                <text x="523" y="114.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">TURN 2</text>
+                <text x="568" y="116" fill="#78350f" font-size="16" font-weight="700">模式：code（寫程式算）</text>
+
+                <rect x="488" y="134" width="344" height="58" rx="9" fill="#ffffff" stroke="#fde68a" stroke-width="1.3" />
+                <text x="502" y="156" fill="#b45309" font-size="12" font-weight="700">1. 觸發模式切換洞察 (ID: 4f49b05a)</text>
+                <text x="502" y="177" fill="#334155" font-size="12">多日期差改切 code｜鎖定 {PythonExec}</text>
+
+                <rect x="488" y="202" width="344" height="58" rx="9" fill="#ffffff" stroke="#fde68a" stroke-width="1.3" />
+                <text x="502" y="224" fill="#b45309" font-size="12" font-weight="700">2. 辨識活躍技能與權重</text>
+                <text x="502" y="245" fill="#334155" font-size="12">code.math.date_calculation (100%)</text>
+
+                <rect x="488" y="270" width="344" height="110" rx="9" fill="#ffffff" stroke="#d97706" stroke-width="1.6" />
+                <text x="502" y="293" fill="#78350f" font-size="12.5" font-weight="700">3. 派出最佳 Agent：Qwen2.5-Coder-32B</text>
+                <text x="502" y="315" fill="#475569" font-size="12">勝率 100% 勝過 GPT-5 (60%) 且更省錢</text>
+                <line x1="502" y1="330" x2="818" y2="330" stroke="#e2e8f0" stroke-width="1" />
+                <text x="502" y="351" fill="#059669" font-size="12" font-weight="700">回傳觀測 o₁：沙盒執行 datetime 算出天數</text>
+                <text x="502" y="370" fill="#475569" font-size="11.5">→ 狀態更新為 s₂（資料與計算皆齊備）</text>
+              </g>
+
+              <line x1="850" y1="240" x2="916" y2="240" stroke="#059669" stroke-width="2.4" marker-end="url(#s2-arrow-emerald)" />
+              <rect x="861" y="208" width="44" height="22" rx="6" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" />
+              <text x="883" y="223" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="700">s₂</text>
+
+              <!-- TURN 3: Answer -->
+              <g>
+                <rect x="920" y="82" width="380" height="316" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2" />
+                <rect x="938" y="98" width="70" height="24" rx="12" fill="#059669" />
+                <text x="973" y="114.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">TURN 3</text>
+                <text x="1018" y="116" fill="#064e3b" font-size="16" font-weight="700">模式：answer（彙整結案）</text>
+
+                <rect x="938" y="134" width="344" height="58" rx="9" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.3" />
+                <text x="952" y="156" fill="#047857" font-size="12" font-weight="700">1. 鎖定範圍</text>
+                <text x="952" y="177" fill="#334155" font-size="12">無外部工具 (∅)｜6 個候選作答模型</text>
+
+                <rect x="938" y="202" width="344" height="58" rx="9" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.3" />
+                <text x="952" y="224" fill="#047857" font-size="12" font-weight="700">2. 依整體表現與成本挑選</text>
+                <text x="952" y="245" fill="#334155" font-size="12">依題目難度分流至合適模型（非無腦叫 GPT-5）</text>
+
+                <rect x="938" y="270" width="344" height="110" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.6" />
+                <text x="952" y="295" fill="#064e3b" font-size="13" font-weight="700">3. 彙整上下文輸出最終答案</text>
+                <text x="952" y="320" fill="#334155" font-size="12">整合事件日期與 Python 精確計算結果</text>
+                <rect x="952" y="338" width="316" height="28" rx="6" fill="#d1fae5" />
+                <text x="1110" y="356.5" text-anchor="middle" fill="#065f46" font-size="12" font-weight="700">✓ 輸出 &lt;answer&gt; 精確天數 &lt;/answer&gt;，結束軌跡</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- 手機版直向 SVG (< 768px) -->
+          <div class="svg-mobile w-full">
+            <svg viewBox="0 0 420 1030" class="h-auto w-full" role="img" aria-label="FRAMES 三輪線上推論直向執行路徑圖">
+              <defs>
+                <marker id="m2-arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#d97706" />
+                </marker>
+                <marker id="m2-arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#059669" />
+                </marker>
+              </defs>
+
+              <rect x="10" y="10" width="400" height="62" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.4" />
+              <text x="24" y="34" fill="#0f172a" font-size="13" font-weight="700">初始狀態 s₀ = q（已載入本題手冊 H_q）</text>
+              <text x="24" y="56" fill="#334155" font-size="12.5">「事件 A 到事件 B 發生日之間精確相隔幾天？」</text>
+
+              <rect x="10" y="88" width="400" height="270" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8" />
+              <rect x="26" y="104" width="68" height="22" rx="11" fill="#2563eb" />
+              <text x="60" y="119" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">TURN 1</text>
+              <text x="104" y="120" fill="#1e3a8a" font-size="15.5" font-weight="700">模式：search（查資料）</text>
+
+              <rect x="26" y="138" width="368" height="50" rx="8" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.2" />
+              <text x="38" y="158" fill="#1d4ed8" font-size="12" font-weight="700">鎖定：{WebSearch, LocalSearch}</text>
+              <text x="38" y="177" fill="#334155" font-size="12">技能：date_lookup (70%) + entity_lookup (30%)</text>
+
+              <rect x="26" y="198" width="368" height="144" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5" />
+              <text x="38" y="222" fill="#1e3a8a" font-size="13" font-weight="700">派出 Agent：Qwen3-32B</text>
+              <text x="38" y="244" fill="#475569" font-size="12">兩項技能勝率皆 100% 且最省錢 ($0.8/M)</text>
+              <line x1="38" y1="260" x2="380" y2="260" stroke="#e2e8f0" stroke-width="1" />
+              <text x="38" y="284" fill="#059669" font-size="12.5" font-weight="700">觀測 o₀：取得事件 A、B 確切日期</text>
+              <text x="38" y="308" fill="#475569" font-size="12">→ 更新狀態至 s₁</text>
+
+              <line x1="210" y1="358" x2="210" y2="400" stroke="#d97706" stroke-width="2.4" marker-end="url(#m2-arrow-amber)" />
+              <rect x="190" y="367" width="40" height="22" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.2" />
+              <text x="210" y="382" text-anchor="middle" fill="#92400e" font-size="11.5" font-weight="700">s₁</text>
+
+              <rect x="10" y="404" width="400" height="270" rx="14" fill="#fffbeb" stroke="#d97706" stroke-width="1.8" />
+              <rect x="26" y="420" width="68" height="22" rx="11" fill="#d97706" />
+              <text x="60" y="435" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">TURN 2</text>
+              <text x="104" y="436" fill="#78350f" font-size="15.5" font-weight="700">模式：code（寫程式算）</text>
+
+              <rect x="26" y="454" width="368" height="50" rx="8" fill="#ffffff" stroke="#fde68a" stroke-width="1.2" />
+              <text x="38" y="474" fill="#b45309" font-size="12" font-weight="700">觸發洞察 4f49b05a → 鎖定 {PythonExec}</text>
+              <text x="38" y="493" fill="#334155" font-size="12">技能：code.math.date_calculation (100%)</text>
+
+              <rect x="26" y="514" width="368" height="144" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.5" />
+              <text x="38" y="538" fill="#78350f" font-size="13" font-weight="700">派出 Agent：Qwen2.5-Coder-32B</text>
+              <text x="38" y="560" fill="#475569" font-size="12">勝率 100% 勝過 GPT-5 (60%) 且更省錢</text>
+              <line x1="38" y1="576" x2="380" y2="576" stroke="#e2e8f0" stroke-width="1" />
+              <text x="38" y="600" fill="#059669" font-size="12.5" font-weight="700">觀測 o₁：沙盒執行 datetime 算出精確天數</text>
+              <text x="38" y="624" fill="#475569" font-size="12">→ 更新狀態至 s₂</text>
+
+              <line x1="210" y1="674" x2="210" y2="716" stroke="#059669" stroke-width="2.4" marker-end="url(#m2-arrow-emerald)" />
+              <rect x="190" y="683" width="40" height="22" rx="6" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" />
+              <text x="210" y="698" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="700">s₂</text>
+
+              <rect x="10" y="720" width="400" height="296" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2" />
+              <rect x="26" y="736" width="68" height="22" rx="11" fill="#059669" />
+              <text x="60" y="751" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">TURN 3</text>
+              <text x="104" y="752" fill="#064e3b" font-size="15.5" font-weight="700">模式：answer（彙整結案）</text>
+
+              <rect x="26" y="770" width="368" height="62" rx="8" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.2" />
+              <text x="38" y="794" fill="#047857" font-size="12.5" font-weight="700">鎖定：無外部工具 (∅)｜6 候選作答模型</text>
+              <text x="38" y="816" fill="#334155" font-size="12">依題目難度與成本權衡挑選合適模型</text>
+
+              <rect x="26" y="844" width="368" height="154" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5" />
+              <text x="38" y="872" fill="#064e3b" font-size="13.5" font-weight="700">彙整上下文並輸出最終答案</text>
+              <text x="38" y="898" fill="#334155" font-size="12.5">整合兩筆日期與 Python 精確計算結果</text>
+              <rect x="38" y="924" width="344" height="44" rx="8" fill="#d1fae5" />
+              <text x="210" y="951" text-anchor="middle" fill="#065f46" font-size="13" font-weight="700">✓ 輸出 &lt;answer&gt; 精確天數 &lt;/answer&gt;</text>
+            </svg>
+          </div>
+        </figure>
+
+        <!-- 4.2 每輪 4 步循環、公式與角色分工 -->
+        <article class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 space-y-5">
+          <h3 class="text-lg font-bold text-slate-900">4.2 每輪 4 步決策循環與角色分工</h3>
+          <p class="text-[15px] text-slate-700">
+            載入手冊 <span class="font-mono">H<sub>q</sub></span> 後，系統進入多輪迴圈。在每一個時間步 <span class="font-mono">t</span>，編排器依序執行四個步驟：（1）<strong>Mode Selection</strong> 選定操作模式 <span class="font-mono">ψ<sub>t</sub></span>；（2）<strong>Identify Active Skills</strong> 在 <span class="font-mono">&lt;skill_analysis&gt;</span> 標記當下活躍技能 <span class="font-mono">Σ<sub>t</sub></span> 與權重 <span class="font-mono">w<sub>t,σ</sub></span>；（3）<strong>Competence-Aware Routing</strong> 查閱 Agent 檔案計算效用分數；（4）<strong>Execute &amp; Update</strong> 執行外包並更新至 <span class="font-mono">s<sub>t+1</sub></span>。其中第 3 步的決策公式為：
+          </p>
+
+          <!-- 效用公式 -->
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 text-center">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#059669]">Competence-Aware Routing 效用公式</div>
+            <div class="math-block mt-2 py-1 text-base text-slate-900 sm:text-lg">
+              <i>A</i><sub><i>t</i></sub>* =
+              <span class="math-op"><span>arg max</span><span class="math-op-sub"><i>A</i> ∈ <i>A</i><sub><i>ψ</i><sub><i>t</i></sub></sub></span></span>
+              <span class="mx-1">[</span>
+              <span class="math-op"><span>∑</span><span class="math-op-sub"><i>σ</i> ∈ Σ<sub><i>t</i></sub></span></span>
+              <i>w</i><sub><i>t</i>,<i>σ</i></sub>
+              <span class="math-frac"><span><i>α</i><sub><i>A</i>,<i>σ</i></sub></span><span><i>α</i><sub><i>A</i>,<i>σ</i></sub> + <i>β</i><sub><i>A</i>,<i>σ</i></sub></span></span>
+              − <i>λ</i><sub><i>c</i></sub> · <i>Ĉ</i><sub><i>A</i></sub>(<i>ψ</i><sub><i>t</i></sub>)
+              <span class="mx-1">]</span>
+            </div>
+          </div>
+
+          <!-- 角色分工表 -->
+          <div class="overflow-x-auto rounded-xl border border-slate-200 print-avoid-break">
+            <table class="w-full min-w-[540px] text-left text-sm">
+              <thead class="border-b border-slate-200 bg-slate-50 text-xs font-bold text-slate-500">
+                <tr>
+                  <th class="px-4 py-2.5">執行步驟</th>
+                  <th class="px-4 py-2.5">負責角色</th>
+                  <th class="px-4 py-2.5">需要呼叫外部專家模型嗎？</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr><td class="px-4 py-2.5 font-medium">1. 讀題、檢視歷史並選擇操作模式</td><td class="px-4 py-2.5">常駐小編排器（如 Qwen2.5-3B）</td><td class="px-4 py-2.5 font-semibold text-[#059669]">不需要</td></tr>
+                <tr><td class="px-4 py-2.5 font-medium">2. 分析所需技能與權重 <span class="font-mono text-xs">&lt;skill_analysis&gt;</span></td><td class="px-4 py-2.5">常駐小編排器</td><td class="px-4 py-2.5 font-semibold text-[#059669]">不需要</td></tr>
+                <tr><td class="px-4 py-2.5 font-medium">3. 查手冊權衡勝率與成本、挑候選 Agent</td><td class="px-4 py-2.5">常駐小編排器（見下方落差提醒）</td><td class="px-4 py-2.5 font-semibold text-[#059669]">不需要</td></tr>
+                <tr class="bg-blue-50/40"><td class="px-4 py-2.5 font-medium">4. 執行外包呼叫（如 <span class="font-mono text-xs">&lt;search&gt;Mixtral: ...&lt;/search&gt;</span>）</td><td class="px-4 py-2.5 font-bold text-[#2563eb]">外部專家模型（＋對應工具）</td><td class="px-4 py-2.5 font-bold text-[#2563eb]">需要（打 API 並回傳觀測）</td></tr>
+                <tr><td class="px-4 py-2.5 font-medium">5. 檢查回傳品質，決定重派或收尾</td><td class="px-4 py-2.5">常駐小編排器</td><td class="px-4 py-2.5 font-semibold text-[#059669]">不需要（重派才再進第 4 步）</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 公式 vs 實作落差提醒框 -->
+          <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-4 text-xs leading-relaxed text-amber-950">
+            <div class="mb-1 flex flex-wrap items-center gap-1.5 font-bold text-amber-900">
+              <span>重要實作落差提醒：公式 vs. 實際 Prompt</span>
+              <span class="rounded bg-slate-800 px-1.5 py-0.5 text-[11px] text-white">原文未說明</span>
+              <span class="rounded bg-[#d97706] px-1.5 py-0.5 text-[11px] text-white">推論</span>
+            </div>
+            論文正文與演算法虛擬碼（Algorithm 1）將第 3 步寫成一條明確的加權相減公式，看起來像是由外部程式碼解析 <span class="font-mono">&lt;skill_analysis&gt;</span> 並精算分數；但翻開附錄 D 的實際 Prompt 與 Trace 卻發現，系統是直接把各模型的勝率表與 <span class="font-mono">Cost Tiers</span> 印進 Prompt，讓編排器 LLM 自己在 <span class="font-mono">&lt;think&gt;</span> 裡看表權衡並輸出模型名稱。實作上究竟是純靠 LLM 讀表近似決策、還是有外部程式碼介入加權，原文並未交代，推論上很可能是以 Prompt 讓編排器近似該決策目標。
+          </div>
+        </article>
+
+        <!-- 4.3 三個論文真實執行案例說書 -->
+        <div class="space-y-4">
+          <h3 class="text-lg font-bold text-slate-900">4.3 三個論文真實執行案例完整說書</h3>
+
+          <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <!-- 案例 1 -->
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-2.5 print-avoid-break">
+              <span class="inline-block rounded-md bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-[#2563eb]">案例 1｜多輪糾錯（AMC 複數題）</span>
+              <h4 class="text-sm font-bold text-slate-900">滿足 <span class="font-mono">z<sup>5</sup> = z̄</span> 的複數有幾個？</h4>
+              <p class="text-xs leading-relaxed text-slate-700">
+                <strong>Turn 1</strong>：編排器 <span class="font-mono">Qwen2.5-3B</span> 拆出所需技能為「指數與對數（70%）」＋「有理／線性化簡（30%）」。查表算加權勝率：<span class="font-mono">Mixtral-8x22B</span> 兩項皆 50%（加權 <strong>50%</strong>），遠勝 <span class="font-mono">Gemma-2-27B</span>（0% 與 25%，加權僅 <strong>7.5%</strong>），遂先派 <span class="font-mono">Mixtral</span>。
+              </p>
+              <p class="text-xs leading-relaxed text-slate-700">
+                <strong>Turn 2 &amp; 3</strong>：<span class="font-mono">Mixtral</span> 推出極座標通解 <span class="font-mono">θ = kπ/3</span>，卻忘了限制 <span class="font-mono">θ ∈ [0, 2π)</span> 而誤答「無限多解」。編排器識破計數遺漏，第 2 輪升派 <span class="font-mono">Llama-3.1-70B</span> 確認 <span class="font-mono">k = 0..5</span> 共 6 解加上 <span class="font-mono">z=0</span>，最終收尾輸出正確答案 <strong>7</strong>。
+              </p>
+            </div>
+
+            <!-- 案例 2 -->
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-2.5 print-avoid-break">
+              <span class="inline-block rounded-md bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-[#059669]">案例 2｜零外部呼叫（AMC 幾何題）</span>
+              <h4 class="text-sm font-bold text-slate-900">3-4-5 與 5-12-13 直角三角形外接圓面積比</h4>
+              <p class="text-xs leading-relaxed text-slate-700">
+                <strong>Turn 1 直接結案</strong>：編排器 <span class="font-mono">Qwen2.5-3B</span> 雖然手握完整技能手冊，但讀題後立刻判斷自己內部能力足以解決（直角三角形斜邊即外接圓直徑，半徑分別為 <span class="font-mono">5/2</span> 與 <span class="font-mono">13/2</span>，面積比 <span class="font-mono">25/169</span>）。
+              </p>
+              <p class="text-xs leading-relaxed text-slate-700">
+                它果斷略過所有 <span class="font-mono">&lt;search&gt;</span> 呼叫，直接在 <span class="font-mono">&lt;think&gt;</span> 算完並輸出 <span class="font-mono">&lt;answer&gt;194&lt;/answer&gt;</span>。這證明外部模型呼叫是「可選而非強制」，能為簡單題省下 100% 外部 API 成本。
+              </p>
+            </div>
+
+            <!-- 案例 3 -->
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-2.5 print-avoid-break">
+              <span class="inline-block rounded-md bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-[#d97706]">案例 3｜雜訊恢復＋交叉驗證（PopQA）</span>
+              <h4 class="text-sm font-bold text-slate-900">《It's Going to Take Some Time》作曲者？</h4>
+              <p class="text-xs leading-relaxed text-slate-700">
+                <strong>Turn 1</strong>：先派便宜的 <span class="font-mono">Qwen2.5-7B</span>，結果模型產生嚴重幻覺（誤稱出自音樂劇《婚禮歌手》）並夾雜大量重複廢話。
+              </p>
+              <p class="text-xs leading-relaxed text-slate-700">
+                <strong>Turn 2 &amp; 3</strong>：編排器察覺回答不可靠，改派 <span class="font-mono">Llama-3.1-70B</span>，對方指出由 Toni Stern 與 Carole King 創作，卻明確表示「不確定她是不是作曲者」。編排器於第 3 輪再派 <span class="font-mono">Mixtral-8x22B</span> 交叉驗證確認，第 4 輪才定案輸出 <strong>Carole King</strong>。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4.4 離線與線上零件總對應表 -->
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white print-avoid-break">
+          <div class="border-b border-slate-200 bg-slate-50 px-6 py-3.5">
+            <h3 class="text-sm font-bold text-slate-900">4.4 離線產物與線上推論步驟總對應表</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[580px] text-left text-sm">
+              <thead class="border-b border-slate-200 bg-slate-50/70 text-xs font-bold text-slate-500">
+                <tr>
+                  <th class="px-5 py-3">離線做了什麼</th>
+                  <th class="px-5 py-3">產出的檔案／知識</th>
+                  <th class="px-5 py-3">線上推論怎麼用它</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="px-5 py-3.5 font-semibold text-[#2563eb]">階段一：探索與建檔</td>
+                  <td class="px-5 py-3.5">模式切換洞察 <span class="font-mono text-xs">R<sub>ψ</sub></span>、細粒度技能、Beta 勝率 <span class="font-mono text-xs">(α, β)</span> 與成本 <span class="font-mono text-xs">Ĉ<sub>A</sub></span></td>
+                  <td class="px-5 py-3.5">Step 1 依洞察決定切換模式；Step 2 依技能表拆權重；Step 3 查勝率與成本挑 Agent</td>
+                </tr>
+                <tr>
+                  <td class="px-5 py-3.5 font-semibold text-[#7c3aed]">階段二：統計精煉</td>
+                  <td class="px-5 py-3.5">拆分過粗技能、合併冗餘技能後的乾淨全域手冊 <span class="font-mono text-xs">H*</span></td>
+                  <td class="px-5 py-3.5">避免重複條目干擾推理，同時作為 Step 0 動態語意檢索 <span class="font-mono text-xs">N<sub>k</sub>(q)</span> 的大百科資料庫</td>
+                </tr>
+                <tr>
+                  <td class="px-5 py-3.5 font-semibold text-[#d97706]">階段三：帕累托篩選</td>
+                  <td class="px-5 py-3.5">貼合目標編排器容量的專屬基礎子集 <span class="font-mono text-xs">H<sub>base</sub><sup>(O)</sup></span></td>
+                  <td class="px-5 py-3.5">作為線上常駐底稿，讓小模型不會因為技能過細而眼花誤判</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- 第五章：實驗結果、消融分析與批判性評價                                 -->
+      <!-- =================================================================== -->
+      <section id="sec-ch5" class="scroll-mt-20 space-y-6">
+        <div class="flex items-center gap-3.5 border-b border-slate-200 pb-3.5">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#2563eb] text-sm font-bold text-white">5</span>
+          <div>
+            <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">實驗結果、消融分析與批判性評價</h2>
+            <p class="text-xs text-slate-500 sm:text-sm">主實驗帕累托優勢、路由分佈、跨模型零重訓遷移、Table 2 消融與 4 項實務隱憂</p>
+          </div>
+        </div>
+
+        <!-- 5.1 核心指標與主實驗表 -->
+        <article class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 space-y-5">
+          <h3 class="text-lg font-bold text-slate-900">5.1 評估指標與主實驗完整數據</h3>
+          <p class="text-[15px] text-slate-700">
+            實驗一（多輪 Model Routing，含 7 個 General/Multi-hop QA 與 MATH/AMC23）採用 <strong>Exact Match (EM, %)</strong> 與<strong>總推論花費（美分 ¢）</strong>；實驗二（FRAMES 完整 Agent 編排）則以 <span class="font-mono">GPT-5-mini</span> 擔任裁判計算<strong>準確率（%）</strong>並統計<strong>總系統花費（美元 $）</strong>。
+          </p>
+          <p class="text-[15px] text-slate-700">
+            論文特別指出一個實務上極易被忽略的現象：<strong>「每 Token 單價低，不等於總推論花費低」</strong>。總成本取決於「單價 × 生成長度 × 互動步數」三者乘積。便宜小模型常因推理能力不足而產出冗長無效的思考鏈或反覆重試，反而燒掉更多錢；SkillOrchestra 顯式權衡整體成本，因此能同時拉高準確率並壓低總帳單。
+          </p>
+
+          <!-- 主實驗表 -->
+          <div class="overflow-x-auto rounded-xl border border-slate-200 print-avoid-break">
+            <table class="w-full min-w-[660px] text-left text-sm">
+              <thead class="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase text-slate-500">
+                <tr>
+                  <th class="px-4 py-3">基準與場景</th>
+                  <th class="px-4 py-3">方法</th>
+                  <th class="px-4 py-3">準確率 (%)</th>
+                  <th class="px-4 py-3">總花費</th>
+                  <th class="px-4 py-3">關鍵對比解讀</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="px-4 py-3 font-semibold" rowspan="3">多輪 Model Routing<br/><span class="text-xs font-normal text-slate-500">7 QA 平均 (EM)</span></td>
+                  <td class="px-4 py-3">Router-R1 (PPO RL)</td>
+                  <td class="px-4 py-3 font-mono">41.6</td>
+                  <td class="px-4 py-3 font-mono">51.8¢</td>
+                  <td class="px-4 py-3 text-xs text-rose-700">98.02% 崩潰集中於 Llama-3.1-70B</td>
+                </tr>
+                <tr class="bg-emerald-50/40">
+                  <td class="px-4 py-3 font-bold text-emerald-950">SkillOrchestra</td>
+                  <td class="px-4 py-3 font-mono font-bold text-[#059669]">47.4 (+5.8)</td>
+                  <td class="px-4 py-3 font-mono font-bold text-[#059669]">38.4¢</td>
+                  <td class="px-4 py-3 text-xs text-emerald-900">同編排器 (Qwen2.5-3B) 又準又省</td>
+                </tr>
+                <tr class="bg-emerald-50/60">
+                  <td class="px-4 py-3 font-bold text-emerald-950">SkillOrchestra+</td>
+                  <td class="px-4 py-3 font-mono font-bold text-[#059669]">51.6 (+10.0)</td>
+                  <td class="px-4 py-3 font-mono font-bold text-[#059669]">41.6¢</td>
+                  <td class="px-4 py-3 text-xs text-emerald-900">同手冊切換更強編排器，站上帕累托前緣</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3 font-semibold">數學推理<br/><span class="text-xs font-normal text-slate-500">MATH / AMC23</span></td>
+                  <td class="px-4 py-3">SkillOrchestra vs. Router-R1</td>
+                  <td class="px-4 py-3 font-mono font-bold text-[#2563eb]">73.6 / 52.5<br/><span class="text-xs font-normal text-slate-500">vs. 55.8 / 25.0</span></td>
+                  <td class="px-4 py-3 font-mono font-bold text-[#2563eb]">花費砍半 (~2×)<br/><span class="text-xs font-normal text-slate-500">3.6¢ vs 6.5¢ / 0.5¢ vs 1.6¢</span></td>
+                  <td class="px-4 py-3 text-xs">最高達 +22.5% 絕對提升（摘要數據）</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3 font-semibold" rowspan="5">完整 Agent 編排<br/><span class="text-xs font-normal text-slate-500">FRAMES 基準</span></td>
+                  <td class="px-4 py-3">ToolOrchestra (GRPO RL)</td>
+                  <td class="px-4 py-3 font-mono">76.3</td>
+                  <td class="px-4 py-3 font-mono">$92.7</td>
+                  <td class="px-4 py-3 text-xs text-rose-700">search 99.7% GPT-5-mini；answer 97.9% GPT-5</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3">GPT-5 (單一大模型編排)</td>
+                  <td class="px-4 py-3 font-mono">74.6</td>
+                  <td class="px-4 py-3 font-mono">$120.4</td>
+                  <td class="px-4 py-3 text-xs text-slate-500">商用大模型硬扛多輪，性價比落後</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3">Claude Opus 4.5</td>
+                  <td class="px-4 py-3 font-mono">77.9</td>
+                  <td class="px-4 py-3 font-mono">$758.1</td>
+                  <td class="px-4 py-3 text-xs text-slate-500">成本超過 SkillOrchestra 十倍</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3">Gemini 3 Pro</td>
+                  <td class="px-4 py-3 font-mono">78.9</td>
+                  <td class="px-4 py-3 font-mono">$1729.3</td>
+                  <td class="px-4 py-3 text-xs text-slate-500">長程多輪 Token 帳單極度高昂</td>
+                </tr>
+                <tr class="bg-emerald-50/50">
+                  <td class="px-4 py-3 font-bold text-emerald-950">SkillOrchestra (Qwen3-8B)</td>
+                  <td class="px-4 py-3 font-mono font-bold text-[#059669]">84.3 (+8.0)</td>
+                  <td class="px-4 py-3 font-mono font-bold text-[#059669]">$72.7 (-21.6%)</td>
+                  <td class="px-4 py-3 text-xs text-emerald-900">全場最高準確率且最低總花費</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- 5.2 路由分佈改善與跨模型零重訓遷移 -->
+        <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <!-- 路由分佈 -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-6 space-y-3 print-avoid-break">
+            <h3 class="text-base font-bold text-slate-900">5.2 路由分佈改善：破除單一依賴</h3>
+            <p class="text-sm text-slate-700">
+              相較於 RL 方法超過 97% 集中於單一模型的崩潰現象，SkillOrchestra 展現出明確的能力分工：
+            </p>
+            <div class="space-y-3 pt-1 text-xs">
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                <div class="font-bold text-slate-800">實驗一：多輪 Model Routing 呼叫分佈</div>
+                <div class="mt-2 space-y-1.5 font-mono text-slate-700">
+                  <div class="flex justify-between"><span>Mixtral-8x22B</span><span class="font-bold text-[#2563eb]">44.53%</span></div>
+                  <div class="flex justify-between"><span>Qwen2.5-7B</span><span class="font-bold text-[#2563eb]">25.99%</span></div>
+                  <div class="flex justify-between"><span>Llama-3.1-70B</span><span class="font-bold text-[#2563eb]">15.38%</span></div>
+                  <div class="flex justify-between"><span>Qwen2.5-3B (自行回答)</span><span class="font-bold text-[#059669]">11.50%</span></div>
+                </div>
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                <div class="font-bold text-slate-800">實驗二：FRAMES 完整編排分佈</div>
+                <p class="mt-1.5 leading-relaxed text-slate-600">
+                  <strong>search 模式</strong>：100% 路由至最便宜且夠用的 <span class="font-mono font-semibold">Qwen3-32B</span>。<br/>
+                  <strong>answer 模式</strong>：僅 <strong>58.4%</strong> 動用昂貴的 <span class="font-mono font-semibold">GPT-5</span>，其餘分流至 <span class="font-mono">GPT-5-mini</span> (10.0%)、<span class="font-mono">Qwen3-32B</span> 與數學專才模型。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 跨模型零重訓遷移 -->
+          <div class="rounded-2xl border border-purple-200 bg-purple-50/40 p-6 space-y-3 print-avoid-break">
+            <h3 class="text-base font-bold text-purple-950">5.3 跨編排器零重訓遷移 (Transferability)</h3>
+            <p class="text-sm text-slate-700">
+              直接把從 <span class="font-mono font-semibold">Qwen2.5-3B</span> 軌跡學出的同一份技能手冊，原封不動套用至其他編排器骨幹（完全不重練，3 個 General QA 平均），所有模型準確率全面暴漲，且越強的骨幹搭上手冊後絕對表現越高：
+            </p>
+            <div class="space-y-2 pt-1 text-xs">
+              <div class="flex items-center justify-between rounded-lg border border-purple-100 bg-white px-3.5 py-2">
+                <span class="font-mono font-semibold text-slate-800">Qwen2.5-3B (來源)</span>
+                <span class="font-mono text-slate-500">40.7% → 56.1%</span>
+                <span class="rounded bg-emerald-100 px-2 py-0.5 font-bold text-[#059669]">+15.4%</span>
+              </div>
+              <div class="flex items-center justify-between rounded-lg border border-purple-100 bg-white px-3.5 py-2">
+                <span class="font-mono font-semibold text-slate-800">Qwen2.5-7B</span>
+                <span class="font-mono text-slate-500">35.7% → 60.0%</span>
+                <span class="rounded bg-emerald-100 px-2 py-0.5 font-bold text-[#059669]">+24.3%</span>
+              </div>
+              <div class="flex items-center justify-between rounded-lg border border-purple-100 bg-white px-3.5 py-2">
+                <span class="font-mono font-semibold text-slate-800">Mistral-7B</span>
+                <span class="font-mono text-slate-500">36.5% → 59.8%</span>
+                <span class="rounded bg-emerald-100 px-2 py-0.5 font-bold text-[#059669]">+23.3%</span>
+              </div>
+              <div class="flex items-center justify-between rounded-lg border border-purple-100 bg-white px-3.5 py-2">
+                <span class="font-mono font-semibold text-slate-800">Llama-3.1-8B</span>
+                <span class="font-mono text-slate-500">35.5% → 58.0%</span>
+                <span class="rounded bg-emerald-100 px-2 py-0.5 font-bold text-[#059669]">+22.5%</span>
+              </div>
+              <div class="flex items-center justify-between rounded-lg border border-purple-100 bg-white px-3.5 py-2">
+                <span class="font-mono font-semibold text-slate-800">Mixtral-8x22B</span>
+                <span class="font-mono text-slate-500">46.5% → 61.3%</span>
+                <span class="rounded bg-emerald-100 px-2 py-0.5 font-bold text-[#059669]">+14.8%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5.4 Table 2 消融實驗 -->
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white print-avoid-break">
+          <div class="border-b border-slate-200 bg-slate-50 px-6 py-4">
+            <h3 class="text-base font-bold text-slate-900">5.4 關鍵消融實驗（Table 2, FRAMES 隨機 100 題, 編排器 Qwen3-8B）</h3>
+            <p class="mt-1 text-sm text-slate-600">
+              這組消融實驗將各元件的分工照得非常清楚：<strong>「探索＋精煉」負責止血省錢（$122.9 → $3.4）</strong>，而<strong>「細粒度技能＋帕累托篩選」負責把準確率推上天花板（79.3% → 85.0%）</strong>。
+            </p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[580px] text-left text-sm">
+              <thead class="border-b border-slate-200 bg-slate-50/70 text-xs font-bold text-slate-500">
+                <tr>
+                  <th class="px-5 py-3">消融設定</th>
+                  <th class="px-5 py-3">準確率 (%)</th>
+                  <th class="px-5 py-3">總花費 ($)</th>
+                  <th class="px-5 py-3">工程判讀</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr><td class="px-5 py-3 font-semibold">No HB（完全拿掉手冊）</td><td class="px-5 py-3 font-mono">71.0%</td><td class="px-5 py-3 font-mono font-bold text-[#e11d48]">$122.9</td><td class="px-5 py-3 text-xs">缺乏結構化指引，編排器亂繞路狂燒錢且不準</td></tr>
+                <tr><td class="px-5 py-3 font-semibold">No Ref + Sel（僅探索，無精煉無篩選）</td><td class="px-5 py-3 font-mono">79.0%</td><td class="px-5 py-3 font-mono">$5.5</td><td class="px-5 py-3 text-xs">光是粗糙手冊就能省下超過 95% 成本並漲 8 分</td></tr>
+                <tr><td class="px-5 py-3 font-semibold">No Selection（有探索＋精煉，無帕累托篩選）</td><td class="px-5 py-3 font-mono">79.3%</td><td class="px-5 py-3 font-mono font-bold text-[#2563eb]">$3.4</td><td class="px-5 py-3 text-xs">合併冗餘後最省錢，但未對齊編排器粒度使準確率卡關</td></tr>
+                <tr><td class="px-5 py-3 font-semibold">No FG Skills（拿掉細粒度，只留粗技能）</td><td class="px-5 py-3 font-mono">80.4%</td><td class="px-5 py-3 font-mono">$15.1</td><td class="px-5 py-3 text-xs">顆粒度過粗導致派工不夠精準，既變貴又掉分</td></tr>
+                <tr class="bg-emerald-50/60"><td class="px-5 py-3 font-bold text-emerald-950">Full System（完整系統）</td><td class="px-5 py-3 font-mono font-bold text-[#059669]">85.0%</td><td class="px-5 py-3 font-mono font-bold text-[#059669]">$9.3</td><td class="px-5 py-3 text-xs font-semibold text-emerald-900">達成最佳效能與成本平衡</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 5.5 批判性評價與 4 項干擾因素 -->
+        <div class="space-y-4">
+          <h3 class="text-lg font-bold text-slate-900">5.5 批判性評價與 4 項干擾因素／實務隱憂</h3>
+          <p class="text-[15px] text-slate-700">
+            這篇論文最大的價值，在於用極低的資料與工程成本，證明「把路由策略外化為結構化文字手冊」在實戰上能打贏昂貴的端對端 RL。但在將其搬進生產環境前，必須清醒檢視四個潛在干擾與限制：
+          </p>
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div class="rounded-2xl border border-rose-200 bg-white p-5 space-y-2 print-avoid-break">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-bold text-[#e11d48]">1. 強大模型蒸餾紅利與成本算式缺口</span>
+                <span class="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">原文未說明</span>
+              </div>
+              <p class="text-sm text-slate-700">
+                離線階段二的反思者（Reflector）明確採用了 <strong>GPT-5</strong>，某種程度上是將頂尖商業模型的歸納能力蒸餾進了文字手冊。此外，摘要主打相對 Router-R1 與 ToolOrchestra 省下 <strong>700× 與 300× 學習成本</strong>，但原文並未提供這組倍數的確切計算口徑（例如是否計入離線收集多組軌跡與 GPT-5 反思的 API 費用）。
+              </p>
+            </div>
+            <div class="rounded-2xl border border-rose-200 bg-white p-5 space-y-2 print-avoid-break">
+              <span class="text-sm font-bold text-[#e11d48]">2. 長程多輪的 Prompt 上下文負擔</span>
+              <p class="text-sm text-slate-700">
+                即便經過帕累托篩選瘦身，附錄實際印出的 FRAMES 系統 Prompt 仍長達 <strong>7～8 頁</strong>。在上限 50 輪的長程互動中，每一步決策都必須重讀這份手冊，會佔用可觀的輸入上下文與推論延遲，實務部署時高度依賴 Prefix / KV Cache 機制來緩解成本。
+              </p>
+            </div>
+            <div class="rounded-2xl border border-rose-200 bg-white p-5 space-y-2 print-avoid-break">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-bold text-[#e11d48]">3. 極小樣本勝率雜訊與良性單一集中</span>
+                <span class="rounded bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900">推論</span>
+              </div>
+              <p class="text-sm text-slate-700">
+                探索集僅抽 <span class="font-mono">k &lt; 50</span> 題雖極省資料，但從附錄 AMC 檔案可見部分模型勝率僅來自 20 題樣本，細分到單一技能後往往只剩 1～2 題依據，導致 Beta 估計出現極端的 0% 或 100% 雜訊。此外，FRAMES 中 <span class="font-mono">search</span> 模式 100% 派給 <span class="font-mono">Qwen3-32B</span>，本質上也是另一種集中——只是剛好集中到了最便宜且夠用的選項。
+              </p>
+            </div>
+            <div class="rounded-2xl border border-rose-200 bg-white p-5 space-y-2 print-avoid-break">
+              <span class="text-sm font-bold text-[#e11d48]">4. 高度依賴可評估軌跡與冷啟動成本</span>
+              <p class="text-sm text-slate-700">
+                離線對比探索與帕累托驗證都高度仰賴「有明確標準答案或可自動判別成敗」的軌跡。若面對全新領域、剛接入的新工具，或是缺乏唯一標準答案的開放式生成任務，系統仍需額外設計離線試跑與可靠裁判機制才能完成冷啟動建檔。
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- 第六章：實務架構啟發與工程落地提醒（值得帶走）                         -->
+      <!-- =================================================================== -->
+      <section id="sec-ch6" class="scroll-mt-20 space-y-6">
+        <div class="flex items-center gap-3.5 border-b border-slate-200 pb-3.5">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-sm font-bold text-white">6</span>
+          <div>
+            <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">實務架構啟發與工程落地提醒（值得帶走）</h2>
+            <p class="text-xs text-slate-500 sm:text-sm">可直接遷移至多 Agent 生產系統的 4 項架構原則與 2 個落地防坑提醒</p>
+          </div>
+        </div>
+
+        <!-- 四大架構原則 -->
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="rounded-2xl border border-slate-200 bg-white p-6 space-y-2 print-avoid-break">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#2563eb]">架構原則 01</div>
+            <h3 class="text-base font-bold text-slate-900">把編排知識從模型權重外化為可版控手冊</h3>
+            <p class="text-sm text-slate-700">
+              面對多模型、多工具路由需求，不必急著投入高昂的端對端 RL 微調。將能力需求與各 Agent 的勝率、成本外化為可讀、可 Git 版控的結構化文字手冊，不僅大幅壓低學習與除錯成本，未來模型池熱插拔新模型、替換工具或升級編排器骨幹時，皆只需局部更新檔案即可直接遷移，不必推倒重練。
+            </p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-6 space-y-2 print-avoid-break">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#2563eb]">架構原則 02</div>
+            <h3 class="text-base font-bold text-slate-900">用「操作模式」當第一層閘門縮小搜尋空間</h3>
+            <p class="text-sm text-slate-700">
+              切忌讓編排器在「所有模型 × 所有工具」的巨大組合中硬選。先將單步決策拆為「先選模式、再挑 Agent」，就能在選定模式的瞬間同步鎖定合法工具池、候選模型與專屬技能子集，並為「何時該從查資料切去寫程式」這類跨階段切換規則提供清晰的存放位置。
+            </p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-6 space-y-2 print-avoid-break">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#2563eb]">架構原則 03</div>
+            <h3 class="text-base font-bold text-slate-900">技能粒度須匹配編排器能力，採兩層組裝</h3>
+            <p class="text-sm text-slate-700">
+              規則與技能清單不是越細越好，過細反而會讓小參數編排器誤判子技能而派錯人。透過驗證集帕累托篩選，為特定編排器挑出最順手的常駐基礎底稿，遇到長尾冷門題再靠語意檢索動態補進 2～3 條相關技能，是在準確率、穩定度與 Token 預算之間最務實的折衷。
+            </p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-6 space-y-2 print-avoid-break">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#2563eb]">架構原則 04</div>
+            <h3 class="text-base font-bold text-slate-900">以「成敗軌跡對比＋統計拆併」維護規則庫</h3>
+            <p class="text-sm text-slate-700">
+              工程團隊靠人工手寫路由 Prompt 久了必然面臨條目過胖與同義重複。借鏡 SkillOrchestra 的資料驅動閉環：用真實執行軌跡的成功 vs. 失敗差異反推能力缺口，再用「單技能表現變異過高就拆、跨技能各模型勝率無差異就合」的統計訊號定期重整，才能讓路由規則庫隨線上數據持續演進。
+            </p>
+          </div>
+        </div>
+
+        <!-- 兩項工程落地提醒 -->
+        <div class="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-6 space-y-4 print-avoid-break">
+          <div class="flex items-center gap-2">
+            <span class="rounded-md bg-[#059669] px-2.5 py-0.5 text-xs font-bold text-white">落地防坑</span>
+            <h3 class="text-base font-bold text-emerald-950">搬進實際產品時的兩項工程提醒</h3>
+          </div>
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div class="rounded-xl border border-emerald-200 bg-white p-4 space-y-1.5">
+              <div class="text-sm font-bold text-[#059669]">1. 冷啟動與小樣本保護機制</div>
+              <p class="text-sm text-slate-700">
+                切勿僅憑 1～2 題樣本就把某模型在某細技能的勝率標成 0%（導致永久封殺）或 100%（導致盲目信任）。實務上應為 Beta 分佈設定較保守的初始先驗（例如 <span class="font-mono">α<sub>0</sub>=2, β<sub>0</sub>=2</span>），並設定最小樣本數門檻，樣本不足時自動退回該模式的整體勝率估計。
+              </p>
+            </div>
+            <div class="rounded-xl border border-emerald-200 bg-white p-4 space-y-1.5">
+              <div class="text-sm font-bold text-[#059669]">2. 切分「LLM 判技能」與「程式碼算分」權責</div>
+              <p class="text-sm text-slate-700">
+                與其把整張龐大的勝率與價格表塞進 Prompt 叫小參數編排器自己心算權衡，實務上更推薦讓編排器專心輸出結構化的「模式選擇與活躍技能權重 <span class="font-mono">&lt;skill_analysis&gt;</span>」，再把最後「加權勝率 − λ · 成本」的算分與排序交給確定性的外部程式碼執行——不僅決策更穩定，還能省下大量重複輸入的 Prompt Token。
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 頁尾 -->
+      <footer class="border-t border-slate-200 pt-6 pb-8 text-center text-xs text-slate-400">
+        SkillOrchestra: Learning to Route Agents via Skill Transfer (arXiv:2602.19672v1) — 獨立視覺化深度學習筆記
+      </footer>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- 桌面版右側黏性目錄導覽 (>= 1024px)                                      -->
+    <!-- ===================================================================== -->
+    <aside class="no-print hidden w-64 shrink-0 lg:sticky lg:top-8 lg:block" aria-label="桌面版章節目錄">
+      <div class="rounded-2xl border border-slate-200 bg-white p-4">
+        <div class="mb-3 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">目錄導覽</span>
+          <span id="read-progress" class="font-mono text-[11px] font-semibold text-[#2563eb]">0%</span>
+        </div>
+        <ul class="space-y-1 text-sm font-medium text-slate-600">
+          <li><a href="#sec-hero" data-target="sec-hero" class="toc-link block rounded-lg px-2.5 py-1.5 transition-colors hover:bg-slate-50 hover:text-[#2563eb]">總覽與核心導讀</a></li>
+          <li><a href="#sec-ch1" data-target="sec-ch1" class="toc-link block rounded-lg px-2.5 py-1.5 transition-colors hover:bg-slate-50 hover:text-[#2563eb]">1. 問題背景與路由崩潰</a></li>
+          <li><a href="#sec-ch2" data-target="sec-ch2" class="toc-link block rounded-lg px-2.5 py-1.5 transition-colors hover:bg-slate-50 hover:text-[#2563eb]">2. 系統全景與手冊解剖</a></li>
+          <li><a href="#sec-ch3" data-target="sec-ch3" class="toc-link block rounded-lg px-2.5 py-1.5 transition-colors hover:bg-slate-50 hover:text-[#2563eb]">3. 離線學習與帕累托篩選</a></li>
+          <li><a href="#sec-ch4" data-target="sec-ch4" class="toc-link block rounded-lg px-2.5 py-1.5 transition-colors hover:bg-slate-50 hover:text-[#2563eb]">4. 線上推論與真實案例</a></li>
+          <li><a href="#sec-ch5" data-target="sec-ch5" class="toc-link block rounded-lg px-2.5 py-1.5 transition-colors hover:bg-slate-50 hover:text-[#2563eb]">5. 實驗結果與批判評價</a></li>
+          <li><a href="#sec-ch6" data-target="sec-ch6" class="toc-link block rounded-lg px-2.5 py-1.5 transition-colors hover:bg-slate-50 hover:text-[#2563eb]">6. 實務架構與落地提醒</a></li>
+        </ul>
+        <div class="mt-4 border-t border-slate-100 pt-3">
+          <button onclick="window.print()" class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100">
+            列印 / 另存 PDF
+          </button>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 輕量閱讀進度與目錄高亮腳本                                              -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      const sections = document.querySelectorAll('header[id], section[id]');
+      const desktopLinks = document.querySelectorAll('.toc-link');
+      const mobileLinks = document.querySelectorAll('.mobile-toc-link');
+      const progressEl = document.getElementById('read-progress');
+
+      // 依捲動位置更新目錄高亮
+      const setActive = (id) => {
+        desktopLinks.forEach((link) => {
+          link.classList.toggle('active', link.getAttribute('data-target') === id);
+        });
+        mobileLinks.forEach((link) => {
+          const isMatch = link.getAttribute('data-target') === id;
+          link.classList.toggle('active', isMatch);
+          if (isMatch) {
+            link.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          }
+        });
+      };
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                setActive(entry.target.id);
+              }
+            });
+          },
+          { rootMargin: '-15% 0px -70% 0px', threshold: 0 }
+        );
+        sections.forEach((sec) => observer.observe(sec));
+      }
+
+      // 計算閱讀進度百分比
+      const updateProgress = () => {
+        if (!progressEl) return;
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100))) : 0;
+        progressEl.textContent = pct + '%';
+      };
+
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+      setActive('sec-hero');
+    })();
+  </script>
+</body>
+</html>
