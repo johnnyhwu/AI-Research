@@ -14,9 +14,21 @@ whose `AGENTS.md` describes them); nothing here talks to Hugo.
 | 4 | Publisher: plan + manifest + images → Hugo post | No | n/a |
 
 The two skills are self-contained and the sole source of truth for how to run
-each step; no external spec will be supplied. The `NO-MANIFEST` marker line
-(checked by `verify_article.py`) says "Step 3" for the Hugo side; keep it
-verbatim because scripts match it exactly.
+each step; no external spec will be supplied. The `NO-MANIFEST` and
+`SYNTHESIS-ARTICLE` marker lines (checked by `verify_article.py`) signal to the
+Hugo side whether PDF figures exist; keep them verbatim because scripts match
+them exactly.
+
+### Cross-Paper Synthesis Mode (`wiki-sources.md` + `notes.md`)
+When a topic directory is assembled from `datasciocean-concept-wiki` (no source
+PDF, contains `wiki-sources.md` alongside `notes.md`):
+- **Skip Step 1** (`pdf-figure-table-parser`) — there is no PDF or manifest.
+- **Step 2 (`blog-writer`)** treats `wiki-sources.md` as the primary factual
+  anchor and `notes.md` as narrative direction, starts `article.md` with
+  `<!-- SYNTHESIS-ARTICLE: no PDF figures; generated from concept-wiki synthesis -->`,
+  and ends with an empty ```` ```figure-map\n[]\n``` ````.
+- Downstream Hugo publishing (Step 4) must add `synthesis: true` in front matter
+  so `datasciocean-concept-wiki` skips re-distilling synthesis posts.
 
 ## North Star for `article.md`
 

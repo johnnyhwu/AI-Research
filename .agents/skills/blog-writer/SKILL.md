@@ -83,6 +83,30 @@ and put this exact comment on line 1:
 `<!-- NO-MANIFEST: figures referenced descriptively; Step 3 must match manually -->`.
 Report which case applied.
 
+### Cross-Paper Synthesis Mode (`wiki-sources.md` + `notes.md`)
+
+When `<dir>/` contains `wiki-sources.md` (cross-paper synthesis assembled from
+`datasciocean-concept-wiki`, no source PDF):
+- **Primary fact source**: treat `wiki-sources.md` as the primary factual anchor
+  (pass it to both reviewers and `coverage_check.py`), and `notes.md` as the
+  angle/structure brief. Ignore wiki card slugs and pipeline metadata
+  (`front matter`, `synthesis: true`, commit hashes) in coverage reports.
+- **Line 1 marker**: use
+  `<!-- SYNTHESIS-ARTICLE: no PDF figures; generated from concept-wiki synthesis -->`
+  and end with an empty ```` ```figure-map\n[]\n``` ```` (verified by
+  `verify_article.py` without `--manifest`).
+- **Source line**: list the synthesized site articles in one line:
+  `**來源**：DataSci Ocean 跨論文綜述，事實與數據取自站內 N 篇深度解讀：[標題1](url1)、[標題2](url2)…`
+- **Narrative spine**: organize by **engineering problem → decision framework →
+  approaches ordered by risk/trade-off → hidden traps & boundaries → actionable
+  checklist → `## 結論`** (with a `### 延伸閱讀` table inside `## 結論` if
+  needed, keeping `## 結論` as the final `##`). Evidence from one paper may
+  appear in multiple sections where relevant, without re-explaining the same
+  concept twice.
+- **Moving the folder**: if the new topic directory is not yet tracked by git,
+  use plain `mv` (not `git mv`) to move it to `done/unpublished/<TopicDir>/`,
+  and skip `verify_manifest.py`.
+
 ## 4-Stage Workflow
 
 ### Stage 0: Knowledge Inventory & Pedagogical Blueprint (Before Writing)

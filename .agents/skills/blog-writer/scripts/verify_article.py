@@ -52,6 +52,7 @@ H2_HEADING_RE = re.compile(r"^##\s+(.*)$", re.MULTILINE)
 HUGO_SHORTCODE_RE = re.compile(r"\{\{[%<].*?[%>]\}\}", re.DOTALL)
 FIGURE_MAP_RE = re.compile(r"```figure-map\s*\n(.*?)\n```", re.DOTALL)
 NO_MANIFEST_LINE = "<!-- NO-MANIFEST: figures referenced descriptively; Step 3 must match manually -->"
+SYNTHESIS_ARTICLE_LINE = "<!-- SYNTHESIS-ARTICLE: no PDF figures; generated from concept-wiki synthesis -->"
 REQUIRED_KEYS = {"id", "references_manifest_caption", "why_used", "agent_match_hint"}
 CJK_RE = re.compile(r"[一-鿿]")
 VISIBLE_CHAR_RE = re.compile(r"\S")
@@ -258,7 +259,7 @@ def main():
     errors = []
     warnings = []
 
-    no_manifest_mode = text.lstrip().startswith(NO_MANIFEST_LINE)
+    no_manifest_mode = text.lstrip().startswith((NO_MANIFEST_LINE, SYNTHESIS_ARTICLE_LINE))
 
     body_ids = set(IMG_REF_RE.findall(text))
 
