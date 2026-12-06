@@ -63,7 +63,7 @@ In `<dir>/`:
 When the input note is a standalone `.html` study note:
 1. **Extract conceptual SVGs first**: run
    ```bash
-   python3 .agents/skills/blog-writer/scripts/extract_html_svgs.py <dir>/<note>.html <dir>/assets/diagrams
+   uv run python .agents/skills/blog-writer/scripts/extract_html_svgs.py <dir>/<note>.html <dir>/assets/diagrams
    ```
    This saves standalone desktop/mobile pure-vector SVGs into `<dir>/assets/diagrams/` and harmonizes brand colors.
 2. **Decompose to clean Markdown (`article.md`) with zero information loss**:
@@ -71,7 +71,7 @@ When the input note is a standalone `.html` study note:
    - Do **not** copy raw HTML layout wrappers (`<div class="callout">`, Tailwind classes, `<style>`, `<script>`) into `article.md`; convert callouts to blockquotes, tables to Markdown tables, and inline SVGs to `![caption](assets/diagrams/<desktop-file>.svg)`.
 3. **Diagram Convergence (圖表合流)**:
    - Keep the extracted conceptual/architecture SVGs for explaining *how the method works*.
-   - Cross-reference `assets/image-manifest.json` (text fields only, never open the PDF) and embed the key empirical paper figures (`assets/images/picture-NNN.png`) that the HTML note cites or discusses (main benchmark results, ablations, scaling/trade-off curves, failure analyses).
+   - Cross-reference `assets/image-manifest.json` (text fields only, never open the PDF) and embed the key empirical paper figures using their manifest IDs (`![caption](img-NNN)` + matching `figure-map` entries) rather than raw file paths, while keeping conceptual diagrams as `![caption](assets/diagrams/<desktop-file>.svg)`.
 4. **Move to `done/unpublished/<TopicDir>`**, rewrite `assets/image-manifest.json` bucket prefixes, and run `verify_manifest.py` (exit 0).
 
 **No manifest but a source PDF exists:** stop and run Step 1

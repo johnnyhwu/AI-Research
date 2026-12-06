@@ -62,6 +62,21 @@ def number_tokens(text):
     return out
 
 
+def strip_html_to_markdown(raw):
+    """Strip <style>/<script>/<svg>/tags from HTML visual notes so coverage checks stay clean."""
+    s = re.sub(r"<!--.*?-->", " ", raw, flags=re.S)
+    s = re.sub(r"<(style|script|svg)\b[^>]*>.*?</\1>", "\n", s, flags=re.I | re.S)
+    s = re.sub(
+        r"<h([1-6])\b[^>]*>(.*?)</h\1>",
+        lambda m: "\n" + "#" * int(m.group(1)) + " " + re.sub(r"<[^>]+>", " ", m.group(2)).strip() + "\n",
+        s,
+        flags=re.I | re.S,
+    )
+    s = re.sub(r"</?(?:p|div|li|tr|br|section|article|blockquote|table|thead|tbody)[^>]*>", "\n", s, flags=re.I)
+    s = re.sub(r"<[^>]+>", " ", s)
+    return html.unescape(s)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("notes")
@@ -78,7 +93,11 @@ def main():
     art_terms = {t.lower() for t in TERM_RE.findall(article)}
 
     with open(args.notes, encoding="utf-8") as f:
-        notes = unescape(f.read())
+        raw_notes = f.read()
+    if args.notes.lower().endswith((".html", ".htm")):
+        notes = strip_html_to_markdown(raw_notes)
+    else:
+        notes = unescape(raw_notes)
     notes = FENCE_RE.sub(lambda m: "\n" * m.group(0).count("\n"), notes)
 
     skip = [re.compile(p) for p in args.skip_heading]
