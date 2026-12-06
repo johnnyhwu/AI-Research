@@ -113,9 +113,10 @@ entry; Step 4 uses it as `featuredImage`.
 
 1. Step 2 finishes → `git mv in-progress/<TopicDir> done/unpublished/<TopicDir>`,
    as part of that task.
-2. Step 4 publishes → `git mv done/unpublished/<TopicDir> done/published/<TopicDir>`.
-   The `hugo-publisher` skill in the other repo opens this companion PR itself
-   (branch `claude/mark-<topic>-published`).
+2. Blog publishes → `git mv done/unpublished/<TopicDir> done/published/<TopicDir>`.
+   This companion PR is opened by the root Main Agent (`distribute` skill) from
+   an independent worktree of this repo (branch `chore/publish-<topic>`), never
+   by mutating the blog repo's `AI-Research/` submodule directly.
 
 The manifest's `source_pdf` and every `images[].file` are repo-relative paths
 baked in at parse time, and `git mv` doesn't rewrite them. After every move,
@@ -144,9 +145,10 @@ Python version live in `pyproject.toml`). On `ModuleNotFoundError`, run
 
 When the work is done and verified, publish it without asking:
 
-1. Branch off up-to-date `main`: `claude/<topic-slug>-article` for a new
-   article, `claude/mark-<topic-slug>-published` for a publish move. Never
-   commit to `main` (unless explicitly instructed otherwise).
+1. Branch off `origin/main` inside an independent worktree (`.worktrees/<task-slug>`):
+   `claude/<topic-slug>-article` for a new article, `chore/publish-<topic-slug>`
+   for a publish move. Never commit to `main` (unless explicitly instructed otherwise).
+   If this PR modifies any skill, script, or schema, update `AGENTS.md` in the same PR.
 2. `git add` only the files this task touched (the topic directory). Other
    untracked topic directories belong to someone else's in-flight work.
 3. Commit as `Add <TopicDir> article (parse + write), move to unpublished`

@@ -46,7 +46,10 @@ import json
 import re
 import sys
 
+from pathlib import Path
+
 IMG_REF_RE = re.compile(r"!\[[^\]]*\]\((img-[0-9]+)\)")
+SVG_REF_RE = re.compile(r"!\[[^\]]*\]\((assets/diagrams/[^)]+\.svg)\)")
 H1_HEADING_RE = re.compile(r"^#\s+(.*)$", re.MULTILINE)
 H2_HEADING_RE = re.compile(r"^##\s+(.*)$", re.MULTILINE)
 HUGO_SHORTCODE_RE = re.compile(r"\{\{[%<].*?[%>]\}\}", re.DOTALL)
@@ -184,7 +187,7 @@ def check_cross_references(prose, warnings):
 PIPELINE_LEAK_RE = re.compile(r"(?:筆記作者|筆記未載明|這份筆記|原始筆記|筆記裡)")
 NOTE_DUMP_HEADING_RE = re.compile(r"^#{2,6}\s+(?:【概念\s*\d+】|\[Q\d+\]|Q\d+[:：])", re.MULTILINE)
 BACK_TO_BACK_IMG_RE = re.compile(
-    r"!\[[^\]]*\]\(img-\d+\)(?:\n\*[^\n]+\*)?\s*\n\s*!\[[^\]]*\]\(img-\d+\)"
+    r"!\[[^\]]*\]\((?:img-\d+|assets/diagrams/[^)]+\.svg)\)(?:\n\*[^\n]+\*)?\s*\n\s*!\[[^\]]*\]\((?:img-\d+|assets/diagrams/[^)]+\.svg)\)"
 )
 
 
@@ -262,6 +265,10 @@ def main():
     no_manifest_mode = text.lstrip().startswith((NO_MANIFEST_LINE, SYNTHESIS_ARTICLE_LINE))
 
     body_ids = set(IMG_REF_RE.findall(text))
+    article_dir = Path(args.article).resolve().parent
+    for svg_rel in sorted(set(SVG_REF_RE.findall(text))):
+        if not (article_dir / svg_rel).is_file():
+            errors.append(f"Body references missing SVG diagram: {svg_rel}")
 
     fm_match = FIGURE_MAP_RE.search(text)
     if not fm_match:
