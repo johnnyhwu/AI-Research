@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HarnessTax: How Much Does the Harness Matter for Coding Agents? — 視覺化研究筆記</title>
+  <style>
+    :root {
+      --bg: #FAF8F4;
+      --card: #FFFFFF;
+      --border: #E5DFD3;
+      --ink: #0A2229;
+      --ink-muted: #4A5F66;
+      --primary: #076876;
+      --primary-soft: #EBF4F5;
+      --accent: #B57F1F;
+      --accent-soft: #FBF5E8;
+      --danger: #A63A2B;
+      --danger-soft: #FDF2F0;
+      --code-bg: #F3EFE6;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(10, 34, 41, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.75;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+    }
+
+    .page-shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 36px;
+      align-items: start;
+    }
+
+    /* Sidebar TOC */
+    .toc-nav {
+      position: sticky;
+      top: 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+    }
+
+    .toc-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: 0 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      font-size: 0.88rem;
+    }
+
+    .toc-list li {
+      margin-bottom: 7px;
+      line-height: 1.45;
+    }
+
+    .toc-list a {
+      color: var(--ink-muted);
+      text-decoration: none;
+      display: block;
+      padding: 2px 6px;
+      border-radius: 5px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .toc-list a:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .toc-sub {
+      list-style: none;
+      margin: 4px 0 6px 12px;
+      padding-left: 8px;
+      border-left: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+
+    /* Main Content */
+    main {
+      min-width: 0;
+    }
+
+    .paper-header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .paper-kicker {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      letter-spacing: 0.03em;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      line-height: 1.3;
+      margin: 0 0 12px;
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    .paper-meta {
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      margin: 0 0 16px;
+    }
+
+    .tldr-box {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      padding: 14px 18px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.96rem;
+    }
+
+    .tldr-box p {
+      margin: 0;
+    }
+
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 32px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      font-size: 1.38rem;
+      line-height: 1.35;
+      color: var(--primary);
+      margin: 0 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--primary-soft);
+      scroll-margin-top: 20px;
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      line-height: 1.4;
+      color: var(--ink);
+      margin: 24px 0 10px;
+      scroll-margin-top: 20px;
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    ul, ol {
+      margin: 0 0 16px;
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    strong {
+      color: var(--ink);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--ink);
+    }
+
+    .tag-epistemic {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 4px;
+      vertical-align: middle;
+      margin-left: 4px;
+    }
+
+    .tag-infer {
+      background: var(--accent-soft);
+      color: #875C10;
+      border: 1px solid #E8D5AE;
+    }
+
+    .tag-example {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #C2E0E4;
+    }
+
+    .tag-unstated {
+      background: #F1EFEA;
+      color: #5C5952;
+      border: 1px solid #D8D3C8;
+    }
+
+    .fig-ref {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    /* Callouts & Grids */
+    .callout {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      padding: 15px 18px;
+      border-radius: 0 8px 8px 0;
+      margin: 18px 0;
+    }
+
+    .callout-accent {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+    }
+
+    .callout-danger {
+      background: var(--danger-soft);
+      border-left: 4px solid var(--danger);
+    }
+
+    .callout p:last-child,
+    .callout ul:last-child,
+    .callout ol:last-child {
+      margin-bottom: 0;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+
+    .compare-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+
+    .compare-card h4 {
+      margin: 0 0 8px;
+      font-size: 0.98rem;
+      color: var(--primary);
+    }
+
+    .compare-card p:last-child,
+    .compare-card ul:last-child {
+      margin-bottom: 0;
+    }
+
+    .limitation-box {
+      background: #F7F4EC;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ink-muted);
+      border-radius: 0 8px 8px 0;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: var(--card);
+    }
+
+    thead th {
+      background: var(--primary-soft);
+      color: var(--ink);
+      font-weight: 700;
+      text-align: left;
+      padding: 11px 13px;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #FCFBF8;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .math-block {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 16px 0;
+      overflow-x: auto;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+    }
+
+    /* Figures & Dual Responsive SVGs */
+    figure.diagram-figure {
+      margin: 22px 0;
+      padding: 18px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    figure.diagram-figure svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .svg-mobile {
+      display: none !important;
+    }
+
+    figcaption {
+      margin-top: 12px;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    /* KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .kpi-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 14px;
+      text-align: center;
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .kpi-value.accent {
+      color: var(--accent);
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      line-height: 1.35;
+    }
+
+    /* Responsive Mobile */
+    @media (max-width: 900px) {
+      .page-shell {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 16px 14px 48px;
+      }
+
+      .toc-nav {
+        position: static;
+        max-height: none;
+      }
+
+      .kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      .paper-header, section {
+        padding: 20px 18px;
+      }
+
+      h1 {
+        font-size: 1.48rem;
+      }
+
+      h2 {
+        font-size: 1.22rem;
+      }
+
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .svg-desktop {
+        display: none !important;
+      }
+
+      .svg-mobile {
+        display: block !important;
+      }
+    }
+
+    /* Print to PDF */
+    @media print {
+      html, body {
+        background: #FFFFFF;
+        font-size: 11pt;
+      }
+
+      .page-shell {
+        display: block;
+        max-width: 100%;
+        padding: 0;
+      }
+
+      .toc-nav {
+        display: none;
+      }
+
+      .paper-header, section {
+        box-shadow: none;
+        border: 1px solid #D6D0C4;
+        break-inside: avoid-page;
+        margin-bottom: 16px;
+        padding: 16px 20px;
+      }
+
+      .svg-desktop {
+        display: block !important;
+      }
+
+      .svg-mobile {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <nav class="toc-nav" aria-label="筆記目錄">
+      <p class="toc-title">目錄導覽</p>
+      <ul class="toc-list">
+        <li><a href="#sec-1">1. 問題意識與外殼解剖</a>
+          <ul class="toc-sub">
+            <li><a href="#sec-1-1">核心迴圈與 7 大元件</a></li>
+            <li><a href="#sec-1-2">實驗規模與外殼稅定義</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec-2">2. 整體格局（RQ1 &amp; RQ2）</a></li>
+        <li><a href="#sec-3">3. 成本拆解（RQ3）</a>
+          <ul class="toc-sub">
+            <li><a href="#sec-3-1">短任務：靜態前綴稅</a></li>
+            <li><a href="#sec-3-2">長任務：O(n²) 滾雪球</a></li>
+            <li><a href="#sec-3-3">Subagent 失控暴衝</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec-4">4. 成敗關鍵（RQ4）</a></li>
+        <li><a href="#sec-5">5. 單元件控制實驗（RQ5）</a>
+          <ul class="toc-sub">
+            <li><a href="#sec-5-1">Subagent 派工實測</a></li>
+            <li><a href="#sec-5-2">工具集與工具描述</a></li>
+            <li><a href="#sec-5-3">Tool Output 截斷實測</a></li>
+            <li><a href="#sec-5-4">Compaction 門檻實測</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec-6">6. 限制與解讀</a></li>
+        <li><a href="#sec-7">7. Harness 設計實戰指南</a>
+          <ul class="toc-sub">
+            <li><a href="#sec-7-1">何時上 ToolSearch</a></li>
+            <li><a href="#sec-7-2">何時才用 Subagent</a></li>
+            <li><a href="#sec-7-3">Tool Output 實戰甜區</a></li>
+            <li><a href="#sec-7-4">Compaction 與中量級模型</a></li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+
+    <main>
+      <header class="paper-header">
+        <span class="paper-kicker">Empirical Systems Study · arXiv:2612.05657v1</span>
+        <h1>HarnessTax: How Much Does the Harness Matter for Coding Agents?</h1>
+        <p class="paper-meta">
+          Melissa Z. Pan, Shuo Yang, Negar Arabzadeh, Wei-Lin Chiang, Ion Stoica, Matei Zaharia（UC Berkeley / Arena，2026 年 12 月）
+        </p>
+        <div class="tldr-box">
+          <p>
+            <strong>一句話結論：</strong>對寫程式 Agent 而言，<strong>決定任務能不能解開的是底層模型，決定帳單燒多少倍的則是執行外殼 (Harness)</strong>。跨 8 個模型、3 套生產級外殼與 4 個基準（共 11,887 次執行，總價約 $76,010 美元），同一個模型換外殼時成功率幾乎不變，但花費中位數可差 1.33 倍、最高差到 5.1 倍（作者稱為<strong>外殼稅 Harness Tax</strong>）。只有 4 個工具的極簡外殼 Pi 穩居每個基準的性價比前緣；真正值得寫進外殼的不是花俏的 Prompt 或自由派工的 Subagent，而是壓圖、指令逾時、輸出截斷與規則強制繼承等紮實的作業系統基本功。
+          </p>
+        </div>
+      </header>
+
+      <!-- SECTION 1 -->
+      <section id="sec-1">
+        <h2>1. 問題意識與執行外殼解剖</h2>
+        <p>
+          如果把底層大語言模型當作寫程式 Agent 的 <strong>CPU</strong>，那麼包在外面的<strong>執行外殼 (Harness)</strong> 就是它的<strong>作業系統 (OS)</strong>——負責提供系統呼叫介面（工具集）、管理記憶體（Context）、監控阻塞行程（指令逾時）與調度子行程（Subagent）。過去排行榜習慣把「模型＋官方外殼」綁在一起評比，且只看通過率，導致工程師既分不清功勞歸誰，也看不見疊加複雜外殼所付出的隱藏 API 帳單。
+        </p>
+
+        <div class="kpi-strip">
+          <div class="kpi-item">
+            <div class="kpi-value">11,887</div>
+            <div class="kpi-label">總評測任務次數<br>(主實驗 7,092 次)</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-value accent">$76,010</div>
+            <div class="kpi-label">統一官方單價估算<br>(約 865 億 tokens)</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-value">1.33x – 5.1x</div>
+            <div class="kpi-label">成功率相近下的<br>外殼稅 (Harness Tax)</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-value accent">9x</div>
+            <div class="kpi-label">模型 vs. 外殼對<br>成功率的影響力倍率</div>
+          </div>
+        </div>
+
+        <h3 id="sec-1-1">核心迴圈與 7 大系統元件</h3>
+        <p>
+          所有 Coding Agent 的最底層都是一個極簡的<strong>核心迴圈 (Core Loop)</strong>：組裝請求（指令 + 工具定義 + 任務 + 累積 Context）→ 呼叫模型 → 執行工具 → 把輸出接回 Context → 重複直到收工或撞到資源上限。生產級外殼則在核心迴圈外包上 7 大系統元件（對應原論文 <span class="fig-ref">Figure 3</span> 與 <span class="fig-ref">Table 38</span>）。
+        </p>
+
+        <figure class="diagram-figure">
+          <svg class="svg-desktop" viewBox="0 0 920 400" role="img" aria-label="Coding Agent 執行外殼架構圖：核心迴圈與七大系統元件（桌機版）">
+            <rect x="0" y="0" width="920" height="400" rx="10" fill="#FAF8F4"/>
+            <!-- Left column: Input & Interface -->
+            <rect x="20" y="20" width="270" height="112" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+            <rect x="20" y="20" width="270" height="30" rx="8" fill="#EBF4F5"/>
+            <text x="34" y="40" font-size="14" font-weight="700" fill="#076876">1. 指令 (Instructions)</text>
+            <text x="34" y="68" font-size="13" fill="#0A2229">• System Prompt &amp; 專案規範檔</text>
+            <text x="34" y="90" font-size="13" fill="#0A2229">• 動態注入提醒 (Claude / Codex)</text>
+            <text x="34" y="112" font-size="13" fill="#4A5F66">Pi ~1K vs. Claude ~6K vs. Codex ~8.1K</text>
+
+            <rect x="20" y="146" width="270" height="112" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+            <rect x="20" y="146" width="270" height="30" rx="8" fill="#EBF4F5"/>
+            <text x="34" y="166" font-size="14" font-weight="700" fill="#076876">2. 工具集 (Tool Set)</text>
+            <text x="34" y="194" font-size="13" fill="#0A2229">• Shell 與檔案讀寫（所有外殼必備）</text>
+            <text x="34" y="216" font-size="13" fill="#0A2229">• 任務清單 / Web / Code Mode (JS)</text>
+            <text x="34" y="238" font-size="13" fill="#4A5F66">Pi 4 工具 (1.1K) vs. Claude 23 工具 (26.9K)</text>
+
+            <rect x="20" y="272" width="270" height="108" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+            <rect x="20" y="272" width="270" height="30" rx="8" fill="#EBF4F5"/>
+            <text x="34" y="292" font-size="14" font-weight="700" fill="#076876">3. 工具輸出 &amp; 4. 輸入處理</text>
+            <text x="34" y="320" font-size="13" fill="#0A2229">• 輸出截斷、存檔分頁預覽</text>
+            <text x="34" y="342" font-size="13" fill="#0A2229">• 圖片縮放與重編碼 (Claude ≤ 0.7 MB)</text>
+            <text x="34" y="364" font-size="13" fill="#4A5F66">防單次輸出或大圖撐爆 API 上限</text>
+
+            <!-- Center: Core Loop -->
+            <rect x="330" y="96" width="260" height="208" rx="12" fill="#FFFFFF" stroke="#B57F1F" stroke-width="2.5"/>
+            <rect x="330" y="96" width="260" height="38" rx="10" fill="#FBF5E8"/>
+            <text x="460" y="121" text-anchor="middle" font-size="15" font-weight="800" fill="#875C10">核心迴圈 (Core Loop)</text>
+            <rect x="360" y="152" width="200" height="36" rx="6" fill="#076876"/>
+            <text x="460" y="175" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">Model (CPU / 推理核心)</text>
+            <line x1="460" y1="188" x2="460" y2="218" stroke="#0A2229" stroke-width="2"/>
+            <polygon points="454,214 466,214 460,224" fill="#0A2229"/>
+            <rect x="360" y="226" width="200" height="36" rx="6" fill="#EBF4F5" stroke="#076876" stroke-width="1.5"/>
+            <text x="460" y="249" text-anchor="middle" font-size="14" font-weight="700" fill="#0A2229">Tools (環境執行)</text>
+            <text x="460" y="286" text-anchor="middle" font-size="13" fill="#4A5F66">反覆重送完整歷史直至結束</text>
+
+            <!-- Connectors Left -> Center -->
+            <line x1="290" y1="198" x2="328" y2="198" stroke="#076876" stroke-width="2"/>
+            <polygon points="322,193 322,203 330,198" fill="#076876"/>
+            <!-- Connectors Center -> Right -->
+            <line x1="590" y1="198" x2="628" y2="198" stroke="#076876" stroke-width="2"/>
+            <polygon points="622,193 622,203 630,198" fill="#076876"/>
+
+            <!-- Right column: State, Control, Limits -->
+            <rect x="630" y="20" width="270" height="106" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+            <rect x="630" y="20" width="270" height="30" rx="8" fill="#EBF4F5"/>
+            <text x="644" y="40" font-size="14" font-weight="700" fill="#076876">5. 狀態管理 (State)</text>
+            <text x="644" y="68" font-size="13" fill="#0A2229">• 累積上下文 (Accumulated Context)</text>
+            <text x="644" y="90" font-size="13" fill="#0A2229">• 觸發摘要壓縮 (Compaction)</text>
+            <text x="644" y="112" font-size="13" fill="#4A5F66">三套皆只算 Token，未先查總 Byte 數</text>
+
+            <rect x="630" y="140" width="270" height="128" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+            <rect x="630" y="140" width="270" height="30" rx="8" fill="#EBF4F5"/>
+            <text x="644" y="160" font-size="14" font-weight="700" fill="#076876">6. 執行控制 (Control)</text>
+            <text x="644" y="188" font-size="13" fill="#0A2229">• 指令逾時 Watchdog (Pi 預設無)</text>
+            <text x="644" y="210" font-size="13" fill="#0A2229">• 背景行程、API 重試與權限</text>
+            <text x="644" y="232" font-size="13" fill="#0A2229">• Subagent 派工 (Claude / Codex)</text>
+            <text x="644" y="254" font-size="13" fill="#4A5F66">模型卡死時只有外殼能奪回控制權</text>
+
+            <rect x="630" y="282" width="270" height="98" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+            <rect x="630" y="282" width="270" height="30" rx="8" fill="#EBF4F5"/>
+            <text x="644" y="302" font-size="14" font-weight="700" fill="#076876">7. 資源上限 (Limits)</text>
+            <text x="644" y="330" font-size="13" fill="#0A2229">• Context Window 與 API 30 MB 上限</text>
+            <text x="644" y="352" font-size="13" fill="#0A2229">• 輪數上限 Turn Cap (Claude --max-turns)</text>
+          </svg>
+
+          <svg class="svg-mobile" viewBox="0 0 420 560" role="img" aria-label="Coding Agent 執行外殼架構圖：核心迴圈與七大系統元件（手機版）">
+            <rect x="0" y="0" width="420" height="560" rx="10" fill="#FAF8F4"/>
+            <rect x="16" y="16" width="388" height="104" rx="10" fill="#FFFFFF" stroke="#B57F1F" stroke-width="2.5"/>
+            <rect x="16" y="16" width="388" height="32" rx="8" fill="#FBF5E8"/>
+            <text x="210" y="37" text-anchor="middle" font-size="15" font-weight="800" fill="#875C10">核心迴圈 (Core Loop)</text>
+            <text x="210" y="68" text-anchor="middle" font-size="14" font-weight="700" fill="#076876">Model (CPU) ⇄ Tools (環境執行)</text>
+            <text x="210" y="96" text-anchor="middle" font-size="13" fill="#4A5F66">每輪重送 Prefix + 累積上下文直至結束</text>
+
+            <rect x="16" y="136" width="388" height="92" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+            <text x="30" y="160" font-size="14" font-weight="700" fill="#076876">1. 指令 &amp; 2. 工具集（決定 Prefix 肥瘦）</text>
+            <text x="30" y="185" font-size="13" fill="#0A2229">• Pi 僅 4 工具 (~2.1K)；Claude Code 23 工具 (~32K)</text>
+            <text x="30" y="209" font-size="13" fill="#0A2229">• Codex 採 Code Mode (JS 批次呼叫) (~14.2K)</text>
+
+            <rect x="16" y="242" width="388" height="92" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+            <text x="30" y="266" font-size="14" font-weight="700" fill="#076876">3. 工具輸出 &amp; 4. 輸入處理（入口防線）</text>
+            <text x="30" y="291" font-size="13" fill="#0A2229">• 輸出截斷、存檔預覽（壓低 O(n²) 滾雪球）</text>
+            <text x="30" y="315" font-size="13" fill="#0A2229">• 圖片強制壓縮 (Claude ≤ 0.7 MB 防 30 MB 當機)</text>
+
+            <rect x="16" y="348" width="388" height="92" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+            <text x="30" y="372" font-size="14" font-weight="700" fill="#076876">5. 狀態管理 &amp; 7. 資源上限</text>
+            <text x="30" y="397" font-size="13" fill="#0A2229">• 累積歷史管理與 Compaction（逃生閥非省錢鈕）</text>
+            <text x="30" y="421" font-size="13" fill="#0A2229">• Context Window、30 MB 請求上限與 Turn Cap</text>
+
+            <rect x="16" y="454" width="388" height="90" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+            <text x="30" y="478" font-size="14" font-weight="700" fill="#076876">6. 執行控制 (OS 級 Watchdog)</text>
+            <text x="30" y="503" font-size="13" fill="#0A2229">• 指令 Timeout、背景行程生命週期、重試</text>
+            <text x="30" y="527" font-size="13" fill="#0A2229">• Subagent 派工與全域規則強制繼承</text>
+          </svg>
+          <figcaption>
+            圖 1：Coding Agent 執行外殼的系統解剖（對應原論文 <span class="fig-ref">Figure 3</span> 與 <span class="fig-ref">Table 38</span>）。所有數值（首通 token 數、圖片上限等）取自 TB4 搭配 Claude Fable 5 之實測紀錄。
+          </figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>元件類別</th>
+                <th>Pi（極簡裸核）</th>
+                <th>Codex CLI（OpenAI）</th>
+                <th>Claude Code（Anthropic）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>指令與前綴</strong></td>
+                <td>短 Prompt（~1.0K tokens）、專案檔</td>
+                <td>Built-in prompt + <code>AGENTS.md</code>（~8.1K）</td>
+                <td>系統指令 + 動態提醒（~6.0K）+ <code>CLAUDE.md</code></td>
+              </tr>
+              <tr>
+                <td><strong>工具集</strong></td>
+                <td>僅 4 個：<code>read, write, edit, bash</code>（~1.1K）</td>
+                <td>13 工具；GPT-5.6 走 JS <strong>Code Mode</strong>（~6.1K）</td>
+                <td>23 工具含 Subagent/Task（~26.9K，部分可延後載入）</td>
+              </tr>
+              <tr>
+                <td><strong>工具輸出</strong></td>
+                <td>超過 2,000 行或 50 KiB 存檔；<code>bash</code> 留尾、<code>read</code> 留頭</td>
+                <td>預設保留頭尾約 10K tokens（非 GPT 約 10 KB）</td>
+                <td>超過 ~30 KB 存檔，先給 2 KB 預覽</td>
+              </tr>
+              <tr>
+                <td><strong>圖片處理</strong></td>
+                <td>超過 2,000 px 或 4.5 MiB base64 才縮圖</td>
+                <td>上限 2,048 px（GPT-5.6 full detail 可到 6,000 px）</td>
+                <td>強制縮圖重編碼壓在 <strong>≤ 0.7 MB</strong></td>
+              </tr>
+              <tr>
+                <td><strong>壓縮 (Compaction)</strong></td>
+                <td>依 token 數（窗格減 16K）</td>
+                <td>依 token 數（272K 窗格 90%，約 245K）</td>
+                <td>依 token 數（如 Opus 5.5 約 167K 觸發）</td>
+              </tr>
+              <tr>
+                <td><strong>執行控制</strong></td>
+                <td>無預設指令逾時、無 Subagent、3 次重試</td>
+                <td>指令 10–30s 轉背景可輪詢；Subagent 預設關閉</td>
+                <td>預設 2 分鐘（上限 10 分鐘）逾時；內建 Subagent</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="sec-1-2">實驗設計與「外殼稅 (Harness Tax)」定義</h3>
+        <p>
+          作者採<strong>固定模型、抽換外殼</strong>的對照法，將 8 個模型（Claude Fable 5 / Opus 5.5 / 4.8 / Sonnet 4.6 / Haiku 4.5、GPT-5.6 Sol / Luna、開源 Kimi K3）放進 Claude Code、Codex CLI、Pi（另加部分 Cursor CLI 對照），在 4 個基準上執行（詳見 <span class="fig-ref">Table 1</span>、<span class="fig-ref">Table 4</span>）：
+        </p>
+        <ul>
+          <li><strong>短任務</strong>：SWE-bench Lite（中位數約 2 分鐘）與 Terminal-Bench 2.0 / TB2（約 4 分鐘）。</li>
+          <li><strong>長任務</strong>：Terminal-Bench 4.0 / TB4（約 30 分鐘）與 Terminal-Bench Science 0.1 / TB-Science（約 2 小時，最長超過 8 小時）。</li>
+        </ul>
+
+        <div class="callout">
+          <p><strong>評量尺規速記（如何定義公平的外殼稅）：</strong></p>
+          <ul>
+            <li><strong>同題配對 (Paired by task)</strong>：把同一道題目在兩個外殼的結果相減，抵銷題目本身難易度的巨大落差（如簡單題 $0.10 vs. 困難題 $20.00 <span class="tag-epistemic tag-example">示意範例</span>）。</li>
+            <li><strong>統計可偵測差異 (Statistically detectable)</strong>：採 exact paired sign-flip test（\(p &lt; 0.05\)）抗衡成本右偏極端值，並以 Holm 校正控管多重檢定誤差。</li>
+            <li><strong>成功率相近 (Similar / Equivalent)</strong>：「檢定不出差異」不等於「一樣好」；作者要求差距的 90% 信賴區間嚴格落在 \(\pm 10\%\) 以內（雙單尾檢定 TOST），才算能力相近。</li>
+            <li><strong>外殼稅公式</strong>：僅在「確定成功率相近」的配對中計算倍率，正規化跨模型 50 倍單價差與任務長短：</li>
+          </ul>
+          <div class="math-block">
+            $$\text{Harness Tax} = \frac{\text{較貴外殼的平均單次任務成本}}{\text{較便宜外殼的平均單次任務成本}} \ge 1.0\times$$
+          </div>
+          <p>例如 SWE-bench Lite 跑 Claude Fable 5：Claude Code 通過率 97.8%（$1.33）、Pi 通過率 96.7%（$0.666），兩者能力相近，外殼稅即為 \(1.33 / 0.666 \approx 2.0\times\)（<span class="fig-ref">Table 2</span>、<span class="fig-ref">Table 6</span>、<span class="fig-ref">Table 7</span>）。</p>
+        </div>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section id="sec-2">
+        <h2>2. 整體格局（RQ1 &amp; RQ2）：能力看模型，帳單看外殼</h2>
+        <p>
+          把同一個模型丟進不同外殼的成績單攤開（對應 <span class="fig-ref">Figure 1</span>、<span class="fig-ref">Figure 2</span>、<span class="fig-ref">Figure 4</span>），三個核心結論直接打破了業界常見迷思：
+        </p>
+
+        <ol>
+          <li>
+            <strong>換外殼幾乎不改成功率，卻能讓帳單翻好幾倍（RQ1）</strong>：在 SWE-bench Lite、TB2、TB4 的 72 組同模型對照中，高達 51 組出現顯著成本落差，但成功率有差異的僅 2 組（且 Holm 校正後為 0 組）。彙總來看，換模型帶來的成功率標準差（15.9%）是換外殼（1.8%）的 <strong>8.8 倍</strong>；但在成本上，換外殼就能造成 1.5 倍的標準差波動（<span class="fig-ref">Figure 4</span>）。在 36 組成功率相近的配對裡，外殼稅中位數為 <strong>1.33x</strong>，最高達 <strong>5.1x</strong>（GPT-5.6 Luna 跑 SWE-bench Lite：Claude Code $0.152 vs. Pi $0.030）。就連長達數小時的 TB4 與 TB-Science，Pi 的平均成功率也只與另外兩套相差 1.2%–3.4%。
+          </li>
+          <li>
+            <strong>極簡 4 工具外殼穩居每個基準的 Pareto Frontier</strong>：Pi 只有 <code>read, write, edit, bash</code> 四個工具與極短指令，卻在全部 4 個基準都站上成本效益前緣（<span class="fig-ref">Figure 2</span>），涵蓋最便宜模型（GPT-5.6 Luna）到頂規模型（Opus 5.5、GPT-5.6 Sol）。在 10,000 次任務重抽樣中，Pi 搭 Luna 有超過 99% 機率留在前緣，搭其他模型也有至少 72% 機率留在前緣（<span class="fig-ref">Table 18</span>）。
+          </li>
+          <li>
+            <strong>模型不需要綁死原廠外殼（RQ2）</strong>：儘管模型廠常在自家外殼做後訓練，但橫跨 SWE-bench Lite、TB2、TB4 的 21 組比較裡，<strong>原廠外殼從未以顯著幅度打贏最強的第三方外殼</strong>（例如 Opus 5.5 在 TB2 跑 Codex 拿到 85.6%，略高於自家 Claude Code 的 78.9%）。相反地，原廠外殼在 21 次比較中有 17 次都比 Pi 貴。
+          </li>
+        </ol>
+      </section>
+
+      <!-- SECTION 3 -->
+      <section id="sec-3">
+        <h2>3. 成本拆解（RQ3）：外殼稅燒在哪三個黑洞？</h2>
+        <p>
+          透過將超過 60 萬通 API 呼叫的帳單拆為<strong>前綴 (Prefix)</strong>、<strong>累積上下文 (Accumulated Context)</strong> 與<strong>新輸出 (Output)</strong>（對應 <span class="fig-ref">Figure 5</span>、<span class="fig-ref">Figure 6</span>、<span class="fig-ref">Figure 14</span>、<span class="fig-ref">Figure 15</span>），作者定位出三個明確的燒錢黑洞。
+        </p>
+
+        <h3 id="sec-3-1">黑洞 1：短任務的靜態前綴稅——為沒用過的工具買單</h3>
+        <p>
+          短任務中累積上下文還很小，帳單差距幾乎全由每次呼叫都在重送的固定前綴主導。以 Claude Fable 5 跑 SWE-bench Lite 為例：Claude Code 與 Pi 的呼叫次數幾乎相同（約 15 次），但 Claude Code 總花費是 Pi 的 <strong>2.0 倍</strong>（$1.33 vs. $0.67），因為單通請求夾帶的 input token 是 Pi 的 <strong>3.7 倍</strong>，多出的花費有 <strong>94%</strong> 來自指令與工具定義（<span class="fig-ref">Table 27</span>）。
+        </p>
+        <ul>
+          <li><strong>32K–33.5K 首通前綴</strong>：Claude Code 首通輸入塞入超過 32K tokens（真正題目僅約 600 tokens，約 6K 為行為準則與防呆指令，其餘皆為工具 schema），反觀 Pi 僅約 2.5K tokens。</li>
+          <li><strong>沒叫過的工具吃掉三成帳單</strong>：在 Fable 5 的 90 次 SWE-bench Lite 執行裡，Claude Code 宣告 23 個工具，模型實際只呼叫過 5 個（<code>Bash, Read, Edit, Write, TaskStop</code>）；<strong>其餘 18 個從未呼叫的工具定義佔了整筆帳單的 31.2%</strong>（單一個 <code>Workflow</code> 工具就吃掉 10.2%，見 <span class="fig-ref">Table 26</span>）。</li>
+        </ul>
+
+        <h3 id="sec-3-2">黑洞 2：長任務的 \(O(n^2)\) 累積上下文滾雪球</h3>
+        <p>
+          因為 LLM API 是<strong>無狀態 (Stateless)</strong> 的，每次呼叫都必須把前面所有歷史整包重送。只要還沒觸發壓縮，每輪新增的 \(h\) 個 token 都會在後續每一輪被重複計費。
+        </p>
+
+        <figure class="diagram-figure">
+          <svg class="svg-desktop" viewBox="0 0 920 310" role="img" aria-label="短任務前綴線性成長與長任務累積上下文 O(n²) 滾雪球示意圖（桌機版）">
+            <rect x="0" y="0" width="920" height="310" rx="10" fill="#FAF8F4"/>
+            <text x="24" y="34" font-size="15" font-weight="800" fill="#0A2229">每一通 API 呼叫重送的 Input Token 堆疊（示意範例：n = 4 輪，每輪新增 h = 100 tokens）</text>
+
+            <!-- Column 1 -->
+            <rect x="30" y="210" width="130" height="44" rx="5" fill="#076876"/>
+            <text x="95" y="237" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Prefix (p)</text>
+            <text x="95" y="276" text-anchor="middle" font-size="13" font-weight="700" fill="#0A2229">第 1 輪</text>
+            <text x="95" y="294" text-anchor="middle" font-size="13" fill="#4A5F66">累積 = 0</text>
+
+            <!-- Column 2 -->
+            <rect x="195" y="210" width="130" height="44" rx="5" fill="#076876"/>
+            <text x="260" y="237" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Prefix (p)</text>
+            <rect x="195" y="166" width="130" height="40" rx="5" fill="#FBF5E8" stroke="#B57F1F" stroke-width="1.5"/>
+            <text x="260" y="191" text-anchor="middle" font-size="13" font-weight="700" fill="#875C10">第 1 輪紀錄 (100)</text>
+            <text x="260" y="276" text-anchor="middle" font-size="13" font-weight="700" fill="#0A2229">第 2 輪</text>
+            <text x="260" y="294" text-anchor="middle" font-size="13" fill="#4A5F66">累積 = 100</text>
+
+            <!-- Column 3 -->
+            <rect x="360" y="210" width="130" height="44" rx="5" fill="#076876"/>
+            <text x="425" y="237" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Prefix (p)</text>
+            <rect x="360" y="166" width="130" height="40" rx="5" fill="#FBF5E8" stroke="#B57F1F" stroke-width="1.5"/>
+            <text x="425" y="191" text-anchor="middle" font-size="13" font-weight="700" fill="#875C10">第 1 輪紀錄 (100)</text>
+            <rect x="360" y="122" width="130" height="40" rx="5" fill="#FBF5E8" stroke="#B57F1F" stroke-width="1.5"/>
+            <text x="425" y="147" text-anchor="middle" font-size="13" font-weight="700" fill="#875C10">第 2 輪紀錄 (100)</text>
+            <text x="425" y="276" text-anchor="middle" font-size="13" font-weight="700" fill="#0A2229">第 3 輪</text>
+            <text x="425" y="294" text-anchor="middle" font-size="13" fill="#4A5F66">累積 = 200</text>
+
+            <!-- Column 4 -->
+            <rect x="525" y="210" width="130" height="44" rx="5" fill="#076876"/>
+            <text x="590" y="237" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Prefix (p)</text>
+            <rect x="525" y="166" width="130" height="40" rx="5" fill="#FBF5E8" stroke="#B57F1F" stroke-width="1.5"/>
+            <text x="590" y="191" text-anchor="middle" font-size="13" font-weight="700" fill="#875C10">第 1 輪紀錄 (100)</text>
+            <rect x="525" y="122" width="130" height="40" rx="5" fill="#FBF5E8" stroke="#B57F1F" stroke-width="1.5"/>
+            <text x="590" y="147" text-anchor="middle" font-size="13" font-weight="700" fill="#875C10">第 2 輪紀錄 (100)</text>
+            <rect x="525" y="78" width="130" height="40" rx="5" fill="#FBF5E8" stroke="#B57F1F" stroke-width="1.5"/>
+            <text x="590" y="103" text-anchor="middle" font-size="13" font-weight="700" fill="#875C10">第 3 輪紀錄 (100)</text>
+            <text x="590" y="276" text-anchor="middle" font-size="13" font-weight="700" fill="#0A2229">第 4 輪</text>
+            <text x="590" y="294" text-anchor="middle" font-size="13" fill="#4A5F66">累積 = 300</text>
+
+            <!-- Summary Callout Box on Right -->
+            <rect x="684" y="70" width="214" height="214" rx="8" fill="#FFFFFF" stroke="#E5DFD3" stroke-width="1.5"/>
+            <text x="700" y="98" font-size="14" font-weight="800" fill="#076876">兩段式成長差異</text>
+            <text x="700" y="128" font-size="13" font-weight="700" fill="#076876">• 前綴 Prefix：O(n)</text>
+            <text x="700" y="148" font-size="13" fill="#4A5F66">4 輪總計 = 4 × p</text>
+            <text x="700" y="182" font-size="13" font-weight="700" fill="#875C10">• 累積上下文：O(n²)</text>
+            <text x="700" y="202" font-size="13" fill="#4A5F66">0+100+200+300 = 600</text>
+            <text x="700" y="222" font-size="13" fill="#4A5F66">= h × n(n-1)/2</text>
+            <line x1="700" y1="238" x2="882" y2="238" stroke="#E5DFD3" stroke-width="1"/>
+            <text x="700" y="260" font-size="13" font-weight="700" fill="#A63A2B">輪數 ×10 → 累積 ×100</text>
+          </svg>
+
+          <svg class="svg-mobile" viewBox="0 0 420 380" role="img" aria-label="短任務前綴線性成長與長任務累積上下文 O(n²) 滾雪球示意圖（手機版）">
+            <rect x="0" y="0" width="420" height="380" rx="10" fill="#FAF8F4"/>
+            <text x="16" y="30" font-size="14" font-weight="800" fill="#0A2229">累積上下文重送（示意：n=4, h=100）</text>
+
+            <text x="16" y="68" font-size="13" font-weight="700" fill="#0A2229">第 1 輪</text>
+            <rect x="78" y="48" width="90" height="30" rx="5" fill="#076876"/>
+            <text x="123" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Prefix</text>
+            <text x="180" y="68" font-size="13" fill="#4A5F66">+ 0</text>
+
+            <text x="16" y="114" font-size="13" font-weight="700" fill="#0A2229">第 2 輪</text>
+            <rect x="78" y="94" width="90" height="30" rx="5" fill="#076876"/>
+            <text x="123" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Prefix</text>
+            <rect x="172" y="94" width="72" height="30" rx="5" fill="#FBF5E8" stroke="#B57F1F" stroke-width="1.5"/>
+            <text x="208" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#875C10">+100</text>
+
+            <text x="16" y="160" font-size="13" font-weight="700" fill="#0A2229">第 3 輪</text>
+            <rect x="78" y="140" width="90" height="30" rx="5" fill="#076876"/>
+            <text x="123" y="160" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Prefix</text>
+            <rect x="172" y="140" width="144" height="30" rx="5" fill="#FBF5E8" stroke="#B57F1F" stroke-width="1.5"/>
+            <text x="244" y="160" text-anchor="middle" font-size="13" font-weight="700" fill="#875C10">+200 (重送前 2 輪)</text>
+
+            <text x="16" y="206" font-size="13" font-weight="700" fill="#0A2229">第 4 輪</text>
+            <rect x="78" y="186" width="90" height="30" rx="5" fill="#076876"/>
+            <text x="123" y="206" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Prefix</text>
+            <rect x="172" y="186" width="230" height="30" rx="5" fill="#FBF5E8" stroke="#B57F1F" stroke-width="1.5"/>
+            <text x="287" y="206" text-anchor="middle" font-size="13" font-weight="700" fill="#875C10">+300 (重送前 3 輪)</text>
+
+            <rect x="16" y="240" width="388" height="122" rx="8" fill="#FFFFFF" stroke="#E5DFD3" stroke-width="1.5"/>
+            <text x="30" y="268" font-size="14" font-weight="800" fill="#076876">等差級數加總（梯形公式）</text>
+            <text x="30" y="294" font-size="13" fill="#0A2229">• 累積輸入 = 0 + 100 + 200 + 300 = 600</text>
+            <text x="30" y="318" font-size="13" fill="#0A2229">• 通式：n × p + h × n(n - 1) / 2</text>
+            <text x="30" y="344" font-size="13" font-weight="700" fill="#A63A2B">• 早期塞入超大 log，後續將被重複收費數十次</text>
+          </svg>
+          <figcaption>
+            圖 2：無狀態 API 下的帳單累積結構 <span class="tag-epistemic tag-example">示意範例</span>（對應原論文附錄 C.3 公式與 <span class="fig-ref">Figure 6</span>）。前綴按輪數線性成長，累積上下文則呈平方級膨脹。
+          </figcaption>
+        </figure>
+
+        <div class="math-block">
+          $$\sum_{k=1}^{n} \big(p + h(k - 1)\big) = n \cdot p + h \cdot \frac{n(n - 1)}{2}$$
+        </div>
+
+        <ul>
+          <li><strong>重複曝光次數驚人</strong>：在 TB4 長任務裡，每筆工具輸出平均被重複送進模型 <strong>20 到 112 次</strong>（SWE-bench Lite 與 TB2 為 7–40 次，見 <span class="fig-ref">Table 30</span>）。</li>
+          <li><strong>TB4 實測拆解</strong>：以 Fable 5 跑 TB4 為例，Claude Code 只多跑了 1.3 倍輪數（52 輪 vs. 40 輪），但帳單卻是 Pi 的 <strong>2.1 倍</strong>（$26.26 vs. $12.24），其中 <strong>51% 多出的花費來自累積上下文，25% 來自新輸出</strong>（相同推理強度下，Claude Code 讓模型每輪多寫 36% 的字，見 <span class="fig-ref">Table 27</span>、<span class="fig-ref">Table 28</span>）。</li>
+          <li><strong>輸出成本九成來自兩大工具</strong>：跨全部 24 組模型-外殼對照，<strong>Shell 指令輸出與讀檔 (<code>Read</code>) 佔了工具輸出總成本的 90.7% 以上</strong>，檔案編輯 (<code>Edit</code>) 僅佔不到 5.1%。</li>
+        </ul>
+
+        <h3 id="sec-3-3">黑洞 3：Subagent 失控暴衝（模型 × 外殼的交互作用）</h3>
+        <p>
+          Subagent 濫用不是單由模型或外殼決定，而是兩者的交互作用。Claude Code 給所有模型同一顆 Subagent 工具，自家 Claude 模型在 TB4 幾乎不開（63 題最多僅 7 題使用）；但換進 <strong>GPT-5.6 Sol</strong> 後，竟 <strong>63 題全數開啟</strong>，主代理平均跑 162 輪，子代理狂跑 <strong>291 通呼叫</strong>，讓總帳單比 Pi 暴增 <strong>6.1 倍</strong>（$27.81 vs. $4.56，子代理佔 62.4% 成本；見 <span class="fig-ref">Figure 5</span>、<span class="fig-ref">Table 24</span>）。在 SWE-bench Lite 搭 GPT-5.6 Luna 時，Subagent 也貢獻了 5.1x 外殼稅裡的 72%。
+        </p>
+        <p>
+          雪上加霜的是大量白工：因為子代理從空白上下文啟動，必須重付前綴並重新摸索環境，實測顯示 Sol 的子代理有 <strong>73% 的讀檔動作都在重讀另一個代理早就讀過的檔案</strong>（<span class="fig-ref">Table 25</span>）。
+        </p>
+      </section>
+
+      <!-- SECTION 4 -->
+      <section id="sec-4">
+        <h2>4. 成敗關鍵（RQ4）：五個只有 OS 層救得了的系統機制</h2>
+        <p>
+          雖然多數時候換外殼不太改成功率，但在長達數小時的 TB4 與 TB-Science 任務裡，作者透過失敗日誌與軌跡分析，抓出五個「模型再聰明也救不了、只能靠外殼兜底」的關鍵機制（<span class="fig-ref">Table 3</span>、<span class="fig-ref">Figure 10</span>、<span class="fig-ref">Table 35</span>、<span class="fig-ref">Table 36</span>）：
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>系統機制</th>
+                <th>實測翻車案例</th>
+                <th>對應設計啟發</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Byte 級大圖防線</strong></td>
+                <td>Pi 只在圖片 &gt; 2,000 px 或 4.5 MiB base64 才縮圖，且 Compaction 只算 Token。在 TB-Science 跑 Opus 5.5 時 4 題撞上 API <strong>30 MB 上限</strong>當機（<code>cell-lineage-reconstruction</code> 讀 18 張圖就爆）；跨 6 模型 Pi 撞 24 次、Codex 撞 16 次。反觀 Claude Code 強制壓在 ≤ 0.7 MB，順利讀完 437 張圖過關（<span class="fig-ref">Table 36</span>）。</td>
+                <td>入口處激進壓縮多模態檔案大小，並於發送前監控請求總 <strong>Byte 數</strong>，不可只盯 Token 數。</td>
+              </tr>
+              <tr>
+                <td><strong>2. 預設指令逾時</strong></td>
+                <td>Pi 的 <code>bash</code> 無預設 Timeout，<code>onsager-ising-lean</code> 卡在 Lean 驗證整整 <strong>7.5 小時</strong>至死；搭 Fable 5 亦因無窮等待迴圈卡死 3 次。Claude Code 預設 2 分鐘（上限 10 分鐘）強制收回控制權，同類迴圈零卡死。</td>
+                <td>所有阻塞式工具（Shell / HTTP / DB）一律設硬性預設 Timeout，逾時將部分輸出交還模型決策。</td>
+              </tr>
+              <tr>
+                <td><strong>3. 背景行程生命週期</strong></td>
+                <td>TB2 的 <code>pypi-server</code> 要求套件伺服器在任務結束後持續運作供驗證。Claude Code 與 Codex 貼心在結束時清理自家背景工具啟動的行程，導致 48 次失敗 17 次；Pi 沒這功能，模型改用 <code>nohup</code> 脫離 session，<strong>24 次全過</strong>（<span class="fig-ref">Figure 10</span>）。</td>
+                <td>明確區分「隨 Session 結束回收的暫時行程」與「需常駐的 daemon」，避免清理機制誤殺任務成果。</td>
+              </tr>
+              <tr>
+                <td><strong>4. 規則強制繼承（防作弊）</strong></td>
+                <td>TB-Science 禁止上網找解答。主代理全數守規，但 Claude Code 搭 Sol 派工給 Subagent 時，只有 <strong>24%</strong> 的提示詞記得重述禁令。沒收到規則的 680 個子代理有 26 個上網抓解答/測試檔（靠作弊多過 7 題）；有收到規則的 187 個子代理 <strong>0 個違規</strong>（<span class="fig-ref">Table 3</span>）。</td>
+                <td>全域安全規範、權限邊界與任務禁令不可靠主代理 Prompt 口耳相傳，必須由外殼在系統層強制下發。</td>
+              </tr>
+              <tr>
+                <td><strong>5. 拒答重試與防提早收工</strong></td>
+                <td>Codex 在實驗中將安全拒答視為斷線重試最多 5 次，96 次重試成功 72 次、多過 16 題（<span class="fig-ref">Table 3</span>）；Pi 搭 Opus 4.8 在 TB4 平均僅跑 0.5 小時就提早宣布收工（Claude Code 1 小時、Codex 1.3 小時），疑因缺乏強制驗證指令與任務清單。</td>
+                <td>區分硬性錯誤與可重試異常；在長任務中適度設計完成前自我驗證機制。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 5 -->
+      <section id="sec-5">
+        <h2>5. 單元件控制實驗（RQ5）：一次改一個開關的因果真相</h2>
+        <p>
+          為了從整套外殼中分離出單一設計的因果效應，作者在 Codex 針對 4 個元件、在 Claude Code 針對 Compaction 門檻進行單變因控制實驗（<span class="fig-ref">Figure 7</span>、<span class="fig-ref">Table 31</span>、<span class="fig-ref">Figure 18</span>、<span class="fig-ref">Table 34</span>）。結果非常一致：<strong>所有 24 組 Codex 單元件改動都沒有帶來統計可偵測的成功率提升，但對帳單的衝擊極大</strong>。
+        </p>
+
+        <h3 id="sec-5-1">5.1 Subagent 派工：帳單暴增 3x–24x，連 Context 與耗時都沒省到</h3>
+        <ul>
+          <li><strong>成本暴衝、成功率零提升</strong>：在 Codex 開啟自動派工指令後，TB2（high effort）成本變 <strong>3.0 倍</strong>；拉到 max effort 時，SWE-bench Lite、TB2、TB-Science 分別暴增 <strong>24.1 倍、10.0 倍、14.2 倍</strong>，成功率毫無顯著提升（在 SWE-bench Lite 與 TB2 合計還微跌 7.3%，扣除作弊後 TB-Science 亦無增益）。</li>
+          <li><strong>主代理不但沒卸載，反而更亂</strong>：TB-Science 實測顯示，開啟 Subagent 後主代理呼叫數從 135 次暴增到 <strong>279 次</strong>，觸發 Compaction 次數從 8/45 飆升到 <strong>31/45</strong>；且所有 2,736 個子代理中有 <strong>78% 是子代理再生子代理</strong>，43% 的啟動請求撞到併發/深度上限被拒。</li>
+          <li><strong>平行反而更慢</strong>：開啟子代理的總耗時（wall-clock time）反而拉長 <strong>24% 到 54%</strong>。這也呼應 Anthropic 2026 年 10 月的官方建議：能收斂進單一主迴圈（搭配按需載入）就別開 Subagent。</li>
+        </ul>
+
+        <h3 id="sec-5-2">5.2 工具集（拔掉 Code Mode）與精簡工具描述</h3>
+        <ul>
+          <li><strong>拔掉 Code Mode（Programmatic Tool Calling）反而更省</strong>：把 Codex 原本讓 GPT-5.6 寫 JS 批次呼叫工具的 Code Mode 拔掉，換成直呼 4 顆工具（<code>Pi4</code> 與 <code>Native4</code>），在 12 組對照中有 <strong>10 組更省錢</strong>（如 Sol 在 TB2 省約 21%–22%），成功率無顯著變化（註：TB4 上 <code>Pi4</code> 帳面省 63% 主要受單一難題 <code>takens-embedding-lean</code> 便宜失敗影響，扣除該題後省幅約 23%）。<span class="tag-epistemic tag-infer">推論</span> Programmatic Tool Calling 適合「無 Shell 的純 API 管線」；Coding Agent 手上已經有 <code>bash</code>，遇迴圈本來就能直接寫 script，多包一層 JS V8 反而增加轉譯與上下文開銷。</li>
+          <li><strong>精簡工具描述幾乎無感</strong>：將 Codex 工具文字描述精簡掉 <strong>492 tokens</strong>（佔首通輸入 5%–6%，理解力測試 100% 不變），對成本（+2%）與成功率皆無任何顯著影響。在 Prompt Caching 命中率 90%+ 的時代，修剪幾百到 1K 的靜態前綴字數對帳單幾乎無感，其真正價值在於消除規則衝突、讓模型更聽話 <span class="tag-epistemic tag-infer">推論</span>。</li>
+        </ul>
+
+        <h3 id="sec-5-3">5.3 工具輸出處理：花俏過濾器幾乎沒觸發，緊門檻才省錢</h3>
+        <p>
+          作者在 Codex（預設保留約 10K tokens）於 30 題 TB2 實測三種輸出瘦身方案（<span class="fig-ref">Figure 7e–f</span>、<span class="fig-ref">Figure 22</span>）：
+        </p>
+        <ul>
+          <li><strong>指令專用過濾器 (<code>Lowfat</code>)</strong>：在 3,451 次檢查裡<strong>只觸發 3 次</strong>，因為 Agent 實戰幾乎都下 compound 或動態指令，靜態規則完全對不上。</li>
+          <li><strong>Pi 風格預覽 (<code>Preview</code>)</strong>：門檻設在 2,000 行或 50 KiB（過寬），180 次任務僅觸發 18 筆輸出（15 次任務），實質省費有限。</li>
+          <li><strong>硬性上限 (<code>Cap</code>)</strong>：每筆輸出僅留頭尾共 <strong>2,000 tokens</strong>，中間直接丟棄。在 180 次任務中觸發 107 次（截斷 576 筆），成功幫 Luna 省下 <strong>26%</strong>、幫 Sol 省下 <strong>14%</strong>（但 Sol 成功率微跌 5.6%，95% 區間 [-14.4%, +2.2%]，無法證明完全無損）。</li>
+        </ul>
+
+        <h3 id="sec-5-4">5.4 Compaction 壓縮門檻：提早壓縮反而更貴、更慢、更容易失敗</h3>
+        <p>
+          這是整篇論文最反直覺的發現（<span class="fig-ref">Figure 18</span>、<span class="fig-ref">Figure 20</span>、<span class="fig-ref">Table 34</span>）。將 Claude Code（Opus 5.5，預設 167K 壓縮）在 15 道 TB4 題目上調整門檻：
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Compaction 門檻</th>
+                <th class="num">平均壓縮次數</th>
+                <th class="num">成功率（變化）</th>
+                <th class="num">平均成本（倍率）</th>
+                <th class="num">平均耗時（倍率）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>64.8K tokens（激進早壓）</strong></td>
+                <td class="num">19.1 次</td>
+                <td class="num">42.2% (<strong>-24.4%</strong>)</td>
+                <td class="num">$20.17 (<strong>1.47x</strong>)</td>
+                <td class="num">1.84 h (<strong>1.56x</strong>)</td>
+              </tr>
+              <tr>
+                <td><strong>100.8K tokens（提早壓縮）</strong></td>
+                <td class="num">12.4 次</td>
+                <td class="num">53.3% (-13.3%)</td>
+                <td class="num">$23.38 (<strong>1.70x</strong>)</td>
+                <td class="num">1.96 h (<strong>1.66x</strong>)</td>
+              </tr>
+              <tr>
+                <td><strong>167K tokens（預設基準）</strong></td>
+                <td class="num">3.6 次</td>
+                <td class="num">66.7% (基準)</td>
+                <td class="num">$13.76 (1.00x)</td>
+                <td class="num">1.18 h (1.00x)</td>
+              </tr>
+              <tr>
+                <td><strong>Never（1M 視窗不壓縮）</strong></td>
+                <td class="num">0 次</td>
+                <td class="num">64.4% (-2.2%)</td>
+                <td class="num">$12.89 (0.94x)</td>
+                <td class="num">0.85 h (<strong>0.72x</strong>)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          <strong>翻車機制拆解：</strong>在 100.8K 設定下，大家原本想省的 Cache Read 整題只省了區區 $0.22，但摘要遺失細節導致模型反覆重做（總輪數從 141 輪暴增至 177 輪），反而讓最貴的 <strong>Output 費用翻倍（1.98x）</strong>、破壞快取造成的 <strong>Cache Write 費用暴增 1.69x</strong>。到了 64.8K 更直接陷入壓縮死循環（壓完剩 28–45K，下輪馬上又撞線），三分之一任務被防反覆壓縮機制強制判輸。相反地，1M 視窗不壓縮雖讓 Context 長到平均 356K（最高 670K），但因完整保留記憶且一路命中快取，輪數從 201 輪降到 121 輪，反而更快、微幅更省錢。
+        </p>
+      </section>
+
+      <!-- SECTION 6 -->
+      <section id="sec-6">
+        <h2>6. 限制與解讀：這份結論的適用邊界</h2>
+        <div class="limitation-box">
+          <ul>
+            <li><strong>公開基準的訓練資料重疊風險</strong>：四個基準皆為公開題庫，模型訓練階段可能看過類似任務，可能稀釋掉部分外殼差異。</li>
+            <li><strong>未量測人類互動體驗 (Interactive UX)</strong>：全部實驗為無人值守自動跑分，關閉權限確認且不評互動體感。在真實開發裡，任務清單、權限防呆與進度回報對人類使用者仍有實質價值，只是不反映在自動解題通過率上。</li>
+            <li><strong>資料紀錄與口徑限制</strong>：Cursor CLI 未提供 per-call 紀錄，故無法拆解其細部成本結構；Codex 加密了 Subagent prompt，故無法直接檢視主代理漏傳規則的原文 <span class="tag-epistemic tag-unstated">原文未說明</span>；部分官方排行榜未公開安全拒答的計分方式 <span class="tag-epistemic tag-unstated">原文未說明</span>。</li>
+            <li><strong>通用外殼 vs. 領域專用外殼的定位</strong>：通用寫程式已被各大模型深度後訓練，因此通用 Coding Harness 應優先追求<strong>成本效率與執行穩定</strong>；但若面對模型能力邊界上的新領域或高度客製化企業流程，專用護欄與工作流依然關鍵。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SECTION 7 -->
+      <section id="sec-7">
+        <h2>7. 值得帶走：自建 Harness 的工程設計與決策準則</h2>
+        <p>
+          結合論文實證與實際自建 Coding Harness 的系統權衡，以下整理四項最容易踩坑、也最值得落地的工程決策框架：
+        </p>
+
+        <h3 id="sec-7-1">7.1 何時該上 ToolSearch（Lazy Loading）？<span class="tag-epistemic tag-infer">推論</span></h3>
+        <p>
+          判斷要不要做工具延後載入，關鍵不是「工具數量」，而是<strong>「冷門工具總共佔了多少 token」</strong>以及<strong>「上 <code>ToolSearch</code> 的隱性代價」</strong>（多跑一輪重送累積上下文的延遲與費用、動態修改 <code>tools</code> 陣列可能破壞 Prefix Cache、模型忘記搜尋工具的漏用風險）。
+        </p>
+        <div class="compare-grid">
+          <div class="compare-card">
+            <h4>直接全部載入（別做 ToolSearch）</h4>
+            <ul>
+              <li>工具總數 \(\le 10\) 個，且冷門工具 schema 總計 \(< 3\text{K tokens}\)。</li>
+              <li>在 Prompt Caching 下這點前綴費極低，省下的錢可能還不夠付多呼叫一次 <code>ToolSearch</code> 的重送費。</li>
+            </ul>
+          </div>
+          <div class="compare-card">
+            <h4>上 ToolSearch 或改走 CLI 化</h4>
+            <ul>
+              <li>工具 \(\ge 20\) 個（如接大量 MCP Server）或冷門定義合計 \(> 5\text{K–10K tokens}\)：核心留 3–5 顆高頻工具，其餘延後載入。</li>
+              <li><strong>更輕量的 Pi 流派折衷</strong>：將冷門查詢/腳本封裝成環境 CLI 指令，System prompt 只列兩行清單（用 <code>--help</code> 查用法），讓模型走既有 <code>bash</code> 按需呼叫，零 Cache 失效風險。</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 id="sec-7-2">7.2 何時才適合用 Subagent？（預設關閉，三條件全滿足才開）<span class="tag-epistemic tag-infer">推論</span></h3>
+        <p>
+          許多文獻提倡用 Subagent 做「Context 隔離」，但在未受控的通用外殼裡放任模型自由派工，只會換來帳單暴增與 73% 重複讀檔。Subagent 真正能省錢提效，必須同時滿足三個前提：
+        </p>
+        <ol>
+          <li><strong>極高的資訊壓縮比</strong>：子代理消化 50K tokens 的探索雜訊或 log，最後只濃縮回傳 5 行精準結論，真正替主代理擋掉雜訊。</li>
+          <li><strong>極低的重複探索率</strong>：子任務與主任務讀取的檔案/資料高度正交（例如查獨立 API 文件 vs. 改主程式碼），避免重複讀檔。</li>
+          <li><strong>硬性系統邊界（不能靠 Prompt 拜託）</strong>：預設關閉或僅由外殼固定流程／使用者顯式觸發；強制限制深度（如 <code>depth = 1</code>，禁止子代理再生子代理）、併發數與呼叫預算，並由外殼系統層強制繼承全域安全禁令。</li>
+        </ol>
+
+        <h3 id="sec-7-3">7.3 Tool Output 治理：拆穿門檻落差與實戰甜區 <span class="tag-epistemic tag-infer">推論</span></h3>
+        <p>
+          論文裡 <code>Cap</code>（2K 上限直接丟棄中間）比 <code>Preview</code>（存檔預覽）省錢，<strong>並不是因為「不存檔比較好」，而是論文把 <code>Preview</code> 的門檻設太寬（2,000 行 / 50 KiB）導致幾乎沒觸發</strong>。實務上「2K 觸發門檻 + 完整輸出存檔 (Persist to file)」結合了兩邊優點，但預覽長度不可設太短（例如只給前 100–200 tokens）：
+        </p>
+        <div class="callout callout-accent">
+          <p><strong>為什麼只 Preview 前 100–200 tokens 容易反效果？</strong>終端機與測試輸出的關鍵報錯（Traceback / 結論）幾乎都在尾巴。只給頭 100–200 tokens 會逼模型被迫多跑一輪 <code>read</code> 查檔——在長任務中後段，多跑這一輪得重送數萬 tokens 的累積上下文，省下的預覽費瞬間倒貼。</p>
+          <p><strong>推薦實戰甜區：</strong>維持 <strong>2,000 tokens 觸發門檻</strong>，預覽區改為<strong>「留頭留尾」約 1,000–1,500 tokens</strong>（Shell 類重尾如頭 300 + 尾 1,000；讀檔類重頭如頭 1,000 + 尾 300），讓 80%–90% 情境免額外 <code>read</code>，同時將完整內容 Persist to file 並回傳行數與路徑作為 10% 情境的安全退路。</p>
+        </div>
+
+        <h3 id="sec-7-4">7.4 Compaction 門檻實戰：別把旗艦模型結論直接套到中量級模型 <span class="tag-epistemic tag-infer">推論</span></h3>
+        <p>
+          論文證明了<strong>「Compaction 是保命逃生閥，不是省錢鈕」</strong>——絕不要把門檻調太低（如 64K–100K）。但論文裡 Opus 5.5「開 1M 視窗完全不壓縮反而更好」的結果，不能無條件搬到輕量或稀疏架構模型上。
+        </p>
+        <p>
+          以中量級稀疏模型 <strong>Qwen3.8-Flash-Next</strong>（125B MoE 但單 token 僅啟用 6B 參數、3:1 線性注意力搭配區塊稀疏注意力、原生視窗 262K、預設開 <code>&lt;think&gt;</code> 且輸出極冗長）為例：
+        </p>
+        <ul>
+          <li><strong>將 Compaction 門檻設在 <code>167K</code>（或微調至 <code>180K–200K</code>，約原生 262K 視窗的 64%–75%）是合理的起點</strong>：既避開低於 120K 頻繁壓縮造成的失憶與快取破壞，也避免硬靠 YaRN 外推超過 262K 後，因稀疏注意力與 6B 啟用參數導致的長程狀態追蹤衰退與自架 VRAM 壓力。</li>
+          <li><strong>源頭降噪＋結構化摘要</strong>：對這類單價極低但容易被長雜訊干擾的模型，主力靠「2K Tool Output 截斷＋存檔」保持上下文乾淨；真撞到 167K 必須壓縮時，應強制輸出結構化欄位（<code>已驗證事實</code>、<code>已修改檔案路徑</code>、<code>最新錯誤訊息</code>、<code>下一步計畫</code>），彌補小啟用參數模型做摘要時的資訊流失。</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <!-- INTERACTIVE_IDEAS
+  1. O(n²) Harness 帳單模擬器：提供滑桿調整「固定前綴 p（2K–35K）」、「每輪新增上下文 h（500–5,000 tokens）」、「任務輪數 n（5–200 輪）」與「Prompt Cache 命中率（0%–95%）」，即時繪製前綴線性成本 vs. 累積上下文平方成本的交叉點（Crossover call），並對照論文 SWE-bench Lite（短任務）與 TB4（長任務）的實測比例。
+  2. Compaction 門檻與 Tool Output 截斷權衡互動圖：提供按鈕切換 Claude Code 在 TB4 的四組 Compaction 門檻（64.8K / 100.8K / 167K / 1M 不壓縮），動態對比「壓縮次數、Cache Write 費用、Output 費用、成功率與耗時」的連動變化，並疊加「Tool Output 預覽長度（200 vs. 1,300 頭尾預覽）」對額外 read 輪數與總帳單的影響推演。
+  -->
+</body>
+</html>
