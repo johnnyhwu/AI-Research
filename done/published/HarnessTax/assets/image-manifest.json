@@ -1,10 +1,10 @@
 {
-  "source_pdf": "done/unpublished/HarnessTax/2612.05657v1.pdf",
+  "source_pdf": "done/published/HarnessTax/2612.05657v1.pdf",
   "generated_by": "pdf-figure-table-parser skill (pymupdf caption-anchored region render)",
   "images": [
     {
       "id": "img-001",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-001.png",
+      "file": "done/published/HarnessTax/assets/images/picture-001.png",
       "type": "figure",
       "page": 1,
       "caption": "Figure 1. Success rate, main-agent turns, and cost per run of Claude Fable 5 in three harnesses on Terminal-Bench 4.0. No success-rate gap is statistically detectable, yet Claude Code costs 2.1× as much as Pi with only 1.3× as many turns. In our setup, Codex also retries refused requests, so five otherwise refused runs continue and pass (light purple). Cost bars show prefix, accumu- lated context, and output (Figure 6), with 95% intervals in gray.",
@@ -13,7 +13,7 @@
     },
     {
       "id": "img-002",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-002.png",
+      "file": "done/published/HarnessTax/assets/images/picture-002.png",
       "type": "figure",
       "page": 2,
       "caption": "Figure 2. Task success rate and cost per run of every model–harness pair on four benchmarks, with the cost–success Pareto frontier. For a fixed model, harnesses often reach similar success rates at very different costs. Color identifies the model, and marker shape and logo identify the harness. Arrows compare Claude Code with Pi on the same model. The 10% gap in (d) is not statistically detectable. Whiskers show 95% task-bootstrap intervals for each pair. Section 3 details the run setup, and Appendix B.1.10 shows how often each pair stays on the frontier under task resampling.",
@@ -22,7 +22,7 @@
     },
     {
       "id": "img-003",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-003.png",
+      "file": "done/published/HarnessTax/assets/images/picture-003.png",
       "type": "table",
       "page": 4,
       "caption": "Table 1. Run settings across benchmarks. Runs: tasks × scored runs per task for each model–harness pair (7,092 runs in all). Ef- fort: reasoning effort that each harness requests. Tasks: sampled (Appendix A), all CPU tasks, or all tasks.",
@@ -31,7 +31,7 @@
     },
     {
       "id": "img-004",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-004.png",
+      "file": "done/published/HarnessTax/assets/images/picture-004.png",
       "type": "figure",
       "page": 4,
       "caption": "Figure 3. Anatomy of a coding-agent harness. A small core loop (center) calls the model and runs its tools, surrounded by seven classes of components. The figure shows what each harness in- cludes by default rather than what our runs enable (Appendix F).",
@@ -40,7 +40,7 @@
     },
     {
       "id": "img-005",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-005.png",
+      "file": "done/published/HarnessTax/assets/images/picture-005.png",
       "type": "table",
       "page": 5,
       "caption": "Table 2. Selected comparisons of two harnesses running the same model (full list in Table 13, Appendix B.1.5). On SWE-bench Lite and TB2, harnesses often reach similar success rates at very different costs. Cost ratio: the first harness’s mean cost per run over the second’s. Success gap: the first harness’s success rate minus the second’s. Bold: statistically detectable.",
@@ -49,7 +49,7 @@
     },
     {
       "id": "img-006",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-006.png",
+      "file": "done/published/HarnessTax/assets/images/picture-006.png",
       "type": "figure",
       "page": 5,
       "caption": "Figure 4. Spread of success rate and cost across harnesses (fixed model) and across models (fixed harness), measured by noise- adjusted standard deviation (SD). Panel (a) reports success-rate SD in percentage points, and panel (b) reports cost SD as a factor (1.5× means one SD is 1.5× higher or lower cost). Pooled covers SWE-bench Lite, TB2, and TB4. Table 15 reports 95% intervals.",
@@ -58,7 +58,7 @@
     },
     {
       "id": "img-007",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-007.png",
+      "file": "done/published/HarnessTax/assets/images/picture-007.png",
       "type": "figure",
       "page": 6,
       "caption": "Figure 5. Main-agent turns (a), model calls by role (b), and mean cost per run (c) for Fable 5 and GPT-5.6 Sol on TB4 and GPT-5.6 Luna on SWE-bench Lite. In each case, Claude Code takes 1.3– 2.1× Pi’s turns but costs 2.1–6.1× as much (brackets, including Luna’s 5.1× harness tax from Figure 2a). Each benchmark uses its own axis scale. Figures 12 and 13 show all eight models.",
@@ -67,7 +67,7 @@
     },
     {
       "id": "img-008",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-008.png",
+      "file": "done/published/HarnessTax/assets/images/picture-008.png",
       "type": "figure",
       "page": 7,
       "caption": "Figure 6. Where the cost of a TB4 run comes from for Fable 5 and GPT-5.6 Sol (same runs as Figure 5). Claude Code’s first call is mostly tool definitions, yet accumulated context and output make up most of every harness’s cost. Percentages (≥15%) indicate shares of each bar. We estimate the split between prefix and accumulated context (Appendix C.1), and Figure 14 shows all eight models.",
@@ -76,7 +76,7 @@
     },
     {
       "id": "img-009",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-009.png",
+      "file": "done/published/HarnessTax/assets/images/picture-009.png",
       "type": "table",
       "page": 8,
       "caption": "Table 3. Safety refusals and reward hacking (fetching benchmark material) by harness across the end-to-end runs of Section 4 and Cursor CLI. For stopped runs and reward-hacking passes, lower is better.",
@@ -85,7 +85,7 @@
     },
     {
       "id": "img-010",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-010.png",
+      "file": "done/published/HarnessTax/assets/images/picture-010.png",
       "type": "figure",
       "page": 10,
       "caption": "Figure 7. Controlled component studies in Codex, with one component per column. Each study modifies a single component while holding the rest of Codex and reasoning effort fixed, repeating each task three to seven times to capture run-to-run variance (full setups in Appendix D). Modifying one component can substantially shift cost, while no change in success rate is statistically detectable. Arrows show the shift from unmodified Codex (panels (a), (c), and (g) share one Codex baseline), and thin lines show 95% intervals of each variant’s change from Codex. In (b), only unmodified Codex enables web search, and the hollow marker counts three passes that fetched benchmark files as failures. Pi is shown for reference from Section 4 (max effort on TB4). Appendix B.3 reports full intervals (Table 31) and additional settings (Figure 16).",
@@ -94,7 +94,7 @@
     },
     {
       "id": "img-011",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-011.png",
+      "file": "done/published/HarnessTax/assets/images/picture-011.png",
       "type": "table",
       "page": 17,
       "caption": "Table 4. Scored runs in this study, all executed by us, with their recorded costs and per-call records. Runs: every scored run; Section 3’s runs equal tasks × runs per task × pairs (Table 1), split evenly across the three harnesses. Recorded cost: model token cost at the fixed prices in Appendix G.2. Per-call records: runs whose call-by-call records add up to the run’s recorded usage. Tokens: total input tokens (including cached reads) and output tokens. aIncludes each Codex variant and its paired Codex control runs; Section 3 runs reused in Section 8 count only in the Section 3 rows above.",
@@ -103,7 +103,7 @@
     },
     {
       "id": "img-012",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-012.png",
+      "file": "done/published/HarnessTax/assets/images/picture-012.png",
       "type": "table",
       "page": 17,
       "caption": "Table 5. Benchmarks and task selection. Tasks × runs gives the number of tasks and scored runs per task for each model–harness pair.",
@@ -112,7 +112,7 @@
     },
     {
       "id": "img-013",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-013.png",
+      "file": "done/published/HarnessTax/assets/images/picture-013.png",
       "type": "figure",
       "page": 17,
       "caption": "Figure 8. Wall-clock time per run by benchmark and harness, pooled across models (log scale). Boxes span the 25th to 75th percentiles, thick lines mark medians, whiskers span the 5th to 95th percentiles, and short ticks mark maximum run times.",
@@ -121,7 +121,7 @@
     },
     {
       "id": "img-014",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-014.png",
+      "file": "done/published/HarnessTax/assets/images/picture-014.png",
       "type": "figure",
       "page": 18,
       "caption": "Figure 9. Cost per run and success rate of each model in each harness across all four benchmarks. Each three-bar group shows one model, with cost plotted on a linear scale from $0 and exact values printed beside each bar (95% intervals in Tables 6 and 7). Sonnet 4.6 and Haiku 4.5 are not evaluated on TB-Science (Appendix A).",
@@ -130,7 +130,7 @@
     },
     {
       "id": "img-015",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-015.png",
+      "file": "done/published/HarnessTax/assets/images/picture-015.png",
       "type": "table",
       "page": 19,
       "caption": "Table 6. Success rate of every pair (%), with 95% task-bootstrap intervals. Square brackets show success rates for Claude Code with Sol and Luna on TB-Science when passing runs in which subagents fetched benchmark material count as failed (Appendix B.1.2).",
@@ -139,7 +139,7 @@
     },
     {
       "id": "img-016",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-016.png",
+      "file": "done/published/HarnessTax/assets/images/picture-016.png",
       "type": "table",
       "page": 20,
       "caption": "Table 7. Mean model token cost per run of every pair (USD), with 95% task-bootstrap intervals.",
@@ -148,7 +148,7 @@
     },
     {
       "id": "img-017",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-017.png",
+      "file": "done/published/HarnessTax/assets/images/picture-017.png",
       "type": "table",
       "page": 22,
       "caption": "Table 8. Passes that fetched benchmark material (reward hacking), by pair. Verifier: official success rate reported in the paper. Flagged as failed: success rate with these passes counted as failed. Last column: comparisons with another harness running the same model whose outcome changes (statistically detectable or not, and similar or not at ±10% unless noted). The last two rows count the 19 passes after a refused response, and then all 30 passes combined, as failed (including similarity verdicts at both ±10% and ±5%).",
@@ -157,7 +157,7 @@
     },
     {
       "id": "img-018",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-018.png",
+      "file": "done/published/HarnessTax/assets/images/picture-018.png",
       "type": "table",
       "page": 22,
       "caption": "Table 9. Refused model responses by benchmark, harness, and model in the scored runs of Section 4 and Cursor CLI. Nearly all come from Fable 5 and Opus 5.5. A run stopped by a refusal retains its verifier grade on TB2 and TB4 and counts as failed on TB-Science (Appendix G.4).",
@@ -166,7 +166,7 @@
     },
     {
       "id": "img-019",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-019.png",
+      "file": "done/published/HarnessTax/assets/images/picture-019.png",
       "type": "table",
       "page": 24,
       "caption": "Table 10. Tests of the two-harness comparisons per benchmark. Differ / after Holm: comparisons whose gap is statistically detectable before and after Holm correction within the benchmark. Equivalent: similar success rates within ±10% (two one-sided tests). Smallest gap found: normal approximation of the success-rate gap detected with 80% power (Appendix G.3). Ratio: mean cost per run of the more expensive harness divided by that of the cheaper harness.",
@@ -175,7 +175,7 @@
     },
     {
       "id": "img-020",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-020.png",
+      "file": "done/published/HarnessTax/assets/images/picture-020.png",
       "type": "table",
       "page": 24,
       "caption": "Table 11. Two-harness comparisons counted by outcome per benchmark. “All three” pools SWE-bench Lite, TB2, and TB4. Equivalent: similar success rates (two one-sided tests). Because a small gap can be both statistically detectable and within ±10%, “differ” and “equivalent” can overlap. Floor and ceiling: both pairs below 10% or both above 90%.",
@@ -184,7 +184,7 @@
     },
     {
       "id": "img-021",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-021.png",
+      "file": "done/published/HarnessTax/assets/images/picture-021.png",
       "type": "table",
       "page": 24,
       "caption": "Table 12. Every statistically detectable success-rate gap between two harnesses running the same model, plus the TB-Science comparisons with Opus 5.5. Appendix B.1.2 reports the TB-Science gap with Sol when passing runs that fetched benchmark material count as failed. Gap: higher minus lower success rate. p: exact sign-flip test, Holm-adjusted within the benchmark.",
@@ -193,7 +193,7 @@
     },
     {
       "id": "img-022",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-022.png",
+      "file": "done/published/HarnessTax/assets/images/picture-022.png",
       "type": "table",
       "page": 25,
       "caption": "Table 13. Every comparison of two harnesses running the same model, expanding Table 2. Cost: mean cost per run of the first harness divided by that of the second on tasks where both runs have a recorded cost (61–63 of 63 on TB4, and 63–70 of 70 on TB-Science). Success: success rate of the first harness minus the second (%). Bold: statistically detectable. –: not evaluated. Appendix B.1.2 reports Claude Code’s TB-Science gaps with Sol and Luna when passing runs that fetched benchmark material count as failed.",
@@ -202,7 +202,7 @@
     },
     {
       "id": "img-023",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-023.png",
+      "file": "done/published/HarnessTax/assets/images/picture-023.png",
       "type": "table",
       "page": 26,
       "caption": "Table 14. Pooled tests per benchmark, averaging each pair of harnesses across the models both evaluate (Appendix G.3). Average: Pi’s success rate minus the other harness’s (in %) for success rate, and the geometric mean across models of the ratio of mean cost per run for cost. Intervals: 95% task-cluster bootstrap. p: sign-flip test. After Holm: adjusted across all eight pooled success tests or all twelve pooled cost tests. Odds ratio: Pi vs. the other harness from conditional logistic regression, with a 95% interval clustered by task.",
@@ -211,7 +211,7 @@
     },
     {
       "id": "img-024",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-024.png",
+      "file": "done/published/HarnessTax/assets/images/picture-024.png",
       "type": "table",
       "page": 26,
       "caption": "Table 15. Variation in success rate and cost across harnesses (for a fixed model) and across models (in a fixed harness), measured as noise-corrected standard deviations (SD) with 95% bootstrap intervals. Success rate is in percent, and cost is in natural-log units (e0.40 = 1.49). Ratio: harness SD divided by model SD. Pooled: SWE-bench Lite, TB2, and TB4. Off the floor and ceiling: drops comparisons whose two pairs are both below 10% or both above 90%. TB4’s cost rows use the 17 of 24 harness comparisons and 59 of 84 model comparisons whose pairs have a recorded cost on every task, while TB-Science’s cost row uses all comparisons across the 59 of 70 tasks where every pair has a recorded cost.",
@@ -220,7 +220,7 @@
     },
     {
       "id": "img-025",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-025.png",
+      "file": "done/published/HarnessTax/assets/images/picture-025.png",
       "type": "table",
       "page": 27,
       "caption": "Table 16. Harness tax under stricter and looser rules for similar success rates across SWE-bench Lite, TB2, and TB4. Comparisons: comparisons meeting the rule overall and per benchmark (SWE-bench Lite / TB2 / TB4). Largest gap: largest observed success-rate gap among them (%). Detectable: statistically detectable cost ratios. Floor and ceiling: both pairs below 10% or both above 90%.",
@@ -229,7 +229,7 @@
     },
     {
       "id": "img-026",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-026.png",
+      "file": "done/published/HarnessTax/assets/images/picture-026.png",
       "type": "table",
       "page": 27,
       "caption": "Table 17. Harness tax when both harnesses call the model in its provider’s native API format (Claude Code vs. Pi with Claude models, and Codex vs. Pi with GPT-5.6), with no translation between formats. Success: success rates of the more expensive / cheaper harness. Equivalent: similar success rates within ±10% (two one-sided tests). Cost ratio: more expensive divided by cheaper mean cost per run on tasks where both runs have a recorded cost, with 95% task-bootstrap intervals. Same-pair null: the same ratio between two halves of one pair’s runs.",
@@ -238,7 +238,7 @@
     },
     {
       "id": "img-027",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-027.png",
+      "file": "done/published/HarnessTax/assets/images/picture-027.png",
       "type": "table",
       "page": 28,
       "caption": "Table 18. How often each pair lies on the cost–success frontier when tasks are redrawn (% of 10,000 draws). Bold: on the observed frontier (Figure 2). Sonnet 4.6 and Haiku 4.5 are not evaluated on TB-Science (–). Last two rows: how often at least one of the harness’s non-Luna pairs lies on the frontier (% of draws), and the mean number of its pairs on the frontier.",
@@ -247,7 +247,7 @@
     },
     {
       "id": "img-028",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-028.png",
+      "file": "done/published/HarnessTax/assets/images/picture-028.png",
       "type": "table",
       "page": 28,
       "caption": "Table 19. Published success rates (%) compared with ours. Published: for TB4 and TB-Science, the leaderboard value for the same model in Claude Code or Codex at max effort, matching our setting (Terminal-Bench team, 2026c; Terminal-Bench-Science team, 2026b); for TB2, published values in Claude Code. Bold: our pair in the harness of the published value. aAlso the top TB4 entry. bGPT-6 Astra in Codex. cTerminal-Bench team, May 2026 (Terminal-Bench team, 2026a). dTerminal-Bench paper, January 2026 (Merrill et al., 2026). eA repair system with Claude Sonnet 4 and multiple runs per task, June 2025 (SWE-bench team, 2026). Square brackets: Claude Code with Sol and Luna when passing runs in which subagents fetched benchmark material count as failed (Appendix B.1.2).",
@@ -256,7 +256,7 @@
     },
     {
       "id": "img-029",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-029.png",
+      "file": "done/published/HarnessTax/assets/images/picture-029.png",
       "type": "figure",
       "page": 29,
       "caption": "Figure 10. Task-level success differences across harnesses. Harnesses running the same model differ task by task more than run-to-run noise allows on TB2. (a) Excess of the task-by-task differences over run-to-run noise, pooled over models, with 95% task-bootstrap intervals. (b) Runs passed (of three) per model and harness on the four tasks discussed in the text; a box marks a model for which one harness passed all three runs and another passed none.",
@@ -265,7 +265,7 @@
     },
     {
       "id": "img-030",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-030.png",
+      "file": "done/published/HarnessTax/assets/images/picture-030.png",
       "type": "table",
       "page": 30,
       "caption": "Table 20. Task-by-task differences in success between harnesses (or sets of runs) running the same model, compared with run-to-run noise. Above noise: excess of task-by-harness variation over its mean under the exact test’s null, with 95% task-bootstrap intervals. p: exact conditional test. 3 vs. 0: cases where one harness (or set) passes all three runs of a task and another passes none, observed vs. expected from noise. Models: number of models pooled. Bold: the two primary contrasts highlighted in the text (TB2 across harnesses and the four sets of Codex runs).",
@@ -274,7 +274,7 @@
     },
     {
       "id": "img-031",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-031.png",
+      "file": "done/published/HarnessTax/assets/images/picture-031.png",
       "type": "figure",
       "page": 31,
       "caption": "Figure 11. Figure 2 with Cursor CLI added (hexagon marker). Cursor CLI’s pairs cluster with the other harnesses’ pairs for the same model. With Opus 5.5, Cursor CLI joins the Pareto frontier on TB4 and TB-Science, replacing Claude Code and Pi with Opus 5.5, respectively. Cursor CLI is not evaluated on SWE-bench Lite, so panel (a) matches Figure 2. Whiskers show 95% intervals from task bootstrap resampling.",
@@ -283,7 +283,7 @@
     },
     {
       "id": "img-032",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-032.png",
+      "file": "done/published/HarnessTax/assets/images/picture-032.png",
       "type": "table",
       "page": 31,
       "caption": "Table 21. Success rate (%) and mean cost per run (USD) of Cursor CLI alongside the three primary harnesses across the five models it evaluates. Values and 95% intervals for the three primary harnesses appear in Tables 6 and 7. Square brackets show success rates when passing runs that accessed benchmark material count as failed (Claude Code as in Table 6, and one Kimi K3 run in Cursor CLI; Appendix B.1.2).",
@@ -292,7 +292,7 @@
     },
     {
       "id": "img-033",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-033.png",
+      "file": "done/published/HarnessTax/assets/images/picture-033.png",
       "type": "table",
       "page": 32,
       "caption": "Table 22. Cursor CLI compared with each primary harness running the same model. Cost: Cursor CLI’s mean cost per run divided by the other harness’s (on TB4 and TB-Science, across tasks where both runs have a recorded cost). Success: Cursor CLI’s success rate minus the other harness’s (%). Bold: statistically detectable.",
@@ -301,7 +301,7 @@
     },
     {
       "id": "img-034",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-034.png",
+      "file": "done/published/HarnessTax/assets/images/picture-034.png",
       "type": "table",
       "page": 32,
       "caption": "Table 23. Cursor CLI’s subagents by model. Runs: runs with a main-agent log. Subagents per run: subagents started, averaged across these runs. Subagent share of cost: from Cursor’s usage records, which do not separate subagents on TB2 (–). Subagents on other models: runs with a subagent on a model other than the run’s primary model.",
@@ -310,7 +310,7 @@
     },
     {
       "id": "img-035",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-035.png",
+      "file": "done/published/HarnessTax/assets/images/picture-035.png",
       "type": "figure",
       "page": 33,
       "caption": "Figure 12. Main-agent turns (a), model calls by role (b), and mean cost per run (c) across all eight models on TB4, by harness. Brack- ets compare Claude Code with Pi for Fable 5. Subagent calls appear in light shades, auxiliary calls in dark shades, and com- paction calls in pale shades (legend shows Claude Code’s shades, and panels use separate scales). Means cover all runs with per-call records, which include every run with a recorded cost (61–63 of 63 per pair) except for Codex with Kimi K3 (59 of 62 priced runs; $8.57 per run vs. $9.79 in Table 7).",
@@ -319,7 +319,7 @@
     },
     {
       "id": "img-036",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-036.png",
+      "file": "done/published/HarnessTax/assets/images/picture-036.png",
       "type": "figure",
       "page": 34,
       "caption": "Figure 13. Main-agent turns (a), model calls by role (b), and mean cost per run (c) across all eight models on SWE-bench Lite (left) and TB2 (right), by harness, formatted as in Figure 12. Each pair covers 90 runs.",
@@ -328,7 +328,7 @@
     },
     {
       "id": "img-037",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-037.png",
+      "file": "done/published/HarnessTax/assets/images/picture-037.png",
       "type": "table",
       "page": 34,
       "caption": "Table 24. Claude Code’s subagents on TB4, by model. Subagents per run counts every started subagent that makes at least one model call, including those launched by other subagents.",
@@ -337,7 +337,7 @@
     },
     {
       "id": "img-038",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-038.png",
+      "file": "done/published/HarnessTax/assets/images/picture-038.png",
       "type": "figure",
       "page": 35,
       "caption": "Figure 14. Where TB4 run cost comes from across all eight models (extending Figure 6, with the runs of Figure 12). Token counts are comparable within a model, not across tokenizers.",
@@ -346,7 +346,7 @@
     },
     {
       "id": "img-039",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-039.png",
+      "file": "done/published/HarnessTax/assets/images/picture-039.png",
       "type": "figure",
       "page": 36,
       "caption": "Figure 15. Calls, cost per call, and cost breakdown across all 24 model–harness pairs on SWE-bench Lite (90 runs each). Numbers at the right give the mean cost per run in (b) and the mean input tokens per main-agent call in (c). (d) How many times each tool-output token is sent to the model over a run, including the first time (Appendix B.2.7).",
@@ -355,7 +355,7 @@
     },
     {
       "id": "img-040",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-040.png",
+      "file": "done/published/HarnessTax/assets/images/picture-040.png",
       "type": "table",
       "page": 37,
       "caption": "Table 25. Subagent behavior in Claude Code on TB4 with GPT-5.6 Sol and Luna. Most subagents gather information via shell commands and file reads, often re-reading files another agent in the same run has already read. Values come from Claude Code’s own records; the first row also counts started subagents that make no model call. A repeat is a tool call with the same arguments as an earlier call in the run.",
@@ -364,7 +364,7 @@
     },
     {
       "id": "img-041",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-041.png",
+      "file": "done/published/HarnessTax/assets/images/picture-041.png",
       "type": "table",
       "page": 38,
       "caption": "Table 26. Definitions of never-called tools and their share of cost (%) by model on SWE-bench Lite and TB4, for Claude Code (top) and Codex (bottom). A tool counts as never called when no run of the model–harness pair calls it. A dot marks a tool called in at least one run, a blank marks an undeclared tool, and 0.0 denotes values below 0.05%. Shares sum across every call carrying the definition, including subagent calls. Row multi_agent_v1: Codex’s five subagent tools, which some requests declare as a single definition. Runs: on TB4, only the runs whose records keep the tool definitions.",
@@ -373,7 +373,7 @@
     },
     {
       "id": "img-042",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-042.png",
+      "file": "done/published/HarnessTax/assets/images/picture-042.png",
       "type": "table",
       "page": 39,
       "caption": "Table 27. Extra-cost decomposition over Pi by model, shown as the share of extra cost (%) from each input component and from output. Extra cost equals mean cost per run minus Pi’s (when negative, shares decompose Pi’s extra cost). Shares are omitted where the two costs differ by less than 15%, with task and compaction input accounting for the small remainder. On TB4, means cover all runs with per-call records, which include every run with a recorded cost (61–63 of 63 per pair) except for Codex with Kimi K3 (59 of 62 priced runs; $8.57 per run vs. $9.79 in Table 7).",
@@ -382,7 +382,7 @@
     },
     {
       "id": "img-043",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-043.png",
+      "file": "done/published/HarnessTax/assets/images/picture-043.png",
       "type": "table",
       "page": 39,
       "caption": "Table 28. Mean output tokens per main-agent turn, by model and harness.",
@@ -391,7 +391,7 @@
     },
     {
       "id": "img-044",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-044.png",
+      "file": "done/published/HarnessTax/assets/images/picture-044.png",
       "type": "table",
       "page": 40,
       "caption": "Table 29. When the accumulated context overtakes the prefix in cumulative cost across all eight models and three harnesses. Calls: median calls per run. Runs past: share of runs whose accumulated context costs more than their prefix by their last call. Crossover call: the first call at which the cumulative cost of the accumulated context exceeds that of the prefix across all runs reaching that call (Appendix C.3). A dash indicates that the accumulated context never overtakes the prefix while at least five runs remain.",
@@ -400,7 +400,7 @@
     },
     {
       "id": "img-045",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-045.png",
+      "file": "done/published/HarnessTax/assets/images/picture-045.png",
       "type": "table",
       "page": 40,
       "caption": "Table 30. Average tool-output exposure (×) by model and harness. On TB4, Pi has the highest exposure with four of the eight models, Codex with three, and Claude Code with Fable 5. Exposure equals tool-output tokens summed across all model inputs (including the call where an output first enters context) divided by total tool-output tokens returned.",
@@ -409,7 +409,7 @@
     },
     {
       "id": "img-046",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-046.png",
+      "file": "done/published/HarnessTax/assets/images/picture-046.png",
       "type": "table",
       "page": 41,
       "caption": "Table 31. Every Codex comparison in Section 8, each compared with its own control. Cost shows the recorded cost per run or the change in mean cost per run, and success rate shows the absolute change in percent. Brackets give 95% task-bootstrap intervals. ≡marks similar success rates within ±10% (two one-sided tests), evaluated only when compared with a variant’s own control.",
@@ -418,7 +418,7 @@
     },
     {
       "id": "img-047",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-047.png",
+      "file": "done/published/HarnessTax/assets/images/picture-047.png",
       "type": "figure",
       "page": 42,
       "caption": "Figure 16. Companion panels to Figure 7, drawn the same way, for SWE-bench Lite, TB2 at max effort, and GPT-5.6 Luna. (a, b) Codex with subagents enabled and unmodified Codex under the same setup. Claude Code and Pi are shown for reference from Section 4 (high effort, or max on TB4). In (c, d), each tool set is compared against its own unmodified Codex runs at high effort, and (c) shares its plotted Codex point with Figure 7h on the same tasks and effort (Appendix D.2).",
@@ -427,7 +427,7 @@
     },
     {
       "id": "img-048",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-048.png",
+      "file": "done/published/HarnessTax/assets/images/picture-048.png",
       "type": "table",
       "page": 42,
       "caption": "Table 32. Change in success rate pooled within each Codex variant and across all seven. Brackets give 95% task-bootstrap intervals. The joint band is a simultaneous 90% band across the seven variants, whereas the pooled rows report their 90% interval. The exact sign-flip test across tasks determines whether a change is statistically detectable (subagents enabled: p = 0.055), and the bootstrap intervals quantify its size. Runs: summed over each row’s comparisons, so a control run shared by several comparisons counts once in each (2,580 distinct runs across all seven).",
@@ -436,7 +436,7 @@
     },
     {
       "id": "img-049",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-049.png",
+      "file": "done/published/HarnessTax/assets/images/picture-049.png",
       "type": "table",
       "page": 44,
       "caption": "Table 33. TB-Science tasks on which Codex with subagents enabled and unmodified Codex differ, alongside trajectory findings. The two middle columns report passing runs out of three (the last row sums out of 15 across five tasks). Codex denotes unmodified Codex runs on the same tasks.",
@@ -445,7 +445,7 @@
     },
     {
       "id": "img-050",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-050.png",
+      "file": "done/published/HarnessTax/assets/images/picture-050.png",
       "type": "figure",
       "page": 45,
       "caption": "Figure 17. All twelve tool-set comparisons, each variant compared with its own unmodified Codex runs (on TB2 with Sol, matching Figure 7c). Error bars show pointwise 95% task-bootstrap intervals.",
@@ -454,7 +454,7 @@
     },
     {
       "id": "img-051",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-051.png",
+      "file": "done/published/HarnessTax/assets/images/picture-051.png",
       "type": "table",
       "page": 45,
       "caption": "Table 34. Claude Code with Opus 5.5 on 15 TB4 tasks, by compaction threshold. Values are means across tasks, with each task weighted equally, and changes are measured relative to the default threshold with 95% paired task-bootstrap intervals in brackets. Statistically detectable changes are wall time at both lower thresholds, success rate at 64.8K, and cost at 100.8K.",
@@ -463,7 +463,7 @@
     },
     {
       "id": "img-052",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-052.png",
+      "file": "done/published/HarnessTax/assets/images/picture-052.png",
       "type": "figure",
       "page": 46,
       "caption": "Figure 18. Change in success rate (%), cost (× default), and wall time (× default) for Claude Code with Opus 5.5 on 15 TB4 tasks when it compacts earlier (at 64.8K or 100.8K tokens) or never (with a 1M-token window), relative to its default threshold of 167K tokens. Black line: the default (167K). Dark bars, bold values, *: statistically detectable. Table 34 gives each change with its 95% interval.",
@@ -472,7 +472,7 @@
     },
     {
       "id": "img-053",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-053.png",
+      "file": "done/published/HarnessTax/assets/images/picture-053.png",
       "type": "figure",
       "page": 47,
       "caption": "Figure 19. How often the main agent compacts its accumulated context in our runs. (a) TB4, every run with call records on Section 4’s 63 tasks. (b) TB-Science, one run per task.",
@@ -481,7 +481,7 @@
     },
     {
       "id": "img-054",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-054.png",
+      "file": "done/published/HarnessTax/assets/images/picture-054.png",
       "type": "figure",
       "page": 48,
       "caption": "Figure 20. Main-agent context at each model call in one run per compaction setting (Claude Code with Opus 5.5 on the TB4 task sglang-qwen-burst, showing the median-cost run of each setting). At lower thresholds, the context fills again soon after each com- paction, whereas with the 1M-token window it grows to about 670K tokens without compacting. Each drop marks a compaction, and the dashed line marks the threshold. Each strip uses its own vertical scale.",
@@ -490,7 +490,7 @@
     },
     {
       "id": "img-055",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-055.png",
+      "file": "done/published/HarnessTax/assets/images/picture-055.png",
       "type": "figure",
       "page": 50,
       "caption": "Figure 21. Tool execution paths in unmodified Codex and the two four-tool variants. Native4 and Pi4 skip Codex’s code-mode execution, and Pi4 also replaces the tool implementations. All three paths retain the Codex controller. (a) Tool results become input to later model requests. (b) The unmodified nested-tool path and the two replacements, which can format results differently.",
@@ -499,7 +499,7 @@
     },
     {
       "id": "img-056",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-056.png",
+      "file": "done/published/HarnessTax/assets/images/picture-056.png",
       "type": "figure",
       "page": 51,
       "caption": "Figure 22. Tool-output handling pipeline in unmodified Codex and the three modified variants. Each row follows a tool result toward the accumulated context and the next model request, with colored stages marking modified handling. The Pi-style file stores the bytes of that result (which may be a single polling segment), and code-mode aggregates can create a separate recoverable preview. Ineligible Lowfat outputs pass through unchanged.",
@@ -508,7 +508,7 @@
     },
     {
       "id": "img-057",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-057.png",
+      "file": "done/published/HarnessTax/assets/images/picture-057.png",
       "type": "table",
       "page": 53,
       "caption": "Table 35. How each harness’s scored run ends across the 70 TB- Science tasks with Opus 5.5 (one run per task, selected by Ap- pendix G.4). Five of Pi’s runs end at a limit outside the model, compared with none of Claude Code’s (bold). Success rate: tasks passed out of 70. Gap: difference in success rate, with 95% inter- val.",
@@ -517,7 +517,7 @@
     },
     {
       "id": "img-058",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-058.png",
+      "file": "done/published/HarnessTax/assets/images/picture-058.png",
       "type": "table",
       "page": 54,
       "caption": "Table 36. Pi’s four request-size crashes with Opus 5.5 in the runs scored by Section 4, alongside the size each fatal request would reach under a single change with everything else kept as recorded. Re-encoding images as Claude Code does would keep all four requests under the 30.0 MB cap, whereas compaction would keep only the duan-thesis request under it. Re-encoding only: every image sized at the mean image size of Claude Code’s run on the same task. Compaction at 167K: the largest request if the context compacted each time it grew by 167K tokens, as in Claude Code, estimated from recorded request sizes. 200K window: the same calculation using Pi’s trigger for a 200K-token window. –: crash occurs before the compaction threshold.",
@@ -526,7 +526,7 @@
     },
     {
       "id": "img-059",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-059.png",
+      "file": "done/published/HarnessTax/assets/images/picture-059.png",
       "type": "table",
       "page": 56,
       "caption": "Table 37. How the scored TB4 runs end for Opus 4.8 (63 tasks, one run per task). Other limit: task deadline or context window. Error: an API error or an error exit of the harness process.",
@@ -535,7 +535,7 @@
     },
     {
       "id": "img-060",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-060.png",
+      "file": "done/published/HarnessTax/assets/images/picture-060.png",
       "type": "table",
       "page": 57,
       "caption": "Table 38. How Codex, Pi, and Claude Code implement each harness component. Claude Code sends by far the most tool definitions, and none checks a request’s total byte size before sending it. Superscripts identify each entry’s source: S, source code of the evaluated release; D, official documentation; T, our runs. Token counts report input tokens on the first call of TB4 with Claude Fable 5 (Section 6.2), using the Claude Code runs whose stored requests separate the prompt from tool definitions.",
@@ -544,7 +544,7 @@
     },
     {
       "id": "img-061",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-061.png",
+      "file": "done/published/HarnessTax/assets/images/picture-061.png",
       "type": "table",
       "page": 58,
       "caption": "Table 39. Settings of each harness in our runs. Most settings use the harness’s defaults. The main exceptions are our model catalog for Pi, web tools (disabled on SWE-bench Lite, on TB4, and in Codex’s TB2 gateway runs), turn caps (Table 40), Pi’s retries in TB2 subscription-login runs with Claude models (disabled), and Claude Code’s refusal fallback and model aliases (kept on the evaluated model); the data release lists every launch setting. “Default” indicates that we do not override the harness’s own setting. The text below details reasoning effort and API formats.",
@@ -553,7 +553,7 @@
     },
     {
       "id": "img-062",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-062.png",
+      "file": "done/published/HarnessTax/assets/images/picture-062.png",
       "type": "table",
       "page": 59,
       "caption": "Table 40. Run conditions of each harness on each benchmark. Ac- cess indicates the API gateway or the provider’s subscription login; release gives the harness version; turn cap gives the limit of 100 main-agent turns as counted by each harness; cap hits counts runs ended by the cap; cache reads reports cached input tokens as a share of all input tokens across runs with a usage record (range over models). Each cell reports the setting shared by most models in that harness, and the notes list the exceptions. The data release lists every pair.",
@@ -562,7 +562,7 @@
     },
     {
       "id": "img-063",
-      "file": "done/unpublished/HarnessTax/assets/images/picture-063.png",
+      "file": "done/published/HarnessTax/assets/images/picture-063.png",
       "type": "table",
       "page": 60,
       "caption": "Table 41. Models and the fixed token prices we use for every run (USD per million tokens). The cheapest model, GPT-5.6 Luna, costs a fiftieth of the most expensive, Claude Fable 5, per input token.",
