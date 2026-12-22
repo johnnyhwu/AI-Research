@@ -1,10 +1,10 @@
 {
-  "source_pdf": "done/unpublished/Harness-Design-for-Coding-Agents/2609.20804v1.pdf",
+  "source_pdf": "done/published/Harness-Design-for-Coding-Agents/2609.20804v1.pdf",
   "generated_by": "pdf-figure-table-parser skill (pymupdf caption-anchored region render)",
   "images": [
     {
       "id": "img-001",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-001.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-001.png",
       "type": "figure",
       "page": 1,
       "caption": "Figure 1 Dissecting the coding harness. We systematically ablate context management, planning, and the action space, revealing four conditional effects across context budgets, model capabilities, and task types.",
@@ -13,7 +13,7 @@
     },
     {
       "id": "img-002",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-002.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-002.png",
       "type": "figure",
       "page": 4,
       "caption": "Figure 2 Overview of the coding harness. Top: the ReAct loop, in which each turn assembles the model input, executes the emitted tool calls in the task container, and appends the observation to the history H. Planning enters through the injected plan, the action space through the exposed schemas, and context management through the history the model sees. Bottom: the T4 strategy. M1–M3 are the three context-management mechanisms. Above the soft threshold B1, bulky middle-region tool outputs are replaced by stubs (M1) and offloaded to an external store recoverable via recall_event (M2); above the hard threshold B2, the oldest middle events are summarized (M3). The preamble and recent turns stay verbatim.",
@@ -22,7 +22,7 @@
     },
     {
       "id": "img-003",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-003.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-003.png",
       "type": "table",
       "page": 4,
       "caption": "Table 1 Tools exposed by the harness. Read-only tools do not modify the workspace or harness state and may execute concurrently within a model turn. The bash-only action-space condition removes the predefined workspace tools while retaining bash and the auxiliary tools required by the enabled planning and context-management components. The table lists the principal arguments. Appendix B reproduces the whole natural-language descriptions.",
@@ -31,7 +31,7 @@
     },
     {
       "id": "img-004",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-004.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-004.png",
       "type": "table",
       "page": 5,
       "caption": "Table 2 The five context-management tiers, each enabling a subset of elision (M1), recall (M2), and summarization (M3).",
@@ -40,7 +40,7 @@
     },
     {
       "id": "img-005",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-005.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-005.png",
       "type": "table",
       "page": 7,
       "caption": "Table 3 Main results on SWE-Bench Verified, reporting success rate (SR, %) and mean cost per task ($). Each row pairs a context-window budget with a context-management tier: T0 applies no context management, T1 elision alone, T2 elision and recall, T3 summarization alone, and T4 all three mechanisms. The final two rows ablate a single component at the 128k/T4 setting: −plan disables planning, and bash replaces the structured tool set with a bare shell. Bold marks each model’s highest SR. * denotes a significant difference from the matched baseline under a two-sided exact McNemar test with Benjamini–Hochberg-adjusted q < 0.05.",
@@ -49,7 +49,7 @@
     },
     {
       "id": "img-006",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-006.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-006.png",
       "type": "table",
       "page": 8,
       "caption": "Table 4 Main results on Terminal-Bench 2.1, reporting success rate (SR, %) and mean cost per task ($). Each row pairs a context-window budget with a context-management tier: T0 applies no context management, T1 elision alone, T2 elision and recall, T3 summarization alone, and T4 all three mechanisms. The final two rows ablate a single component at the 128k/T4 setting: −plan disables planning, and bash replaces the structured tool set with a bare shell. Bold marks each model’s highest SR. * denotes a significant difference from the matched baseline under a two-sided exact McNemar test with Benjamini–Hochberg-adjusted q < 0.05.",
@@ -58,7 +58,7 @@
     },
     {
       "id": "img-007",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-007.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-007.png",
       "type": "figure",
       "page": 9,
       "caption": "Figure 3 Success rate and window-overflow rate against the context-window budget. Left axis: success rate; right axis (orange): the fraction of tasks T0 loses to window overflow. In each panel, the black curve shows T0, the light-blue",
@@ -67,7 +67,7 @@
     },
     {
       "id": "img-008",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-008.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-008.png",
       "type": "figure",
       "page": 10,
       "caption": "Figure 4 Success rate and cost across context-management tiers. For each tier, the capsule on the left axis spans the minimum and maximum success rates over the 32k, 64k, 96k, and 128k context-window budgets, and the horizontal bar marks their mean; capsule height therefore indicates sensitivity to the window budget. T4, the default tier, is highlighted in green. The orange line is read against the right axis and reports the mean cost per task over the same four budgets.",
@@ -76,7 +76,7 @@
     },
     {
       "id": "img-009",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-009.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-009.png",
       "type": "figure",
       "page": 10,
       "caption": "Figure 5 Context compression, mechanism use, and cost across context-window budgets. Each curve reports the equal- weight mean over four models and two benchmarks. (a) Mean peak context divided by the corresponding nominal context-window budget; lower values indicate more effective context compression. (b) Mean invocations per task for elision (M1) and summarization (M3), shown on a logarithmic scale. Solid curves show M1 invocations for T1, T2, and T4, while dashed curves show M3 invocations for T3 and T4, the only tiers that enable summarization. (c) Mean cost per task in dollars ($).",
@@ -85,7 +85,7 @@
     },
     {
       "id": "img-010",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-010.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-010.png",
       "type": "figure",
       "page": 11,
       "caption": "Figure 6 Absolute performance and cost with and without planning. Bars use T4 context management, a 128k context- window budget, and the full tool set. Within each model pair, the hollow left bar disables planning and the filled right bar enables it; this encoding applies to both panels. (a) reports success rate, and (b) reports mean cost per task.",
@@ -94,7 +94,7 @@
     },
     {
       "id": "img-011",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-011.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-011.png",
       "type": "table",
       "page": 11,
       "caption": "Table 5 Percentage change from planning off to planning on at T4, a 128k context-window budget, and the full tool set. Positive values indicate an increase with planning and negative values a decrease. Input tokens avg. is the mean number of input tokens per agent call.",
@@ -103,7 +103,7 @@
     },
     {
       "id": "img-012",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-012.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-012.png",
       "type": "figure",
       "page": 11,
       "caption": "Figure 7 Effect of the action space. Results compare bash-only with the full tool set under T4 context management, a 128k context-window budget, and planning on. (a) reports success rate, (b) reports mean cost per task, and (c) reports the proportion of tool calls issued through bash when the full tool set is enabled.",
@@ -112,7 +112,7 @@
     },
     {
       "id": "img-013",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-013.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-013.png",
       "type": "figure",
       "page": 12,
       "caption": "Figure 8 SWE-Bench trajectory profiles across harness configurations. Columns correspond to models and rows to harness settings, all under T4 context management and a 128k context-window budget. The stacked areas show the fraction of runs still active at each turn, decomposed into Localize, Reproduce, Fix, Verify, and Other behavior. Dashed vertical lines mark the median trajectory length.",
@@ -121,7 +121,7 @@
     },
     {
       "id": "img-014",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-014.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-014.png",
       "type": "figure",
       "page": 13,
       "caption": "Figure 9 Terminal-Bench trajectory profiles across harness configurations. Columns correspond to models and rows to harness settings, all under T4 context management and a 128k context-window budget. The stacked areas show the fraction of runs still active at each trajectory step, decomposed into Understand, Write Code, Verify, and Other behavior. Dashed vertical lines mark the median trajectory length.",
@@ -130,7 +130,7 @@
     },
     {
       "id": "img-015",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-015.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-015.png",
       "type": "table",
       "page": 13,
       "caption": "Table 6 SWE-Bench runs terminated without an edit, and the subset stalled at localization (every labeled turn still in the Localize phase of",
@@ -139,7 +139,7 @@
     },
     {
       "id": "img-016",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-016.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-016.png",
       "type": "table",
       "page": 14,
       "caption": "Table7 Action granularity with the full tool set vs. bash-only (planning on, T4/128k): mean re-patches per task (edits",
@@ -148,7 +148,7 @@
     },
     {
       "id": "img-017",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-017.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-017.png",
       "type": "figure",
       "page": 19,
       "caption": "Figure 10 Base system prompt used in every configuration with the full action space.",
@@ -157,7 +157,7 @@
     },
     {
       "id": "img-018",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-018.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-018.png",
       "type": "figure",
       "page": 20,
       "caption": "Figure 11 Base system prompt used in the bash-only action-space condition. This prompt replaces Figure 10 at the bash-only configuration.",
@@ -166,7 +166,7 @@
     },
     {
       "id": "img-019",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-019.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-019.png",
       "type": "figure",
       "page": 20,
       "caption": "Figure 12 Additional system block appended in the bash-only configuration.",
@@ -175,7 +175,7 @@
     },
     {
       "id": "img-020",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-020.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-020.png",
       "type": "figure",
       "page": 20,
       "caption": "Figure 13 Tool-use rules supplied with the full action space. The block supplements the typed API schemas with instructions for parallel read operations, file modification, shell execution, web access, and recovery from tool errors.",
@@ -184,7 +184,7 @@
     },
     {
       "id": "img-021",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-021.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-021.png",
       "type": "figure",
       "page": 21,
       "caption": "Figure 14 Tool-use rules supplied in the bash-only action-space condition. The harness generates this block from the active tool registry that also populates the tools field. In the evaluated action-space ablation, the rules for bash and update_plan remain, while the predefined tools are absent.",
@@ -193,7 +193,7 @@
     },
     {
       "id": "img-022",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-022.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-022.png",
       "type": "figure",
       "page": 21,
       "caption": "Figure 15 Planning system prompt. It requires the model to create an explicit task plan for nontrivial requests, maintain exactly one active step, and update task status as execution progresses.",
@@ -202,7 +202,7 @@
     },
     {
       "id": "img-023",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-023.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-023.png",
       "type": "figure",
       "page": 21,
       "caption": "Figure 16 Planning reminder inserted on the first turn when no plan has yet been created. It requests a call to update_plan before any other action unless the task is trivial or purely informational.",
@@ -211,7 +211,7 @@
     },
     {
       "id": "img-024",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-024.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-024.png",
       "type": "figure",
       "page": 22,
       "caption": "Figure 17 Planning reminder inserted before each subsequent model turn. The placeholder is replaced by the current stored plan, which is supplied anew rather than appended to the persistent context history.",
@@ -220,7 +220,7 @@
     },
     {
       "id": "img-025",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-025.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-025.png",
       "type": "figure",
       "page": 22,
       "caption": "Figure 18 Prompt used by the summarization mechanism (M3). The harness invokes the same model in a separate call over the oldest selected events in the middle region. The fixed headings support incremental maintenance of the running summary because the previous summary is supplied to the model and revised with the newly selected events.",
@@ -229,7 +229,7 @@
     },
     {
       "id": "img-026",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-026.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-026.png",
       "type": "figure",
       "page": 23,
       "caption": "Figure 19 Text fragments inserted by context management. The first two fragments replace an elided observation and report the amount of removed content. The variant used when M2 is enabled also provides the event identifier for recall_event. The third fragment wraps the running summary, which replaces the events it covers and is inserted immediately after the preamble.",
@@ -238,7 +238,7 @@
     },
     {
       "id": "img-027",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-027.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-027.png",
       "type": "figure",
       "page": 23,
       "caption": "Figure 20 Reminders used by the stuck-detection mechanism. The harness identifies streaks of calls with the same tool name and arguments and selects the reminder according to whether the calls return the same failure. A reminder is inserted once per streak. Continued growth of an identical failing streak terminates the run before it exhausts the step budget.",
@@ -247,7 +247,7 @@
     },
     {
       "id": "img-028",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-028.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-028.png",
       "type": "figure",
       "page": 24,
       "caption": "Figure 21 Tool-call description for read_file.",
@@ -256,7 +256,7 @@
     },
     {
       "id": "img-029",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-029.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-029.png",
       "type": "figure",
       "page": 24,
       "caption": "Figure 22 Tool-call description for write_file.",
@@ -265,7 +265,7 @@
     },
     {
       "id": "img-030",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-030.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-030.png",
       "type": "figure",
       "page": 25,
       "caption": "Figure 23 Tool-call description for edit_file.",
@@ -274,7 +274,7 @@
     },
     {
       "id": "img-031",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-031.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-031.png",
       "type": "figure",
       "page": 25,
       "caption": "Figure 24 Tool-call description for list_files.",
@@ -283,7 +283,7 @@
     },
     {
       "id": "img-032",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-032.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-032.png",
       "type": "figure",
       "page": 25,
       "caption": "Figure 25 Tool-call description for glob_files.",
@@ -292,7 +292,7 @@
     },
     {
       "id": "img-033",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-033.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-033.png",
       "type": "figure",
       "page": 26,
       "caption": "Figure 26 Tool-call description for grep_text.",
@@ -301,7 +301,7 @@
     },
     {
       "id": "img-034",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-034.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-034.png",
       "type": "figure",
       "page": 26,
       "caption": "Figure 27 Tool-call description supplied for bash in the predefined tool-set condition.",
@@ -310,7 +310,7 @@
     },
     {
       "id": "img-035",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-035.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-035.png",
       "type": "figure",
       "page": 27,
       "caption": "Figure 28 Replacement model-facing description of bash in the bash-only condition.",
@@ -319,7 +319,7 @@
     },
     {
       "id": "img-036",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-036.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-036.png",
       "type": "figure",
       "page": 27,
       "caption": "Figure 29 Tool-call description for web_fetch.",
@@ -328,7 +328,7 @@
     },
     {
       "id": "img-037",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-037.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-037.png",
       "type": "figure",
       "page": 28,
       "caption": "Figure 30 Tool-call description for update_plan.",
@@ -337,7 +337,7 @@
     },
     {
       "id": "img-038",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-038.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-038.png",
       "type": "figure",
       "page": 28,
       "caption": "Figure 31 Tool-call description for recall_event.",
@@ -346,7 +346,7 @@
     },
     {
       "id": "img-039",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-039.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-039.png",
       "type": "table",
       "page": 28,
       "caption": "Table 8 SWE-Bench trajectory encoding: five phase symbols.",
@@ -355,7 +355,7 @@
     },
     {
       "id": "img-040",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-040.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-040.png",
       "type": "table",
       "page": 29,
       "caption": "Table 9 Terminal-Bench trajectory encoding: 10 action-type symbols grouped into four phases.",
@@ -364,7 +364,7 @@
     },
     {
       "id": "img-041",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-041.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-041.png",
       "type": "table",
       "page": 30,
       "caption": "Table 10 Failure-stage distribution of unresolved SWE-Bench runs at a 128k context-window budget, as assigned by the LLM judge (Figure 41). Unres. is the number of unresolved runs out of 500. The four stage columns give the percentage of unresolved runs whose earliest failed stage is file localization, line localization, patch implementation, or verification, and sum to 100 within each row; the few unresolved runs whose trajectory could not be scanned by the judge (at most three per setting) are excluded from the percentages.",
@@ -373,7 +373,7 @@
     },
     {
       "id": "img-042",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-042.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-042.png",
       "type": "figure",
       "page": 31,
       "caption": "Figure 32 SWE-Bench trajectory profiles across context-management strategies at 32k.",
@@ -382,7 +382,7 @@
     },
     {
       "id": "img-043",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-043.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-043.png",
       "type": "figure",
       "page": 32,
       "caption": "Figure 33 SWE-Bench trajectory profiles across context-management strategies at 64k.",
@@ -391,7 +391,7 @@
     },
     {
       "id": "img-044",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-044.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-044.png",
       "type": "figure",
       "page": 33,
       "caption": "Figure 34 SWE-Bench trajectory profiles across context-management strategies at 96k.",
@@ -400,7 +400,7 @@
     },
     {
       "id": "img-045",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-045.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-045.png",
       "type": "figure",
       "page": 34,
       "caption": "Figure 35 SWE-Bench trajectory profiles across context-management strategies at 128k.",
@@ -409,7 +409,7 @@
     },
     {
       "id": "img-046",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-046.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-046.png",
       "type": "figure",
       "page": 35,
       "caption": "Figure 36 Terminal-Bench trajectory profiles across context-management strategies at 32k.",
@@ -418,7 +418,7 @@
     },
     {
       "id": "img-047",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-047.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-047.png",
       "type": "figure",
       "page": 36,
       "caption": "Figure 37 Terminal-Bench trajectory profiles across context-management strategies at 64k.",
@@ -427,7 +427,7 @@
     },
     {
       "id": "img-048",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-048.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-048.png",
       "type": "figure",
       "page": 37,
       "caption": "Figure 38 Terminal-Bench trajectory profiles across context-management strategies at 96k.",
@@ -436,7 +436,7 @@
     },
     {
       "id": "img-049",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-049.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-049.png",
       "type": "figure",
       "page": 38,
       "caption": "Figure 39 Terminal-Bench trajectory profiles across context-management strategies at 128k.",
@@ -445,7 +445,7 @@
     },
     {
       "id": "img-050",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-050.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-050.png",
       "type": "table",
       "page": 39,
       "caption": "Table 11 Full action-granularity statistics at a 128k context-window budget, corresponding to Table 7. Rows include T0–T4 context-management tiers with planning and the full tool set, followed by T4 no-planning and bash-only ablations. Re-patch counts edits to already-edited files, edit lines is the median largest edit, and create share is the fraction of Terminal-Bench file-writing actions that create or replace files.",
@@ -454,7 +454,7 @@
     },
     {
       "id": "img-051",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-051.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-051.png",
       "type": "table",
       "page": 40,
       "caption": "Table 12 Full termination-stage statistics at a 128k context-window budget, corresponding to Table 6. The termination columns are derived from the behavior encodings in Tables 8 and 9: W/o edit (W/o code) is the fraction of runs that terminate without any Fix turn (without any Create or Modify action), At loc. (At underst.) is the subset of those runs that never progress beyond the Localize phase (the Understand phase, i.e., Inspect and Search actions), apart from Other-phase bookkeeping, and Edited (Wrote) is the fraction of runs that did edit source (write code) but remained unresolved.",
@@ -463,7 +463,7 @@
     },
     {
       "id": "img-052",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-052.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-052.png",
       "type": "table",
       "page": 40,
       "caption": "Table 13 Mean number of recall_event calls per task in the recall-enabled context-management strategies (T2 and T4), by model and context-window budget. All 16 planning and action-space ablation configurations at T4/128k record zero calls and are omitted.",
@@ -472,7 +472,7 @@
     },
     {
       "id": "img-053",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-053.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-053.png",
       "type": "figure",
       "page": 41,
       "caption": "Figure 40 LLM-judge prompt used for SWE-Bench trajectory encoding. The judge assigns each turn to one of the five phase symbols in Table 8.",
@@ -481,7 +481,7 @@
     },
     {
       "id": "img-054",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-054.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-054.png",
       "type": "figure",
       "page": 42,
       "caption": "Figure 41 LLM-judge prompt used for SWE-Bench failure-stage attribution. For each unresolved trajectory, the judge assigns the earliest failed stage in the repair pipeline: file localization, line localization, patch implementation, or verification.",
@@ -490,7 +490,7 @@
     },
     {
       "id": "img-055",
-      "file": "done/unpublished/Harness-Design-for-Coding-Agents/assets/images/picture-055.png",
+      "file": "done/published/Harness-Design-for-Coding-Agents/assets/images/picture-055.png",
       "type": "figure",
       "page": 43,
       "caption": "Figure 42 LLM-judge prompt used for Terminal-Bench action-level encoding. The judge assigns each shell-based action to one of the 10 fine-grained action-type symbols in Table 9.",
