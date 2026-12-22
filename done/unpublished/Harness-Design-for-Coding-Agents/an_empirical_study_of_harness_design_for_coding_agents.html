@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>An Empirical Study of Harness Design for Coding Agents — 視覺化學習筆記</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <style>
+    :root {
+      --ocean-deep: #0B2545;
+      --ocean-mid: #134074;
+      --ocean-teal: #0D9488;
+      --ocean-sky: #0284C7;
+      --bg-canvas: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --border-soft: #E2E8F0;
+      --accent-amber: #D97706;
+      --accent-coral: #E11D48;
+      --ink-primary: #0F172A;
+      --ink-secondary: #334155;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      line-height: 1.75;
+    }
+    code, pre, .font-mono {
+      font-family: 'JetBrains Mono', 'Noto Sans TC', monospace;
+    }
+    /* Dual-layout responsive SVG switching */
+    .svg-desktop { display: block; }
+    .svg-mobile { display: none; }
+    @media (max-width: 768px) {
+      .svg-desktop { display: none; }
+      .svg-mobile { display: block; }
+    }
+    /* Custom subtle scrollbar for wide tables */
+    .table-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: #F1F5F9;
+      border-radius: 9999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-100 selection:text-slate-900">
+
+  <!-- Top Navigation Pills (Sticky) -->
+  <nav aria-label="章節導覽" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-[960px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+      <a href="#top" class="text-sm font-bold tracking-tight text-[#0B2545] flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#0D9488] inline-block"></span>
+        Coding Harness 實證筆記
+      </a>
+      <div class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm font-medium">
+        <a href="#sec-1" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-sky-50 hover:text-[#0284C7] transition-colors">1. 問題與設定</a>
+        <a href="#sec-2" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-sky-50 hover:text-[#0284C7] transition-colors">2. Harness 實作</a>
+        <a href="#sec-3" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-sky-50 hover:text-[#0284C7] transition-colors">3. 實證發現</a>
+        <a href="#sec-4" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-sky-50 hover:text-[#0284C7] transition-colors">4. 限制與驗證</a>
+        <a href="#sec-5" class="px-2.5 py-1 rounded-full bg-[#0B2545] text-white hover:bg-[#134074] transition-colors">5. 選型清單</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <div id="top" class="max-w-[960px] mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="mb-10">
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-[#134074]">arXiv:2609.20804v1</span>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-[#0F766E]">Empirical Study · Sep 2026</span>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700">UMass Amherst · Zoom · Emory · UNC Charlotte</span>
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-[#0B2545] leading-snug mb-3">
+        An Empirical Study of Harness Design for Coding Agents
+      </h1>
+      <p class="text-sm sm:text-base text-slate-600 mb-6">
+        Run-Ze Fan, Zihao Zhang, Simin Ma, Yebowen Hu, Shouju Wang, Kaiqiang Song, Fei Liu, Hamed Zamani, Xiaoyang Wang
+      </p>
+
+      <!-- TL;DR Callout -->
+      <div class="rounded-2xl bg-[#0B2545] text-white p-5 sm:p-6 mb-6 border border-[#134074]">
+        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-300 mb-2">
+          <span>核心結論 TL;DR</span>
+        </div>
+        <p class="text-base sm:text-lg font-semibold leading-relaxed mb-2">
+          Harness 設計是一個「條件系統問題（Conditional Systems Problem）」：每個元件的效益高度取決於 <span class="text-sky-300">模型能力 × 任務型態 × 視窗預算</span>，而非把熱門元件全部疊加就更好。
+        </p>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          作者透過固定執行基底、獨立消融 Context Management、Planning 與 Action Space，證實：上下文管理在緊視窗下防溢位價值最高（分階段 T4 最省錢，M2 回溯幾乎無用）；規劃對弱模型是防早退鷹架、對強模型是省錢煞車片；預定義工具集保護不熟 Shell 的模型，而精通 Bash 的強模型用純 Bash 反而更準且成本砍半。
+        </p>
+      </div>
+
+      <!-- 4 KPI Stat Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4">
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">對照實驗組數</div>
+          <div class="text-2xl sm:text-3xl font-bold text-[#0B2545] mt-1">176</div>
+          <div class="text-xs text-slate-600 mt-1">控制變因模組化消融</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4">
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">受測模型</div>
+          <div class="text-2xl sm:text-3xl font-bold text-[#0284C7] mt-1">4 款</div>
+          <div class="text-xs text-slate-600 mt-1">Nemotron-3 (30/120/550B) + Mistral-3.5-128B</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4">
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">長程基準測試</div>
+          <div class="text-2xl sm:text-3xl font-bold text-[#0D9488] mt-1">2 套</div>
+          <div class="text-xs text-slate-600 mt-1">SWE-Bench Verified (500) · Terminal-Bench 2.1 (89)</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4">
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Context Window 掃描</div>
+          <div class="text-2xl sm:text-3xl font-bold text-[#D97706] mt-1">32k–128k</div>
+          <div class="text-xs text-slate-600 mt-1">32k / 64k / 96k / 128k 四檔預算</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="space-y-12">
+
+      <!-- ==================== SECTION 1 ==================== -->
+      <section id="sec-1" class="scroll-mt-20">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="w-8 h-8 rounded-xl bg-[#0B2545] text-white font-bold text-sm flex items-center justify-center shrink-0">1</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-[#0B2545]">問題與假設：為什麼整包比對無法指導 Harness 設計？</h2>
+        </div>
+
+        <article class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 space-y-5">
+          <p class="text-slate-700">
+            現有 Coding Agent 研究多將外殼框架（Harness）視為<strong>單體黑盒子（Monolithic System）</strong>進行整包評測。例如先前跨框架研究（Cao et al., 2026）發現，<code>Claude-Opus-4.5</code> 在 OpenHands 上表現最佳，而 <code>Claude-Sonnet-4.5</code> 反而在 SWE-Agent 上分數最高。這種整包對比把「任務規劃」、「工具介面」、「上下文壓縮」與底層模型的交互作用全部混雜在一起，導致工程團隊無法判斷效能差異究竟來自哪一個元件，也無法預測設計是否能遷移到其他模型。
+          </p>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5">
+            <h3 class="text-sm font-bold text-[#134074] mb-2">控制變因與實驗設計（§3.1）</h3>
+            <ul class="text-sm text-slate-700 space-y-2 list-disc list-inside">
+              <li><strong>模組化隔離</strong>：以 LangGraph 從零建構輕量 ReAct Loop Harness，固定底層執行基底（安全閘門、改檔診斷、卡死偵測），僅獨立變動 <strong>Context Management</strong>、<strong>Planning</strong> 與 <strong>Action Space</strong> 三大元件。</li>
+              <li><strong>雙軸模型探針</strong>：以同家族 <code>Nemotron-3</code>（30B / 120B / 550B）建立能力縮放軸，並加入跨家族 <code>Mistral-Medium-3.5-128B</code> 驗證結論的泛化性。</li>
+              <li><strong>推論與執行規格</strong>：所有模型以 SGLang 本地部署（BF16），<code>temperature = 0</code>、<code>top-p = 0.95</code>、單回合最大輸出 <code>16,384 tokens</code>、每題上限 <code>300 steps</code>；透過 Harbor 管理任務容器與驗證器。</li>
+              <li><strong>成本計價與統計檢定</strong>：依 OpenRouter 每百萬 Input/Output tokens 定價（30B: $0.05/$0.20；120B: $0.08/$0.45；550B: $0.50/$2.20；Mistral-3.5: $1.50/$7.50）。成功率差異採成對雙尾精確 McNemar 檢定，並以 Benjamini-Hochberg 控制假發現率（\(q &lt; 0.05\)）。</li>
+            </ul>
+          </div>
+        </article>
+      </section>
+
+      <!-- ==================== SECTION 2 ==================== -->
+      <section id="sec-2" class="scroll-mt-20">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="w-8 h-8 rounded-xl bg-[#0B2545] text-white font-bold text-sm flex items-center justify-center shrink-0">2</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-[#0B2545]">模組化 Harness 實作規格與工程細節</h2>
+        </div>
+
+        <!-- SVG 1: Modular Harness & T4 Context Management -->
+        <figure class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 mb-6">
+          <figcaption class="mb-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#0284C7]">Figure 1 · Architecture &amp; Algorithm 1</div>
+            <div class="text-base font-bold text-[#0B2545]">模組化 Coding Harness 執行迴圈與 T4 分階段上下文管理流程</div>
+          </figcaption>
+
+          <!-- Desktop SVG 1 -->
+          <div class="svg-desktop w-full">
+            <svg viewBox="0 0 920 490" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arr-sky" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0284C7" />
+                </marker>
+                <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0D9488" />
+                </marker>
+                <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#D97706" />
+                </marker>
+                <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#134074" />
+                </marker>
+              </defs>
+
+              <!-- Top Band: ReAct Loop -->
+              <rect x="8" y="8" width="904" height="204" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+              <text x="24" y="30" font-size="12" font-weight="700" fill="#134074">ReAct 執行迴圈（Fixed Execution Loop · 上限 300 Steps）</text>
+
+              <!-- 1. Input Assembly -->
+              <rect x="24" y="44" width="206" height="152" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8" />
+              <rect x="24" y="44" width="206" height="28" rx="10" fill="#E0F2FE" />
+              <rect x="24" y="60" width="206" height="12" fill="#E0F2FE" />
+              <text x="36" y="63" font-size="12" font-weight="700" fill="#0369A1">1. Input Assembly</text>
+              <text x="36" y="92" font-size="11" fill="#334155">• System Prompt + Task</text>
+              <text x="36" y="112" font-size="11" fill="#0F766E" font-weight="600">• Action Schemas (Tools/Bash)</text>
+              <text x="36" y="132" font-size="11" fill="#0284C7" font-weight="600">• Current Plan (動態注入)</text>
+              <text x="36" y="152" font-size="11" fill="#134074" font-weight="600">• Managed History H</text>
+              <text x="36" y="180" font-size="10" fill="#64748B">Plan 存於記憶體，不進歷史 H</text>
+
+              <line x1="230" y1="120" x2="264" y2="120" stroke="#0284C7" stroke-width="2" marker-end="url(#arr-sky)" />
+
+              <!-- 2. Coding Model -->
+              <rect x="270" y="64" width="136" height="112" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8" />
+              <rect x="270" y="64" width="136" height="28" rx="10" fill="#E0F2FE" />
+              <rect x="270" y="80" width="136" height="12" fill="#E0F2FE" />
+              <text x="338" y="83" text-anchor="middle" font-size="12" font-weight="700" fill="#0369A1">2. Coding Model</text>
+              <text x="338" y="114" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">LLM 推理 / 動作</text>
+              <text x="338" y="134" text-anchor="middle" font-size="10.5" fill="#475569">Temp=0, Top-p=0.95</text>
+              <text x="338" y="154" text-anchor="middle" font-size="10.5" fill="#475569">Max Out: 16k tok</text>
+
+              <line x1="406" y1="120" x2="444" y2="120" stroke="#0284C7" stroke-width="2" marker-end="url(#arr-sky)" />
+
+              <!-- 3. Execution Substrate -->
+              <rect x="450" y="44" width="256" height="152" rx="10" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.8" />
+              <rect x="450" y="44" width="256" height="28" rx="10" fill="#CCFBF1" />
+              <rect x="450" y="60" width="256" height="12" fill="#CCFBF1" />
+              <text x="462" y="63" font-size="12" font-weight="700" fill="#0F766E">3. Tool Execution + Fixed Substrate</text>
+              <text x="462" y="92" font-size="11" fill="#115E59" font-weight="600">• Safety: Path / Read-Before-Write / Perm</text>
+              <text x="462" y="114" font-size="11" fill="#334155">• Harbor 容器 (最多 8 唯讀工具並行)</text>
+              <text x="462" y="136" font-size="11" fill="#115E59">• Post-edit Diagnostics (ruff / pyflakes)</text>
+              <text x="462" y="158" font-size="11" fill="#B45309" font-weight="600">• Stuck Detection (5 提醒 / 8 連敗終止)</text>
+              <text x="462" y="180" font-size="10" fill="#64748B">單次輸出硬截斷 24k chars · 錯誤不崩潰</text>
+
+              <line x1="706" y1="120" x2="738" y2="120" stroke="#0D9488" stroke-width="2" marker-end="url(#arr-teal)" />
+
+              <!-- 4. Observation -->
+              <rect x="744" y="64" width="152" height="112" rx="10" fill="#FFFFFF" stroke="#134074" stroke-width="1.8" />
+              <rect x="744" y="64" width="152" height="28" rx="10" fill="#F1F5F9" />
+              <rect x="744" y="80" width="152" height="12" fill="#F1F5F9" />
+              <text x="820" y="83" text-anchor="middle" font-size="12" font-weight="700" fill="#0B2545">4. Observation</text>
+              <text x="820" y="114" text-anchor="middle" font-size="11" fill="#334155">結果 / 錯誤回傳</text>
+              <text x="820" y="134" text-anchor="middle" font-size="11" font-weight="600" fill="#134074">Append 至歷史 H</text>
+              <text x="820" y="156" text-anchor="middle" font-size="10" fill="#64748B">↓ 進入上下文管理</text>
+
+              <!-- Vertical Connector Down -->
+              <line x1="820" y1="176" x2="820" y2="262" stroke="#134074" stroke-width="2" marker-end="url(#arr-navy)" />
+
+              <!-- Bottom Band: Context Management T4 -->
+              <rect x="8" y="238" width="904" height="244" rx="14" fill="#F8FAFC" stroke="#93C5FD" stroke-width="1.5" />
+              <text x="24" y="260" font-size="12" font-weight="700" fill="#134074">T4 分階段上下文管理流程（Right → Left · 僅壓縮 Middle Region M）</text>
+
+              <!-- History Partition -->
+              <rect x="744" y="270" width="152" height="148" rx="10" fill="#FFFFFF" stroke="#134074" stroke-width="1.8" />
+              <text x="820" y="292" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0B2545">History H 三分區</text>
+              <rect x="754" y="302" width="132" height="28" rx="5" fill="#F1F5F9" stroke="#CBD5E1" />
+              <text x="820" y="320" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">Preamble (原文保留)</text>
+              <rect x="754" y="336" width="132" height="32" rx="5" fill="#E0F2FE" stroke="#38BDF8" />
+              <text x="820" y="356" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0369A1">Middle M (壓縮區)</text>
+              <rect x="754" y="374" width="132" height="34" rx="5" fill="#F1F5F9" stroke="#CBD5E1" />
+              <text x="820" y="389" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">Recent Window</text>
+              <text x="820" y="402" text-anchor="middle" font-size="9.5" fill="#64748B">30% 預算 · ≥ 2 回合</text>
+
+              <line x1="744" y1="344" x2="704" y2="344" stroke="#134074" stroke-width="2" marker-end="url(#arr-navy)" />
+
+              <!-- B1 Soft Threshold -->
+              <polygon points="642,306 698,344 642,382 586,344" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8" />
+              <text x="642" y="340" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400E">tokens ≥ B1?</text>
+              <text x="642" y="356" text-anchor="middle" font-size="10" font-weight="600" fill="#B45309">Soft = 0.60</text>
+
+              <line x1="586" y1="344" x2="546" y2="344" stroke="#D97706" stroke-width="2" marker-end="url(#arr-amber)" />
+              <text x="566" y="336" text-anchor="middle" font-size="10" font-weight="700" fill="#B45309">Yes</text>
+
+              <!-- M1 + M2 -->
+              <rect x="380" y="298" width="160" height="92" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8" />
+              <text x="460" y="320" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369A1">M1 Elision + M2</text>
+              <text x="460" y="340" text-anchor="middle" font-size="10.5" fill="#334155">舊輸出換短 Stub (免費)</text>
+              <text x="460" y="358" text-anchor="middle" font-size="10.5" fill="#475569">M2 外存至檔案系統</text>
+              <text x="460" y="376" text-anchor="middle" font-size="10" font-weight="600" fill="#0284C7">recall_event(id)</text>
+
+              <!-- M2 External Store -->
+              <line x1="460" y1="390" x2="460" y2="418" stroke="#0284C7" stroke-width="1.5" marker-end="url(#arr-sky)" />
+              <rect x="394" y="424" width="132" height="42" rx="8" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.5" />
+              <text x="460" y="443" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0369A1">External Store (M2)</text>
+              <text x="460" y="458" text-anchor="middle" font-size="9.5" fill="#0284C7">實證極少使用</text>
+
+              <line x1="380" y1="344" x2="342" y2="344" stroke="#134074" stroke-width="2" marker-end="url(#arr-navy)" />
+
+              <!-- B2 Hard Threshold -->
+              <polygon points="280,306 336,344 280,382 224,344" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8" />
+              <text x="280" y="340" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400E">tokens ≥ B2?</text>
+              <text x="280" y="356" text-anchor="middle" font-size="10" font-weight="600" fill="#B45309">Hard = 0.85</text>
+
+              <line x1="224" y1="344" x2="186" y2="344" stroke="#D97706" stroke-width="2" marker-end="url(#arr-amber)" />
+              <text x="205" y="336" text-anchor="middle" font-size="10" font-weight="700" fill="#B45309">Yes</text>
+
+              <!-- M3 Summarization -->
+              <rect x="24" y="298" width="156" height="92" rx="10" fill="#FFFFFF" stroke="#0B2545" stroke-width="1.8" />
+              <text x="102" y="320" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0B2545">M3 Summarization</text>
+              <text x="102" y="340" text-anchor="middle" font-size="10.5" fill="#334155">獨立無工具 LLM 呼叫</text>
+              <text x="102" y="358" text-anchor="middle" font-size="10.5" fill="#334155">7 標題增量結構化摘要</text>
+              <text x="102" y="376" text-anchor="middle" font-size="10" font-weight="600" fill="#0D9488">插回 Preamble 之後</text>
+
+              <!-- Return Arrow Up to Input Assembly -->
+              <path d="M 102 298 L 102 202" stroke="#134074" stroke-width="2" fill="none" marker-end="url(#arr-navy)" />
+              <rect x="34" y="216" width="136" height="20" rx="5" fill="#E0F2FE" stroke="#7DD3FC" />
+              <text x="102" y="230" text-anchor="middle" font-size="10" font-weight="700" fill="#0369A1">注入下一回合 Input</text>
+            </svg>
+          </div>
+
+          <!-- Mobile SVG 1 -->
+          <div class="svg-mobile w-full">
+            <svg viewBox="0 0 380 860" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="m1-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#134074" />
+                </marker>
+                <marker id="m1-amb" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#D97706" />
+                </marker>
+              </defs>
+              <rect x="8" y="8" width="364" height="390" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+              <text x="20" y="32" font-size="13" font-weight="700" fill="#134074">ReAct 執行迴圈（上限 300 Steps）</text>
+
+              <rect x="20" y="44" width="340" height="82" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8" />
+              <text x="32" y="68" font-size="13" font-weight="700" fill="#0369A1">1. Input Assembly</text>
+              <text x="32" y="90" font-size="12" fill="#334155">System + Task + Action Schemas + Managed H</text>
+              <text x="32" y="112" font-size="12" font-weight="600" fill="#0284C7">+ Current Plan（每回合注入，不入歷史）</text>
+
+              <line x1="190" y1="126" x2="190" y2="152" stroke="#134074" stroke-width="2" marker-end="url(#m1-arr)" />
+
+              <rect x="20" y="158" width="340" height="62" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8" />
+              <text x="32" y="182" font-size="13" font-weight="700" fill="#0369A1">2. Coding Model (LLM)</text>
+              <text x="32" y="204" font-size="12" fill="#334155">Temp=0, Top-p=0.95 · Max Output 16k tokens</text>
+
+              <line x1="190" y1="220" x2="190" y2="246" stroke="#134074" stroke-width="2" marker-end="url(#m1-arr)" />
+
+              <rect x="20" y="252" width="340" height="132" rx="10" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.8" />
+              <text x="32" y="276" font-size="13" font-weight="700" fill="#0F766E">3. Tool Execution + Fixed Substrate</text>
+              <text x="32" y="298" font-size="12" fill="#115E59">• Safety: Path / Read-Before-Write / Perm</text>
+              <text x="32" y="320" font-size="12" fill="#334155">• Harbor 容器（最多 8 唯讀工具並行）</text>
+              <text x="32" y="342" font-size="12" fill="#115E59">• Post-edit Diagnostics (ruff / pyflakes)</text>
+              <text x="32" y="364" font-size="12" font-weight="600" fill="#B45309">• Stuck Detection（5 提醒 / 8 連敗終止）</text>
+
+              <line x1="190" y1="384" x2="190" y2="424" stroke="#134074" stroke-width="2" marker-end="url(#m1-arr)" />
+
+              <rect x="8" y="414" width="364" height="438" rx="14" fill="#F8FAFC" stroke="#93C5FD" stroke-width="1.5" />
+              <text x="20" y="438" font-size="13" font-weight="700" fill="#134074">T4 分階段上下文管理流程</text>
+
+              <rect x="20" y="450" width="340" height="74" rx="10" fill="#FFFFFF" stroke="#134074" stroke-width="1.8" />
+              <text x="32" y="474" font-size="13" font-weight="700" fill="#0B2545">History H 三分區</text>
+              <text x="32" y="496" font-size="12" fill="#334155">保留 Preamble 與 Recent (30% · ≥2 回合)</text>
+              <text x="32" y="514" font-size="12" font-weight="700" fill="#0284C7">僅壓縮中段區 Middle Region M</text>
+
+              <line x1="190" y1="524" x2="190" y2="548" stroke="#134074" stroke-width="2" marker-end="url(#m1-arr)" />
+
+              <rect x="34" y="554" width="312" height="46" rx="23" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8" />
+              <text x="190" y="582" text-anchor="middle" font-size="13" font-weight="700" fill="#92400E">軟門檻 B1 (0.60) → 觸發 M1 + M2</text>
+
+              <line x1="190" y1="600" x2="190" y2="622" stroke="#D97706" stroke-width="2" marker-end="url(#m1-amb)" />
+
+              <rect x="20" y="628" width="340" height="62" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8" />
+              <text x="32" y="652" font-size="13" font-weight="700" fill="#0369A1">M1 Elision + M2 External Store</text>
+              <text x="32" y="674" font-size="12" fill="#334155">舊輸出換短 Stub；原文外存 (recall_event)</text>
+
+              <line x1="190" y1="690" x2="190" y2="712" stroke="#134074" stroke-width="2" marker-end="url(#m1-arr)" />
+
+              <rect x="34" y="718" width="312" height="46" rx="23" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8" />
+              <text x="190" y="746" text-anchor="middle" font-size="13" font-weight="700" fill="#92400E">硬門檻 B2 (0.85) → 觸發 M3 摘要</text>
+
+              <line x1="190" y1="764" x2="190" y2="784" stroke="#D97706" stroke-width="2" marker-end="url(#m1-amb)" />
+
+              <rect x="20" y="790" width="340" height="52" rx="10" fill="#FFFFFF" stroke="#0B2545" stroke-width="1.8" />
+              <text x="32" y="814" font-size="13" font-weight="700" fill="#0B2545">M3 Running Summary (7 段結構化)</text>
+              <text x="32" y="834" font-size="11.5" fill="#0D9488" font-weight="600">↻ 完成後注入回 Input Assembly 進入下一回合</text>
+            </svg>
+          </div>
+        </figure>
+
+        <!-- 2.1 Context Management -->
+        <article class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 mb-6 space-y-5">
+          <h3 class="text-lg font-bold text-[#134074] border-b border-slate-100 pb-2">2.1 上下文管理（Context Management · §2.3, Algorithm 1, Table 2, Appendix A.3）</h3>
+          <p class="text-sm sm:text-base text-slate-700">
+            每回合工具輸出先經過 <code>24k characters</code> 硬截斷再附加進對話歷史 \(H\)。壓縮時將 \(H\) 切為三段：<strong>前言區（Preamble）</strong>與<strong>近期視窗（Recent Window，佔可用視窗 30%，至少保底 2 個回合）</strong>永遠原文保留，僅對<strong>中段區（Middle Region \(M\)）</strong>操作三種積木：
+          </p>
+          <ul class="text-sm text-slate-700 space-y-2 list-disc list-inside">
+            <li><strong>Elision（M1）</strong>：純規則、零 LLM 成本，將中段區肥大的工具輸出替換為短佔位符（Stub），不保存原文。</li>
+            <li><strong>Recall（M2）</strong>：在 M1 替換前將原文存入外部檔案系統，並在 Stub 附上 <code>event_id</code> 供 <code>recall_event(id)</code> 按需取回。與 <code>read_file</code> 不同：<code>read_file</code> 讀取硬碟上檔案的「最新狀態」並納入 <code>file_state</code> 追蹤；<code>recall_event</code> 則是撈回歷史對話中難以重現或重跑昂貴的舊輸出（例如過去某次測試失敗的完整 log）。</li>
+            <li><strong>Summarization（M3）</strong>：以獨立、不帶工具的同款受測模型，採<strong>增量更新（Incremental Update）</strong>將最舊的中段事件整併進固定 7 個標題的結構化摘要：<code>Goal</code>、<code>Files touched</code>、<code>Done</code>、<code>Pending</code>、<code>Errors &amp; fixes</code>、<code>Current state</code>、<code>Next step</code>，並插在 Preamble 正後方。</li>
+          </ul>
+
+          <div class="table-scroll overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left text-xs sm:text-sm border-collapse min-w-[560px]">
+              <thead class="bg-slate-100 text-[#0B2545]">
+                <tr>
+                  <th class="py-2.5 px-3 font-bold">Tier</th>
+                  <th class="py-2.5 px-3 font-bold">M1 (Elision)</th>
+                  <th class="py-2.5 px-3 font-bold">M2 (Recall)</th>
+                  <th class="py-2.5 px-3 font-bold">M3 (Summary)</th>
+                  <th class="py-2.5 px-3 font-bold">觸發門檻</th>
+                  <th class="py-2.5 px-3 font-bold">設計定位</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold">T0</td>
+                  <td class="py-2.5 px-3 text-slate-400">✕</td>
+                  <td class="py-2.5 px-3 text-slate-400">✕</td>
+                  <td class="py-2.5 px-3 text-slate-400">✕</td>
+                  <td class="py-2.5 px-3">—</td>
+                  <td class="py-2.5 px-3">無管理基準，爆窗即報錯終止</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold">T1</td>
+                  <td class="py-2.5 px-3 text-[#0D9488] font-bold">✓</td>
+                  <td class="py-2.5 px-3 text-slate-400">✕</td>
+                  <td class="py-2.5 px-3 text-slate-400">✕</td>
+                  <td class="py-2.5 px-3 font-mono">B2 (0.85)</td>
+                  <td class="py-2.5 px-3">純規則有損省略</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold">T2</td>
+                  <td class="py-2.5 px-3 text-[#0D9488] font-bold">✓</td>
+                  <td class="py-2.5 px-3 text-[#0D9488] font-bold">✓</td>
+                  <td class="py-2.5 px-3 text-slate-400">✕</td>
+                  <td class="py-2.5 px-3 font-mono">B2 (0.85)</td>
+                  <td class="py-2.5 px-3">可逆省略（配 <code>recall_event</code>）</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold">T3</td>
+                  <td class="py-2.5 px-3 text-slate-400">✕</td>
+                  <td class="py-2.5 px-3 text-slate-400">✕</td>
+                  <td class="py-2.5 px-3 text-[#0D9488] font-bold">✓</td>
+                  <td class="py-2.5 px-3 font-mono">B2 (0.85)</td>
+                  <td class="py-2.5 px-3">直接以 LLM 進行增量摘要</td>
+                </tr>
+                <tr class="bg-sky-50/70">
+                  <td class="py-2.5 px-3 font-mono font-bold text-[#0284C7]">T4 (Default)</td>
+                  <td class="py-2.5 px-3 text-[#0D9488] font-bold">✓</td>
+                  <td class="py-2.5 px-3 text-[#0D9488] font-bold">✓</td>
+                  <td class="py-2.5 px-3 text-[#0D9488] font-bold">✓</td>
+                  <td class="py-2.5 px-3 font-mono font-semibold text-[#D97706]">B1 (0.60) → B2 (0.85)</td>
+                  <td class="py-2.5 px-3 font-semibold text-[#0B2545]">先免費省略，仍爆再呼叫摘要</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- 2.2 Planning + SVG 2 Prefix Cache -->
+        <article class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 mb-6 space-y-5">
+          <h3 class="text-lg font-bold text-[#134074] border-b border-slate-100 pb-2">2.2 任務規劃（Planning · §2.1, Appendix A.2, Fig. 15–17, Fig. 30）</h3>
+          <p class="text-sm sm:text-base text-slate-700">
+            論文實作的是一個<strong>持久計畫鷹架（Persistent Planning Scaffold）</strong>：計畫存於外部記憶體（不寫硬碟、不將每回合注入的文字累積寫進持久歷史 \(H\)），每回合組裝輸入時動態序列化成 <code>&lt;system-reminder&gt;</code> 區塊提供給模型，避免舊版計畫佔用累積 token 或被壓縮誤刪。
+          </p>
+          <ul class="text-sm text-slate-700 space-y-2 list-disc list-inside">
+            <li><strong>強制起手式</strong>：System Prompt 規定非簡單任務（3+ 步）第一動必須呼叫 <code>update_plan</code>；若計畫為空，第一回合會注入催促提醒。</li>
+            <li><strong>資料結構與整份覆寫</strong>：每次呼叫 <code>update_plan</code> 必須重送<strong>完整清單</strong>（直接覆蓋舊清單，避開局部 diff 改錯 index 的問題）。每個項目包含 <code>content</code>（祈使句）、<code>status</code>（<code>pending</code> | <code>in_progress</code> | <code>completed</code>）與 <code>activeForm</code>（現在進行式）。</li>
+            <li><strong>執行紀律</strong>：要求同時間僅維持<strong>唯一一項</strong> <code>in_progress</code>，完成即刻勾選（不批次勾選）。<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 ml-1">原文未說明</span> 程式碼層是否會硬性攔截超過一項 <code>in_progress</code> 的呼叫，或純靠 Prompt 約束。</li>
+          </ul>
+
+          <!-- Prefix Cache Engineering Extension + SVG 2 -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">原文未說明</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-[#0F766E]">推論 / 工程實務延伸</span>
+              <span class="text-sm font-bold text-[#0B2545]">動態 &lt;system-reminder&gt; 注入對 Prefix Cache (KV Cache) 的影響</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700">
+              論文未討論 KV Cache 命中率。實務上將動態 <code>Plan</code> 放在 Context <strong>最尾端</strong>並於下回合拔舊換新時，會保留整段長歷史 <code>[System+Tools][H_1..H_{t-1}]</code> 的 100% Cache Hit，僅犧牲上一回合單次輸出 <code>Response_t</code> 的 Cache Miss；遠優於把 <code>Plan</code> 放在歷史之前（一更新就導致整段 30k–100k 歷史全部 Miss）。若追求極致 Append-only，可改由 <code>update_plan</code> 的 Tool Result 承載狀態，或將所有動態提醒打包為尾端單一區塊。
+            </p>
+
+            <!-- SVG 2: Prefix Cache Trade-off -->
+            <figure class="bg-white border border-slate-200 rounded-xl p-3 sm:p-4">
+              <div class="svg-desktop w-full">
+                <svg viewBox="0 0 860 250" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Option A: Tail Injection -->
+                  <text x="14" y="22" font-size="12" font-weight="700" fill="#0F766E">方案 A（實務推薦）：動態 Plan 置於尾端，下回合拔舊換新 → 僅 1 回合 Response_t Miss</text>
+
+                  <text x="14" y="54" font-size="11" font-weight="700" fill="#334155">Turn t</text>
+                  <rect x="74" y="34" width="140" height="32" rx="6" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5" />
+                  <text x="144" y="54" text-anchor="middle" font-size="11" font-weight="600" fill="#0369A1">System + Tools</text>
+
+                  <rect x="220" y="34" width="290" height="32" rx="6" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.5" />
+                  <text x="365" y="54" text-anchor="middle" font-size="11" font-weight="600" fill="#0F766E">History H_1 ... H_{t-1} (30k–100k tok)</text>
+
+                  <rect x="516" y="34" width="84" height="32" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" />
+                  <text x="558" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#92400E">Plan_t</text>
+
+                  <rect x="606" y="34" width="110" height="32" rx="6" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5" />
+                  <text x="661" y="54" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">Response_t</text>
+
+                  <text x="14" y="102" font-size="11" font-weight="700" fill="#334155">Turn t+1</text>
+                  <rect x="74" y="82" width="140" height="32" rx="6" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5" />
+                  <text x="144" y="102" text-anchor="middle" font-size="11" font-weight="600" fill="#0369A1">System + Tools</text>
+
+                  <rect x="220" y="82" width="290" height="32" rx="6" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.5" />
+                  <text x="365" y="102" text-anchor="middle" font-size="11" font-weight="600" fill="#0F766E">History H_1 ... H_{t-1} (100% Cache Hit)</text>
+
+                  <!-- Break line -->
+                  <line x1="513" y1="28" x2="513" y2="122" stroke="#E11D48" stroke-width="2" stroke-dasharray="4,3" />
+
+                  <rect x="516" y="82" width="110" height="32" rx="6" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.5" />
+                  <text x="571" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="#BE123C">Response_t (Miss)</text>
+
+                  <rect x="632" y="82" width="106" height="32" rx="6" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5" />
+                  <text x="685" y="102" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">Obs_t (New)</text>
+
+                  <rect x="744" y="82" width="100" height="32" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" />
+                  <text x="794" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400E">Plan_{t+1}</text>
+
+                  <!-- Divider -->
+                  <line x1="14" y1="142" x2="846" y2="142" stroke="#E2E8F0" stroke-width="1.5" />
+
+                  <!-- Option B: Prefix Injection -->
+                  <text x="14" y="166" font-size="12" font-weight="700" fill="#BE123C">方案 B（高成本反例）：動態 Plan 置於歷史之前 → Plan 一變動即導致整段長歷史 Cache Miss</text>
+
+                  <text x="14" y="206" font-size="11" font-weight="700" fill="#334155">Turn t+1</text>
+                  <rect x="74" y="186" width="140" height="32" rx="6" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5" />
+                  <text x="144" y="206" text-anchor="middle" font-size="11" font-weight="600" fill="#0369A1">System + Tools</text>
+
+                  <line x1="217" y1="178" x2="217" y2="226" stroke="#E11D48" stroke-width="2" stroke-dasharray="4,3" />
+
+                  <rect x="220" y="186" width="102" height="32" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" />
+                  <text x="271" y="206" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400E">Plan_{t+1} 變動</text>
+
+                  <rect x="328" y="186" width="516" height="32" rx="6" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.5" />
+                  <text x="586" y="206" text-anchor="middle" font-size="11" font-weight="700" fill="#BE123C">History H_1 ... H_{t-1} + Response_t + Obs_t 全部 Cache Miss（TTFT 與費用暴增）</text>
+                </svg>
+              </div>
+              <div class="svg-mobile w-full">
+                <svg viewBox="0 0 360 320" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+                  <text x="10" y="22" font-size="12.5" font-weight="700" fill="#0F766E">方案 A：Plan 置於尾端（推薦）</text>
+                  <rect x="10" y="34" width="340" height="38" rx="8" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.5" />
+                  <text x="180" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E">[System + Tools + H_1..H_{t-1}] 100% Hit</text>
+                  <rect x="10" y="80" width="166" height="36" rx="8" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.5" />
+                  <text x="93" y="103" text-anchor="middle" font-size="11.5" font-weight="700" fill="#BE123C">Response_t (Miss)</text>
+                  <rect x="184" y="80" width="166" height="36" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" />
+                  <text x="267" y="103" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400E">Obs_t + Plan_{t+1}</text>
+                  <text x="10" y="138" font-size="11.5" fill="#475569">僅重算單輪輸出，保住 30k–100k 長歷史快取</text>
+
+                  <line x1="10" y1="158" x2="350" y2="158" stroke="#E2E8F0" stroke-width="1.5" />
+
+                  <text x="10" y="182" font-size="12.5" font-weight="700" fill="#BE123C">方案 B：Plan 置於歷史之前（反例）</text>
+                  <rect x="10" y="194" width="160" height="36" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5" />
+                  <text x="90" y="217" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0369A1">System + Tools</text>
+                  <rect x="178" y="194" width="172" height="36" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" />
+                  <text x="264" y="217" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400E">Plan_{t+1} 變動斷點</text>
+                  <rect x="10" y="238" width="340" height="44" rx="8" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.5" />
+                  <text x="180" y="265" text-anchor="middle" font-size="12" font-weight="700" fill="#BE123C">整段長歷史 H_1..H_{t-1} 全部 Cache Miss</text>
+                  <text x="10" y="304" font-size="11.5" fill="#475569">每次更新計畫即破壞整片 KV Cache，成本暴增</text>
+                </svg>
+              </div>
+            </figure>
+          </div>
+        </article>
+
+        <!-- 2.3 Action Space -->
+        <article class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 mb-6 space-y-4">
+          <h3 class="text-lg font-bold text-[#134074] border-b border-slate-100 pb-2">2.3 動作空間（Action Space · §2.2, Table 1, Appendix B）</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <div class="text-sm font-bold text-[#0284C7] mb-2">預定義工具集（Predefined Tool Set）</div>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                提供 8 個結構化工具：<code>read_file</code>、<code>write_file</code>、<code>edit_file</code>、<code>list_files</code>、<code>glob_files</code>、<code>grep_text</code>、<code>web_fetch</code>（刻意排除搜尋引擎，防止搜到 SWE-Bench 對應 GitHub PR 解答）與 <code>bash</code>。單回合最多可平行執行 8 個唯讀工具，且檔案修改受 <code>file_state</code> 與自動診斷保護。
+              </p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <div class="text-sm font-bold text-[#0D9488] mb-2">純 Bash 介面（Bash-only Interface）</div>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                移除所有預定義檔案、搜尋與網頁工具，僅保留 <code>bash</code>（底層 <code>/bin/sh -c</code>）及當下開啟的輔助工具（<code>update_plan</code>、<code>recall_event</code>）。此模式會繞過 <code>read-before-write</code> 檢查與自動靜態診斷，因此 Prompt 會明確要求模型改檔後自行讀回確認。
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2.4 Fixed Execution Substrate -->
+        <article class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 space-y-5">
+          <h3 class="text-lg font-bold text-[#134074] border-b border-slate-100 pb-2">2.4 值得直接借鏡的固定執行基底與工程防呆（§2.4, Appendix A.4, Appendix B）</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="border border-slate-200 rounded-xl p-4">
+              <div class="text-sm font-bold text-[#0B2545] mb-1.5">1. 四段式工具契約與動態 Prompt 生成</div>
+              <p class="text-xs sm:text-sm text-slate-700">
+                每個工具描述皆依 <code>When → Protocol → Error modes → Side effects</code> 撰寫，彼此指路劃清邊界；可恢復錯誤直接附帶下一步替代建議（如檔案過大建議用 <code>bash</code> 搭 <code>head/sed</code>）。System Prompt 的工具規則區塊由啟用中的 Tool Registry 動態生成，杜絕幻覺工具。
+              </p>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4">
+              <div class="text-sm font-bold text-[#0B2545] mb-1.5">2. <code>file_state</code> 狀態機與 <code>full_read</code> 防呆</div>
+              <p class="text-xs sm:text-sm text-slate-700">
+                <code>read_file</code> 僅在 <code>offset=1</code> 且涵蓋全檔時才標記 <code>full_read=True</code>，局部讀取無法解鎖編輯權限。改檔成功後回傳 Unified Diff 並自動續期 <code>file_state</code>；若檔案遭外部或 <code>bash</code> 修改，Content Hash 檢查會擋下編輯。<code>old_text == new_text</code> 亦直接退回。
+              </p>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4">
+              <div class="text-sm font-bold text-[#0B2545] mb-1.5">3. Stuck Detection 防誤殺設計</div>
+              <p class="text-xs sm:text-sm text-slate-700">
+                以「工具名稱 ＋ byte-identical 參數」判定連續（分頁讀取換 offset 即歸零）。連續 5 次注入提醒（區分「持續失敗需換招」與「重複成功應前進」）；連續失敗 8 次提前停損，且<strong>權限拒絕不計入失敗次數</strong>。
+              </p>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4">
+              <div class="text-sm font-bold text-[#0B2545] mb-1.5">4. 防爆窗、安全權限與即時診斷</div>
+              <p class="text-xs sm:text-sm text-slate-700">
+                搜尋工具靜默過濾 <code>.git</code>、<code>__pycache__</code>、<code>.venv</code>、<code>node_modules</code>、二進位檔與 &gt;10MB 大檔；<code>bash</code> 逾時（預設 120s / 上限 600s）仍回傳部分 stdout/stderr 並標記 <code>timed_out=True</code>；三層權限（Allow/Ask/Deny）；Python 改檔後自動跑 <code>ruff/pyflakes</code> 並附於回傳結果。
+              </p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ==================== SECTION 3 ==================== -->
+      <section id="sec-3" class="scroll-mt-20">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="w-8 h-8 rounded-xl bg-[#0B2545] text-white font-bold text-sm flex items-center justify-center shrink-0">3</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-[#0B2545]">核心實證發現與軌跡機制（Tables 3–7, 10–13 · Fig. 3–9）</h2>
+        </div>
+
+        <!-- 3.1 Context Management Findings -->
+        <article class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 mb-6 space-y-4">
+          <h3 class="text-lg font-bold text-[#134074] border-b border-slate-100 pb-2">3.1 上下文管理：防溢位是主價值、T4 最省錢、M2 回溯幾乎零作用</h3>
+          <ul class="text-sm sm:text-base text-slate-700 space-y-3 list-disc list-inside">
+            <li>
+              <strong>視窗越緊價值越大（主要靠消除爆窗）</strong>：隨著視窗從 32k 擴大至 128k，受管理策略（T1–T4 平均）相對 T0 的成功率優勢逐步收斂——SWE-Bench 從 <strong>+35.7% → +15.9% → +5.5% → +2.7%</strong>，Terminal-Bench 從 <strong>+9.5% → +7.5% → +4.8% → +2.8%</strong>。這完全對應 T0 溢位率的下降（SWE-Bench 78.7% → 8.7%；TB 61.0% → 12.1%），而所有管理策略溢位率皆為 <strong>0%</strong>。軌跡分析證實，上下文管理只是把執行軌跡拉長讓模型活到改檔與驗證階段，並未實質改變行為比例。
+            </li>
+            <li>
+              <strong>T4 取得最佳準確率–成本權衡</strong>：T1–T4 準確率相近，但 T4 在 <strong>8 組模型×基準面板中有 7 組成本最低</strong>，且在所有視窗預算下維持最低的峰值上下文比例。原因在於 T4 的軟門檻（0.60）先用零成本的 M1 省略攔下大部分膨脹，顯著減少昂貴的 M3 LLM 摘要呼叫次數。
+            </li>
+            <li>
+              <strong>Recall（M2）極少被呼叫且無準確率增益</strong>：T2 對比 T1（32 組對照）平均成功率差異僅 <strong>-0.36%</strong>。在 64 組啟用 M2 的設定中，<strong>56.3% 從未呼叫過 <code>recall_event</code></strong>（中位數為 0），強模型（550B、Mistral）幾乎為 0；即使在最常呼叫的 30B（TB 32k T2，平均 4.326 次/題），成績仍比 T1 低 3.37%。<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 ml-1">原文未說明</span> 模型是否傾向改用 <code>read_file</code> 重讀被省略的檔案。
+            </li>
+          </ul>
+          <div class="bg-teal-50/70 border border-teal-200 rounded-xl p-4 text-xs sm:text-sm text-slate-800">
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-[#0F766E] mr-1.5">推論 / 工程實務延伸</span>
+            <strong>何時仍需落檔？</strong>純 Coding 場景因真實狀態留在硬碟、重讀成本低，確實可省去 Runtime <code>recall_event</code>；但「給人類看的可觀測性／評估 Log」仍必須落檔，且若工具涉及耗時資料庫查詢或不可重現的外部 API，將大結果落為暫存檔供模型以熟悉檔案工具查閱仍有實務價值。
+          </div>
+        </article>
+
+        <!-- 3.2 Planning Findings -->
+        <article class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 mb-6 space-y-4">
+          <h3 class="text-lg font-bold text-[#134074] border-b border-slate-100 pb-2">3.2 任務規劃（T4 / 128k）：從弱模型的防早退鷹架，翻轉為強模型的省錢煞車片</h3>
+
+          <div class="table-scroll overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left text-xs sm:text-sm border-collapse min-w-[600px]">
+              <thead class="bg-slate-100 text-[#0B2545]">
+                <tr>
+                  <th class="py-2.5 px-3 font-bold">模型</th>
+                  <th class="py-2.5 px-3 font-bold">SWE 成功率 (關 → 開)</th>
+                  <th class="py-2.5 px-3 font-bold">SWE 成本 (關 → 開)</th>
+                  <th class="py-2.5 px-3 font-bold">SWE 中位回合</th>
+                  <th class="py-2.5 px-3 font-bold">軌跡行為機制</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold">Nemotron-3 30B</td>
+                  <td class="py-2.5 px-3">13.6% → <strong class="text-[#0D9488]">25.2%</strong> (+11.6%)</td>
+                  <td class="py-2.5 px-3">$0.02 → $0.09 (↑)</td>
+                  <td class="py-2.5 px-3 font-mono">5 → 40</td>
+                  <td class="py-2.5 px-3">未改檔終止率 68.6% → 27.8%；卡死定位 58.4% → 10.4%</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold">Nemotron-3 120B</td>
+                  <td class="py-2.5 px-3">46.6% → 44.0%</td>
+                  <td class="py-2.5 px-3">$0.25 → $0.34 (TB ↓26%)</td>
+                  <td class="py-2.5 px-3 font-mono">27 → 33</td>
+                  <td class="py-2.5 px-3">過渡區間，成本方向依任務型態而異</td>
+                </tr>
+                <tr class="bg-sky-50/50">
+                  <td class="py-2.5 px-3 font-semibold">Nemotron-3 550B</td>
+                  <td class="py-2.5 px-3">67.8% → 65.8% (-2.0%)</td>
+                  <td class="py-2.5 px-3">$3.31 → <strong class="text-[#0284C7]">$2.33</strong> (↓30%)</td>
+                  <td class="py-2.5 px-3 font-mono">108 → 74</td>
+                  <td class="py-2.5 px-3">精準砍掉冗餘的改檔後驗證（Post-edit Verification）</td>
+                </tr>
+                <tr class="bg-sky-50/50">
+                  <td class="py-2.5 px-3 font-semibold">Mistral-3.5-128B</td>
+                  <td class="py-2.5 px-3">69.0% → 68.6% (-0.4%)</td>
+                  <td class="py-2.5 px-3">$4.65 → <strong class="text-[#0284C7]">$3.14</strong> (↓32%)</td>
+                  <td class="py-2.5 px-3 font-mono">68 → 53</td>
+                  <td class="py-2.5 px-3">同上；Terminal-Bench 成本更大幅下降約 40%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- 3.3 Action Space Findings + SVG 3 -->
+        <article class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 space-y-5">
+          <h3 class="text-lg font-bold text-[#134074] border-b border-slate-100 pb-2">3.3 動作空間（T4 / 128k）：能力與任務型態的交叉邊界</h3>
+
+          <div class="table-scroll overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left text-xs sm:text-sm border-collapse min-w-[600px]">
+              <thead class="bg-slate-100 text-[#0B2545]">
+                <tr>
+                  <th class="py-2.5 px-3 font-bold">模型</th>
+                  <th class="py-2.5 px-3 font-bold">SWE-Bench (全工具 vs 純 Bash)</th>
+                  <th class="py-2.5 px-3 font-bold">Terminal-Bench (全工具 vs 純 Bash)</th>
+                  <th class="py-2.5 px-3 font-bold">關鍵軌跡機制</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold">Nemotron-3 30B</td>
+                  <td class="py-2.5 px-3"><strong class="text-[#0D9488]">25.2%</strong> ($0.09) vs 10.2% ($0.03)</td>
+                  <td class="py-2.5 px-3"><strong class="text-[#0D9488]">13.5%</strong> ($0.14) vs 3.4% ($0.02)</td>
+                  <td class="py-2.5 px-3">純 Bash 在 TB 有 66% 因吐出無效工具格式中斷（71 → 15 回合）</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold">Nemotron-3 120B</td>
+                  <td class="py-2.5 px-3"><strong>44.0%</strong> ($0.34) vs 42.4% ($0.35)</td>
+                  <td class="py-2.5 px-3"><strong>28.1%</strong> ($0.28) vs 23.6% ($0.41)</td>
+                  <td class="py-2.5 px-3">全工具小勝且回合數更短（SWE 101 → 77）</td>
+                </tr>
+                <tr class="bg-teal-50/50">
+                  <td class="py-2.5 px-3 font-semibold">Nemotron-3 550B</td>
+                  <td class="py-2.5 px-3">65.8% ($2.33) vs <strong class="text-[#0D9488]">69.4% ($1.11)</strong></td>
+                  <td class="py-2.5 px-3">44.9% ($2.43) vs <strong class="text-[#0D9488]">50.6% ($1.70)</strong></td>
+                  <td class="py-2.5 px-3">純 Bash 成本砍半 (-53%)；呼叫 -32%；re-patch 4.6 → 1.5；最大編輯 18 → 54 行</td>
+                </tr>
+                <tr class="bg-amber-50/50">
+                  <td class="py-2.5 px-3 font-semibold">Mistral-3.5-128B</td>
+                  <td class="py-2.5 px-3"><strong class="text-[#0284C7]">68.6%</strong> ($3.14) vs 45.4% ($1.72)</td>
+                  <td class="py-2.5 px-3">37.1% ($2.22) vs <strong class="text-[#D97706]">43.8%</strong> ($2.75)</td>
+                  <td class="py-2.5 px-3">依任務反轉：TB 原有 71.9% 用 Bash；SWE 純 Bash 定位失敗 16.0% → 41.4%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- SVG 3: Model Capability x Component Crossover Matrix -->
+          <figure class="bg-slate-50 border border-slate-200 rounded-xl p-4 mt-4">
+            <figcaption class="mb-3">
+              <div class="text-xs font-bold uppercase tracking-wider text-[#0284C7]">Figure 3 · Component Crossover Matrix</div>
+              <div class="text-sm font-bold text-[#0B2545]">模型能力軸 × Harness 元件效應反轉圖</div>
+            </figcaption>
+            <div class="svg-desktop w-full">
+              <svg viewBox="0 0 860 270" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+                <!-- Headers -->
+                <rect x="10" y="10" width="130" height="36" rx="8" fill="#0B2545" />
+                <text x="75" y="33" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Harness 元件</text>
+
+                <rect x="148" y="10" width="168" height="36" rx="8" fill="#E0F2FE" stroke="#7DD3FC" />
+                <text x="232" y="33" text-anchor="middle" font-size="12" font-weight="700" fill="#0369A1">Nemotron-3 30B</text>
+
+                <rect x="324" y="10" width="168" height="36" rx="8" fill="#E0F2FE" stroke="#7DD3FC" />
+                <text x="408" y="33" text-anchor="middle" font-size="12" font-weight="700" fill="#0369A1">Nemotron-3 120B</text>
+
+                <rect x="500" y="10" width="168" height="36" rx="8" fill="#CCFBF1" stroke="#5EEAD4" />
+                <text x="584" y="33" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E">Nemotron-3 550B</text>
+
+                <rect x="676" y="10" width="174" height="36" rx="8" fill="#FEF3C7" stroke="#FCD34D" />
+                <text x="763" y="33" text-anchor="middle" font-size="12" font-weight="700" fill="#92400E">Mistral-3.5-128B</text>
+
+                <!-- Row 1: Planning -->
+                <rect x="10" y="56" width="130" height="92" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+                <text x="75" y="96" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0B2545">Planning</text>
+                <text x="75" y="116" text-anchor="middle" font-size="11" fill="#475569">update_plan</text>
+
+                <rect x="148" y="56" width="168" height="92" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5" />
+                <text x="232" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">準確率救命鷹架</text>
+                <text x="232" y="106" text-anchor="middle" font-size="11" fill="#065F46">防早退（5 → 40 回合）</text>
+                <text x="232" y="126" text-anchor="middle" font-size="11" font-weight="600" fill="#047857">SWE +11.6% · 成本↑</text>
+
+                <rect x="324" y="56" width="168" height="92" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" />
+                <text x="408" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">過渡區間</text>
+                <text x="408" y="114" text-anchor="middle" font-size="11" fill="#475569">準確率無顯著差</text>
+                <text x="408" y="132" text-anchor="middle" font-size="10.5" fill="#64748B">SWE 成本↑ / TB ↓26%</text>
+
+                <rect x="500" y="56" width="350" height="92" rx="8" fill="#EFF6FF" stroke="#0284C7" stroke-width="1.5" />
+                <text x="675" y="84" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0369A1">省錢煞車片（砍掉過度驗證）</text>
+                <text x="675" y="106" text-anchor="middle" font-size="11" fill="#1E3A8A">準確率微幅變動（-0.4% ~ -2.0%）</text>
+                <text x="675" y="126" text-anchor="middle" font-size="11" font-weight="700" fill="#0284C7">SWE 成本 ↓30%–32% · Mistral TB 成本 ↓40%</text>
+
+                <!-- Row 2: Action Space -->
+                <rect x="10" y="158" width="130" height="100" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+                <text x="75" y="202" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0B2545">Action Space</text>
+                <text x="75" y="222" text-anchor="middle" font-size="11" fill="#475569">Tools vs Bash</text>
+
+                <rect x="148" y="158" width="344" height="100" rx="8" fill="#EFF6FF" stroke="#0284C7" stroke-width="1.5" />
+                <text x="320" y="188" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0369A1">預定義工具集勝出（Predefined Tools）</text>
+                <text x="320" y="210" text-anchor="middle" font-size="11" fill="#1E3A8A">30B 純 Bash 崩盤（66% 無效呼叫中斷）</text>
+                <text x="320" y="232" text-anchor="middle" font-size="11" fill="#1E3A8A">120B 全工具分數略高且執行回合更短</text>
+
+                <rect x="500" y="158" width="168" height="100" rx="8" fill="#ECFDF5" stroke="#0D9488" stroke-width="1.5" />
+                <text x="584" y="186" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E">純 Bash 全面勝出</text>
+                <text x="584" y="208" text-anchor="middle" font-size="11" fill="#115E59">複合指令 · 減少重修</text>
+                <text x="584" y="228" text-anchor="middle" font-size="11" font-weight="700" fill="#0D9488">SWE +3.6% / 成本 -53%</text>
+                <text x="584" y="246" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0D9488">TB +5.6% / 成本 -30%</text>
+
+                <rect x="676" y="158" width="174" height="100" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5" />
+                <text x="763" y="186" text-anchor="middle" font-size="12" font-weight="700" fill="#92400E">依任務型態分裂</text>
+                <text x="763" y="210" text-anchor="middle" font-size="11" font-weight="600" fill="#0369A1">SWE-Bench → 要全工具</text>
+                <text x="763" y="230" text-anchor="middle" font-size="11" font-weight="600" fill="#B45309">Terminal-Bench → 純 Bash</text>
+                <text x="763" y="248" text-anchor="middle" font-size="10" fill="#78350F">（Shell 依賴度 40% vs 72%）</text>
+              </svg>
+            </div>
+            <div class="svg-mobile w-full">
+              <svg viewBox="0 0 360 400" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+                <text x="10" y="22" font-size="13" font-weight="700" fill="#0B2545">1. Planning 效應反轉</text>
+                <rect x="10" y="32" width="340" height="58" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5" />
+                <text x="22" y="54" font-size="12" font-weight="700" fill="#047857">30B 弱模型：防早退鷹架（SWE +11.6%）</text>
+                <text x="22" y="76" font-size="11.5" fill="#065F46">中位回合 5 → 40；未改檔率 68.6% → 27.8%</text>
+
+                <rect x="10" y="98" width="340" height="58" rx="8" fill="#EFF6FF" stroke="#0284C7" stroke-width="1.5" />
+                <text x="22" y="120" font-size="12" font-weight="700" fill="#0369A1">550B / Mistral 強模型：省錢煞車片</text>
+                <text x="22" y="142" font-size="11.5" fill="#1E3A8A">砍冗餘驗證；SWE 省 30–32% · TB 省 40%</text>
+
+                <text x="10" y="186" font-size="13" font-weight="700" fill="#0B2545">2. Action Space 交叉點</text>
+                <rect x="10" y="196" width="340" height="54" rx="8" fill="#EFF6FF" stroke="#0284C7" stroke-width="1.5" />
+                <text x="22" y="218" font-size="12" font-weight="700" fill="#0369A1">30B / 120B：預定義工具集勝出</text>
+                <text x="22" y="238" font-size="11.5" fill="#1E3A8A">30B 純 Bash 有 66% 因無效呼叫提早中斷</text>
+
+                <rect x="10" y="258" width="340" height="58" rx="8" fill="#ECFDF5" stroke="#0D9488" stroke-width="1.5" />
+                <text x="22" y="280" font-size="12" font-weight="700" fill="#0F766E">550B 強模型：純 Bash 全面勝出</text>
+                <text x="22" y="302" font-size="11.5" fill="#115E59">SWE +3.6% 且成本 -53%；re-patch 4.6 → 1.5</text>
+
+                <rect x="10" y="324" width="340" height="62" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5" />
+                <text x="22" y="346" font-size="12" font-weight="700" fill="#92400E">Mistral-3.5-128B：依任務型態分裂</text>
+                <text x="22" y="368" font-size="11.5" fill="#78350F">SWE 要全工具 (+23.2%) · TB 要純 Bash (+6.7%)</text>
+              </svg>
+            </div>
+          </figure>
+        </article>
+      </section>
+
+      <!-- ==================== SECTION 4 ==================== -->
+      <section id="sec-4" class="scroll-mt-20">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="w-8 h-8 rounded-xl bg-[#0B2545] text-white font-bold text-sm flex items-center justify-center shrink-0">4</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-[#0B2545]">實驗限制、干擾因子與標註可信度（§6, Appendix C.2）</h2>
+        </div>
+
+        <article class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 space-y-4">
+          <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-4 text-xs sm:text-sm text-slate-800">
+            <strong>軌跡 LLM Judge 人工驗證可信度（Appendix C.2）</strong>：軌跡階段與失敗歸因採用 <code>GPT-5.5</code> 標註，作者另找 3 位人類標註者獨立抽檢 200 條軌跡（共 15,610 個標註單位），達到 <strong>94.2% 原始一致率</strong>與加權平均 <strong>Cohen's \(\kappa = 0.929\)</strong>，支撐了第 4 節行為機制分析的可靠性。
+          </div>
+
+          <ul class="text-sm sm:text-base text-slate-700 space-y-2.5 list-disc list-inside">
+            <li><strong>Action Space 屬於整組綁定介入</strong>：切換純 Bash 同時改變了工具數、System Prompt、移除 <code>file_state</code> 追蹤並繞過改檔後自動診斷，因此測得的是整套互動介面的總和效應，而非單純工具數量的隔離效應。</li>
+            <li><strong>非全因子設計</strong>：受限於算力，Planning 與 Action Space 僅在預設 <code>T4 / 128k</code> 下消融，未驗證在 32k 緊視窗下與壓縮機制的交互影響。</li>
+            <li><strong>單次執行與小樣本限制</strong>：每題僅跑 1 次（<code>temp = 0</code>），且 Terminal-Bench 2.1 僅 89 題，部分單格對照未達 McNemar 統計顯著，需依跨模型與預算的方向一致性解讀。</li>
+            <li><strong>參數量不等於純粹能力</strong>：Mistral 在兩大基準的反轉顯示「預訓練／後訓練對特定工具與 Shell 的熟悉度」影響極大；加上 SWE-Bench 為純 Python 專案，實務跨家族與跨語言遷移前仍需局部驗證。</li>
+          </ul>
+        </article>
+      </section>
+
+      <!-- ==================== SECTION 5 ==================== -->
+      <section id="sec-5" class="scroll-mt-20">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="w-8 h-8 rounded-xl bg-[#0D9488] text-white font-bold text-sm flex items-center justify-center shrink-0">5</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-[#0B2545]">自家 Coding Harness 設計選型清單</h2>
+        </div>
+
+        <div class="space-y-3">
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 flex gap-4">
+            <span class="w-7 h-7 rounded-lg bg-sky-100 text-[#0284C7] font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">01</span>
+            <div>
+              <h3 class="font-bold text-[#0B2545] text-base">上下文管理預設採「簡化版 T4（M1 省略 ＋ M3 結構化摘要）」</h3>
+              <p class="text-sm text-slate-700 mt-1">
+                設定雙門檻（如軟門檻 60% 先做免費 M1 省略、硬門檻 85% 才呼叫 M3 增量更新 7 標題摘要），並永遠保留前言區與近期視窗（30% / ≥2 回合）。一般 Coding 場景可直接略過 M2（<code>recall_event</code>），省下外部事件檢索的複雜度。
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 flex gap-4">
+            <span class="w-7 h-7 rounded-lg bg-sky-100 text-[#0284C7] font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">02</span>
+            <div>
+              <h3 class="font-bold text-[#0B2545] text-base">依模型定位使用 Planning，並將動態狀態置於 Context 尾端</h3>
+              <p class="text-sm text-slate-700 mt-1">
+                弱模型靠 <code>update_plan</code> 防早退拉高成功率；強模型則靠它砍掉 30%–40% 的過度驗證成本。實作上將計畫存於外部記憶體、每回合整份覆寫、限制唯一 <code>in_progress</code>，並將動態 <code>&lt;system-reminder&gt;</code> 注入於輸入尾端以保護長歷史 Prefix Cache。<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-[#0F766E] ml-1">推論 / 工程實務延伸</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 flex gap-4">
+            <span class="w-7 h-7 rounded-lg bg-sky-100 text-[#0284C7] font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">03</span>
+            <div>
+              <h3 class="font-bold text-[#0B2545] text-base">動作空間依「Bash 熟練度 × 任務型態」動態配置</h3>
+              <p class="text-sm text-slate-700 mt-1">
+                對 Shell 不熟的模型或大型專案精準定位任務，必須保留結構化工具集與防呆護欄；面對精通複合 Shell 指令的強模型與命令列密集任務，適度精簡工具能放大動作粒度、降低來回重修（re-patch）與呼叫次數。
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 flex gap-4">
+            <span class="w-7 h-7 rounded-lg bg-sky-100 text-[#0284C7] font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">04</span>
+            <div>
+              <h3 class="font-bold text-[#0B2545] text-base">把四大低成本高回報防呆列為固定執行基底標配</h3>
+              <p class="text-sm text-slate-700 mt-1">
+                包含：四段式工具契約＋錯誤導流、<code>file_state</code> 完整讀取與外部修改 Hash 檢查、改檔後即時靜態診斷（<code>ruff/pyflakes</code>）、以及防誤殺 Stuck Detection（5 提醒 / 8 連敗終止，排除權限拒絕）與 24k 工具輸出截斷。
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 flex gap-4">
+            <span class="w-7 h-7 rounded-lg bg-sky-100 text-[#0284C7] font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">05</span>
+            <div>
+              <h3 class="font-bold text-[#0B2545] text-base">在自家 Harness 評測中加入「軌跡階段指標」與最早失敗歸因</h3>
+              <p class="text-sm text-slate-700 mt-1">
+                只看最終 Pass Rate 容易誤判（例如強模型開規劃分數持平但大省成本）。建議額外追蹤「未改檔終止率」、「同檔 re-patch 次數」、「改檔後驗證回合數」，並借鏡 Appendix C.1.1 的 <code>file_loc → line_loc → patch → verify</code> 最早失敗歸因來定位瓶頸。<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-[#0F766E] ml-1">推論 / 工程實務延伸</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-14 pt-6 border-t border-slate-200 text-xs text-slate-500 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div>視覺化學習筆記 · 整理自 <em>An Empirical Study of Harness Design for Coding Agents</em> (arXiv:2609.20804v1)</div>
+      <div>DataSci Ocean Edition · 繁體中文工程筆記</div>
+    </footer>
+  </div>
+
+  <!--
+  INTERACTIVE_IDEAS:
+  1. Interactive T0-T4 Token Budget Simulator: A slider-driven simulator where readers set context window size (32k-128k), average tool output size, and turn count to watch real-time token growth, B1=0.60 elision drops, B2=0.85 summarization triggers, and estimated API cost across T0-T4.
+  2. Prefix Cache (KV Cache) Hit/Miss Token Visualizer: An interactive multi-turn timeline where users toggle Plan placement (Before History vs. Tail Transient vs. Append-Only Tool Result) and click "Update Plan" to see live KV cache hit percentages and prefill token savings over a 50-turn trajectory.
+  3. Harness Component Recommender Widget: A 3-knob selector (Model Capability Tier: Weak/Mid/Strong, Task Type: Repo-level Bug Fix vs. Shell-centric CLI, Context Budget: Tight 32k vs. Spacious 128k) that outputs a tailored harness configuration card with expected SR/Cost trade-offs from Tables 3-4.
+  -->
+</body>
+</html>
