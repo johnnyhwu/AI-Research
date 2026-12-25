@@ -1,10 +1,10 @@
 {
-  "source_pdf": "done/unpublished/ActiveSaddler/2610.00906v1.pdf",
+  "source_pdf": "done/published/ActiveSaddler/2610.00906v1.pdf",
   "generated_by": "pdf-figure-table-parser skill (pymupdf caption-anchored region render)",
   "images": [
     {
       "id": "img-001",
-      "file": "done/unpublished/ActiveSaddler/assets/images/picture-001.png",
+      "file": "done/published/ActiveSaddler/assets/images/picture-001.png",
       "type": "figure",
       "page": 1,
       "caption": "Figure 1: Optimization efficiency across benchmarks. Best-so-far development accuracy versus cumulative task-agent rollouts for ActiveSaddler and baseline methods.",
@@ -13,7 +13,7 @@
     },
     {
       "id": "img-002",
-      "file": "done/unpublished/ActiveSaddler/assets/images/picture-002.png",
+      "file": "done/published/ActiveSaddler/assets/images/picture-002.png",
       "type": "figure",
       "page": 5,
       "caption": "Figure 2: Overview of ActiveSaddler. At each iteration, the curriculum chooses between exploring unseen scenarios and revisiting an instantiated arm, optimizes the harness on the selected scenario batch, and updates its state based on the resulting execution and optimization outcomes.",
@@ -22,7 +22,7 @@
     },
     {
       "id": "img-003",
-      "file": "done/unpublished/ActiveSaddler/assets/images/picture-003.png",
+      "file": "done/published/ActiveSaddler/assets/images/picture-003.png",
       "type": "table",
       "page": 7,
       "caption": "Table 1: Test Pass@1 on GAIA2 and Terminal-Bench 2.0 (mean ± std. over three test-time execu- tions). Parentheses show task counts; bold indicates the best result.",
@@ -31,7 +31,7 @@
     },
     {
       "id": "img-004",
-      "file": "done/unpublished/ActiveSaddler/assets/images/picture-004.png",
+      "file": "done/published/ActiveSaddler/assets/images/picture-004.png",
       "type": "figure",
       "page": 8,
       "caption": "Figure 3: Effect of adaptive arm scoring. Adaptive scoring dynamically reallocates optimization priority and yields more effective repair of observed failures.",
@@ -40,7 +40,7 @@
     },
     {
       "id": "img-005",
-      "file": "done/unpublished/ActiveSaddler/assets/images/picture-005.png",
+      "file": "done/published/ActiveSaddler/assets/images/picture-005.png",
       "type": "figure",
       "page": 9,
       "caption": "Figure 4: Adaptive exploration over the optimization trajectory. The policy chooses DRAW when discovery is more valuable and PULL when promising repair opportunities remain.",
@@ -49,7 +49,7 @@
     },
     {
       "id": "img-006",
-      "file": "done/unpublished/ActiveSaddler/assets/images/picture-006.png",
+      "file": "done/published/ActiveSaddler/assets/images/picture-006.png",
       "type": "table",
       "page": 14,
       "caption": "Table 2: Commands exposed by the pattern CLI, grouped into read operations for scoped views of the arm population and write operations for per-session registry updates. Each session receives only the subset of commands in its capability manifest.",
@@ -58,7 +58,7 @@
     },
     {
       "id": "img-007",
-      "file": "done/unpublished/ActiveSaddler/assets/images/picture-007.png",
+      "file": "done/published/ActiveSaddler/assets/images/picture-007.png",
       "type": "table",
       "page": 15,
       "caption": "Table 3: Data splits across the two benchmarks. For GAIA2, we evaluate generalization under distribution shift by partitioning the benchmark such that train, development, and test sets contain tasks from disjoint Universes (personas), rather than using random task-level splits. Terminal- Bench 2.0 contains only 89 tasks across diverse domains and offers no natural grouping axis, so we adopt a uniform random partition.",
@@ -67,7 +67,7 @@
     },
     {
       "id": "img-008",
-      "file": "done/unpublished/ActiveSaddler/assets/images/picture-008.png",
+      "file": "done/published/ActiveSaddler/assets/images/picture-008.png",
       "type": "table",
       "page": 18,
       "caption": "Table 4: Robustness to optimization stochasticity. Pass@1 on three held-out GAIA2 universes for harnesses obtained from two independent optimization runs of AutoSaddler, its difficulty-based fixed curricula, and ActiveSaddler. Performance on each universe is reported as mean ± standard deviation over three test-time executions, and the average is computed across all test scenarios.",
@@ -76,7 +76,7 @@
     },
     {
       "id": "img-009",
-      "file": "done/unpublished/ActiveSaddler/assets/images/picture-009.png",
+      "file": "done/published/ActiveSaddler/assets/images/picture-009.png",
       "type": "table",
       "page": 18,
       "caption": "Table 5: Comparison with alternative curriculum strategies. Pass@1 on three held-out GAIA2 universes when replacing either the Arm Prioritizer or Exploration Controller in ActiveSaddler with an alternative strategy while keeping the remaining curriculum components unchanged. Performance on each universe is reported as mean ± standard deviation over three test-time executions.",
@@ -85,7 +85,7 @@
     },
     {
       "id": "img-010",
-      "file": "done/unpublished/ActiveSaddler/assets/images/picture-010.png",
+      "file": "done/published/ActiveSaddler/assets/images/picture-010.png",
       "type": "table",
       "page": 19,
       "caption": "Table 6: Applying ActiveSaddler to GEPA. Pass@1 on three held-out GAIA2 universes for the default agent, GEPA, and GEPA augmented with the ActiveSaddler curriculum. Performance on each universe is reported as mean ± standard deviation over three test-time executions. The average is computed across all test scenarios in the three universes.",
@@ -94,7 +94,7 @@
     },
     {
       "id": "img-011",
-      "file": "done/unpublished/ActiveSaddler/assets/images/picture-011.png",
+      "file": "done/published/ActiveSaddler/assets/images/picture-011.png",
       "type": "table",
       "page": 20,
       "caption": "Table 7: Optimizer-side cost per generated patch. Runtime, monetary cost, LLM calls, and token usage are averaged per generated patch.",
@@ -103,7 +103,7 @@
     },
     {
       "id": "img-012",
-      "file": "done/unpublished/ActiveSaddler/assets/images/picture-012.png",
+      "file": "done/published/ActiveSaddler/assets/images/picture-012.png",
       "type": "table",
       "page": 20,
       "caption": "Table 8: Average task-agent evaluation cost per rollout.",
@@ -112,7 +112,7 @@
     },
     {
       "id": "img-013",
-      "file": "done/unpublished/ActiveSaddler/assets/images/picture-013.png",
+      "file": "done/published/ActiveSaddler/assets/images/picture-013.png",
       "type": "figure",
       "page": 21,
       "caption": "Figure 5: End-to-end optimization efficiency. Best-so-far development accuracy against cumulative monetary cost, LLM calls, input tokens, and output tokens on GAIA2 (top) and Terminal-Bench 2.0 (bottom). Cumulative usage includes both optimizer-side and task-agent computation.",
@@ -121,7 +121,7 @@
     },
     {
       "id": "img-014",
-      "file": "done/unpublished/ActiveSaddler/assets/images/picture-014.png",
+      "file": "done/published/ActiveSaddler/assets/images/picture-014.png",
       "type": "figure",
       "page": 22,
       "caption": "Figure 6: Case study on tnxtee (GAIA2), where a failure-pattern arm instantiated from the initial failure enables an unsuccessful repair to be retargeted and refined in a subsequent iteration.",
@@ -130,7 +130,7 @@
     },
     {
       "id": "img-015",
-      "file": "done/unpublished/ActiveSaddler/assets/images/picture-015.png",
+      "file": "done/published/ActiveSaddler/assets/images/picture-015.png",
       "type": "figure",
       "page": 22,
       "caption": "Figure 7: Case study on 4bytkx (GAIA2), where retargeting the same failure-pattern arm corrects an executor hook that was initially inserted too late in the execution flow.",
@@ -139,7 +139,7 @@
     },
     {
       "id": "img-016",
-      "file": "done/unpublished/ActiveSaddler/assets/images/picture-016.png",
+      "file": "done/published/ActiveSaddler/assets/images/picture-016.png",
       "type": "figure",
       "page": 23,
       "caption": "Figure 8: Failure hit rate by arm definition. Fraction of optimization iterations whose sampled mini-batch contains at least one scenario with an unresolved failure. Budgets are 1,400 rollouts for GAIA2 and 490 for TB2.",
@@ -148,7 +148,7 @@
     },
     {
       "id": "img-017",
-      "file": "done/unpublished/ActiveSaddler/assets/images/picture-017.png",
+      "file": "done/published/ActiveSaddler/assets/images/picture-017.png",
       "type": "table",
       "page": 24,
       "caption": "Table 9: Failure patterns induced by ActiveSaddler on GAIA2",
@@ -157,7 +157,7 @@
     },
     {
       "id": "img-018",
-      "file": "done/unpublished/ActiveSaddler/assets/images/picture-018.png",
+      "file": "done/published/ActiveSaddler/assets/images/picture-018.png",
       "type": "table",
       "page": 25,
       "caption": "Table 10: Failure patterns induced by ActiveSaddler on Terminal-Bench 2.0",
@@ -166,7 +166,7 @@
     },
     {
       "id": "img-019",
-      "file": "done/unpublished/ActiveSaddler/assets/images/picture-019.png",
+      "file": "done/published/ActiveSaddler/assets/images/picture-019.png",
       "type": "figure",
       "page": 26,
       "caption": "Figure 9: Case study of a resolved weakness (P3 of GAIA2). After an accepted patch at Iteration 5, the arm’s priority drops sharply. A later pull finds all supporting scenarios successful and produces no further patch, after which the arm remains at low priority.",
@@ -175,7 +175,7 @@
     },
     {
       "id": "img-020",
-      "file": "done/unpublished/ActiveSaddler/assets/images/picture-020.png",
+      "file": "done/published/ActiveSaddler/assets/images/picture-020.png",
       "type": "figure",
       "page": 26,
       "caption": "Figure 10: Case study of a recurring weakness (P8 of GAIA2). Early pulls produce no patch because the associated scenarios succeed when re-executed, yet the arm remains highly prioritized. The same failure pattern later appears in additional scenarios, providing new evidence that the weakness remains active; a subsequent pull produces an accepted patch. Cross markers indicate scenarios newly associated with P8.",
@@ -184,7 +184,7 @@
     },
     {
       "id": "img-021",
-      "file": "done/unpublished/ActiveSaddler/assets/images/picture-021.png",
+      "file": "done/published/ActiveSaddler/assets/images/picture-021.png",
       "type": "figure",
       "page": 27,
       "caption": "Figure 11: Evolution of pull-probability mass across failure-pattern arms. The ten arms with the highest average pull probability over the run are shown individually, while the remaining 25 arms are aggregated into Other arms. The upper panel shows the number of instantiated arms, which grows from 6 to 35 as new failure patterns are discovered. Pull probabilities are shown only at the 34 iterations where arm selection is performed.",
@@ -193,7 +193,7 @@
     },
     {
       "id": "img-022",
-      "file": "done/unpublished/ActiveSaddler/assets/images/picture-022.png",
+      "file": "done/published/ActiveSaddler/assets/images/picture-022.png",
       "type": "figure",
       "page": 28,
       "caption": "Figure 12: Pull-probability trajectories for all failure-pattern arms. Rows show all 35 discovered arms ordered by instantiation time, and columns correspond to the 34 iterations in which arm selection is performed. Cell intensity denotes pull probability, orange markers indicate the arm sampled at each iteration, and gray cells denote iterations before an arm entered the pool.",
@@ -202,7 +202,7 @@
     },
     {
       "id": "img-023",
-      "file": "done/unpublished/ActiveSaddler/assets/images/picture-023.png",
+      "file": "done/published/ActiveSaddler/assets/images/picture-023.png",
       "type": "figure",
       "page": 29,
       "caption": "Figure 13: Dependence of exploration decisions on unresolved weaknesses. Ratio of the average number of unresolved arms at PULL to DRAW decisions. Values above one indicate more unresolved weaknesses at PULL, while values near one indicate little difference between the two decision types.",
@@ -211,7 +211,7 @@
     },
     {
       "id": "img-024",
-      "file": "done/unpublished/ActiveSaddler/assets/images/picture-024.png",
+      "file": "done/published/ActiveSaddler/assets/images/picture-024.png",
       "type": "figure",
       "page": 31,
       "caption": "Figure 14: Failure Pattern Extraction Prompt: the agent independently abstracts failed execution evidence into candidate symptoms and then normalizes them against the existing arm set by linking to existing atomic patterns, composing multiple patterns when needed, or instantiating new failure- pattern arms.",
@@ -220,7 +220,7 @@
     },
     {
       "id": "img-025",
-      "file": "done/unpublished/ActiveSaddler/assets/images/picture-025.png",
+      "file": "done/published/ActiveSaddler/assets/images/picture-025.png",
       "type": "figure",
       "page": 34,
       "caption": "Figure 15: Arm Scoring Prompt: the agent estimates a learning-progress score ϕt(a) for every instantiated failure-pattern arm by considering severity, fixability, breadth, and side-effect risk. The resulting scores define the stochastic prioritization of known arms.",
@@ -229,7 +229,7 @@
     },
     {
       "id": "img-026",
-      "file": "done/unpublished/ActiveSaddler/assets/images/picture-026.png",
+      "file": "done/published/ActiveSaddler/assets/images/picture-026.png",
       "type": "figure",
       "page": 36,
       "caption": "Figure 16: Unseen Scenario Exploration Prompt: the agent decides whether to continue optimizing a known failure-pattern arm or explore scenarios that may reveal new failure patterns by weighing the value of unresolved known targets against the remaining value of further exploration.",
