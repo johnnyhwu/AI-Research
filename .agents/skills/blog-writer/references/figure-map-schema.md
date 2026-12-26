@@ -1,12 +1,13 @@
 # Figure/Table Reference Convention + `figure-map` Schema
 
 The authoritative contract for how `article.md` embeds and describes visuals
-for downstream Steps 3 & 4 (`johnnyhwu.github.io`).
+for the downstream publisher (`johnnyhwu.github.io`).
 
 The Writer never knows final Hugo image paths and must **never** embed a parser
-filename like `picture-003.png`. The body references the manifest `id`; a
-single trailing `figure-map` JSON block gives Step 3 everything needed to join
-and verify the asset.
+filename like `picture-003.png`. The body references a paper visual by its
+manifest `id`; a single trailing `figure-map` JSON block gives the publisher
+everything needed to join and verify the asset. Conceptual SVGs are the one
+exception: they are referenced by path and stay out of `figure-map`.
 
 ## 1. Embedding Visuals in the Body
 
@@ -19,9 +20,24 @@ and verify the asset.
   the visual shows (never a lazy `"圖 3 的圖片"`). Plain prose — no LaTeX in
   alt text.
 - **`src`**: exact manifest `id` (`img-00N`), never a file path.
+  (Conceptual SVGs: see below.)
 - **Italic caption line**: Writer-authored Traditional Chinese, never a raw
   copy of the manifest's English caption. Always ends with the paper source
   note `（來源：原始論文 Figure M。）` or `（來源：原始論文 Table M。）`.
+
+### Conceptual SVGs (`assets/diagrams/`)
+
+```markdown
+![單輪閉環架構圖：控制器先決定抽新題或回訪舊題，再交給優化器。](assets/diagrams/diagram-01-desktop.svg)
+*圖 1 — 單輪閉環的整體架構。（來源：本文依原始論文 Figure 2 重繪的概念圖。）*
+```
+
+- **`src`** is the path relative to `article.md`. Embed the desktop (or single)
+  version only; the mobile twin stays in `assets/diagrams/` for the publisher.
+- The caption joins the same `圖 N` sequence. Its source note says the diagram
+  is this article's own (`本文…繪製的概念圖`), so nobody takes it for a paper
+  figure.
+- **No `figure-map` entry.**
 
 ### Visual Integration Rules (No Drop-and-Move-On)
 
@@ -62,7 +78,7 @@ or embedded as a manifest image:
 Number visible captions (`圖 1 —`, `圖 2 —`, … and `表 1 —`, `表 2 —`, …)
 **sequentially from 1 in article order, counting figures and tables
 separately.** Never carry over the paper's own numbers (which create gaps like
-`圖 2` → `圖 5` when unmentioned visuals are skipped). Step 3 joins on manifest
+`圖 2` → `圖 5` when unmentioned visuals are skipped). The join is on manifest
 `id`, never on caption number.
 
 The paper's original number appears **only** in:
@@ -96,15 +112,17 @@ id in the body, and no others:
 - **`id`**: exact manifest `id` matching the body `src`. Never invent or
   renumber.
 - **`references_manifest_caption`**: **verbatim, untranslated** copy of the
-  manifest's `caption` field for that `id` (normally English), so Step 3 can
+  manifest's `caption` field for that `id` (normally English), so the publisher can
   verify the join even if ids drift.
 - **`why_used`**: Traditional Chinese note explaining why this visual was
   included in the article.
 - **`agent_match_hint`**: concise Traditional Chinese visual description for
-  Step 3's fallback disambiguation.
+  fallback disambiguation.
+
+In `NO-MANIFEST` and synthesis articles the array is empty.
 
 ## 3. Validation
 
-`scripts/verify_article.py` enforces 1-to-1 correspondence between body
+`verify_article.py` enforces 1-to-1 correspondence between body
 `![...](img-NNN)` references, `figure-map` entries, and `image-manifest.json`
-ids + verbatim captions.
+ids + verbatim captions, and that every referenced SVG file exists.

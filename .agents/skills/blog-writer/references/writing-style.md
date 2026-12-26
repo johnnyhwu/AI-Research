@@ -119,8 +119,8 @@ essay and a legal transcript:
 
 ## 5. Formal Definitions, Math Symbols & Code Blocks (LaTeX)
 
-Step 3 in the Hugo repo converts `$...$` and `$$...$$` delimiters mechanically.
-Every raw symbol left outside `$...$` ships broken to the live site.
+The publisher converts `$...$` and `$$...$$` delimiters mechanically. Every raw
+symbol left outside them ships broken to the live site.
 
 - **Every formal equation and every math symbol — wherever it appears — uses
   LaTeX (`$...$` inline, `$$...$$` display block).**
@@ -133,8 +133,8 @@ Every raw symbol left outside `$...$` ships broken to the live site.
   - **Never use bare `$` for currency** (`$1.20` triggers math parsing); write
     `1.20 美元`.
   - **Keep `$$...$$` display blocks at top level — NEVER inside list items.**
-    A display formula indented under `- ` or `1. ` breaks Step 3's mechanical
-    converter. Close the list, leave a blank line, put `$$...$$` at column 0
+    A display formula indented under `- ` or `1. ` breaks that
+    conversion. Close the list, leave a blank line, put `$$...$$` at column 0
     with blank lines around it, and lead into it with a sentence.
 - **Code fences are for procedural traces, prompts, or real code — never
   disguised formulas.** If a walkthrough has both a formal definition and a

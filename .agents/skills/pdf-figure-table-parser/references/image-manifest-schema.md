@@ -1,7 +1,7 @@
 # image-manifest.json schema
 
-What `build_manifest.py` writes. Step 2 (`blog-writer`) and Step 3 (the Hugo
-repo) both consume it; see the repo `AGENTS.md` for the pipeline.
+What `build_manifest.py` writes. Step 2 (`blog-writer`) and the downstream
+publisher (the Hugo repo) both consume it; see the repo `AGENTS.md`.
 
 ```json
 {

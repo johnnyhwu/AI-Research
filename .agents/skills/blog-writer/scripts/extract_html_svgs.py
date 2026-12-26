@@ -2,7 +2,7 @@
 """Extract conceptual pure-vector <svg> diagrams from a visual HTML study note.
 
 Usage:
-  python3 .agents/skills/blog-writer/scripts/extract_html_svgs.py <note.html> <out_dir>
+  uv run python .agents/skills/blog-writer/scripts/extract_html_svgs.py <note.html> <out_dir>
 
 Outputs clean standalone SVG files into <out_dir> (typically <TopicDir>/assets/diagrams/)
 and prints a JSON manifest describing each extracted SVG (filename, variant, viewBox, aria_label).

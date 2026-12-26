@@ -48,12 +48,8 @@ Optional:
         margin), these apply only to the listed (page, kind, num) entries
         and leave every other visual's auto-derived bounds untouched. Use
         dump_blocks.py or a quick pymupdf snippet on visual_ink_rects to
-        find the right x value -- see SKILL.md's "A single-column paper
-        getting misclassified as two-column" and "Ruleless tables with no
-        vector ink at all" sections for the two documented failure modes
-        this fixes; a manual crop-and-check with these flags replaces the
-        one-off render-to-a-temp-script workaround those sections used to
-        require.
+        find the right x value -- see SKILL.md's "Two-column papers" and
+        "Ruleless tables" sections for the failure modes this fixes.
     --tables-caption-above {auto,yes,no}
                             Whether tables are captioned above their content
                             (default auto). auto: if at least half of the
@@ -70,7 +66,7 @@ Optional:
                             (single-column paper) about --target-width-px wide,
                             capped at --max-zoom (document_zoom in
                             pdf_parser_lib.py). One zoom per paper, never per
-                            crop: Step 4 sizes images by relative pixel width.
+                            crop, so text keeps one scale across a post.
                             A fixed 3x left single-column crops ~750px wide,
                             blurry on a 2x display.
     --target-width-px INT  Target width of the narrowest normal visual (default 1600).

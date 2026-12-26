@@ -5,171 +5,177 @@ description: Use this skill whenever you need to write or revise article.md for 
 
 # Blog Writer (Step 2: Writer + Reviewers)
 
-This skill is the complete, self-contained spec for Step 2 of the `AI-Research`
-pipeline (see repo `AGENTS.md`).
+The complete spec for Step 2 of this repo's pipeline. `AGENTS.md` holds the
+repo-wide red lines, bucket moves and PR steps; each file in `references/` is
+the only home of its topic:
+
+| Read | When | Covers |
+|---|---|---|
+| `references/writer-reviewer-spec.md` | Stage 0 | narrative spine, four-beat teaching rhythm, completeness |
+| `references/writing-style.md` | Stage 1 | Taiwanese voice, terminology, provenance phrasing, LaTeX |
+| `references/figure-map-schema.md` | Stage 1 | embedding visuals, captions, numbering, the `figure-map` block |
+| `references/reviewer-prompts.md` | Stage 3 | exact reviewer prompts |
 
 ## Core Mission
 
-Turn the author's raw paper discussion notes (`note.md` / chatlog) into an
-`article.md` that achieves **both**:
+`article.md` is the highest-quality upstream raw material for the bilingual
+post. Turn the author's notes into an article that achieves **both**, never
+trading one for the other:
 
-1. **Zero-loss depth (巨細靡遺)**: Every mechanism, formula, number, worked
-   example, caveat, limitation, and valuable aside in the notes has a clear
-   home. Nothing substantive is quietly dropped.
-2. **Effortless comprehension (極度好懂)**: A reader who has never seen the
-   paper can read straight from top to bottom without jumping back and forth,
-   grasping the intuition *before* the math, seeing concrete numbers/examples
-   right alongside abstract ideas, and understanding why every figure and table
-   is there.
+1. **Zero-loss depth (巨細靡遺、零遺漏)**: Every mechanism, formula, number,
+   hyperparameter, worked example, caveat, limitation, and valuable aside in
+   the notes has a clear home. Nothing substantive is quietly dropped.
+2. **Effortless comprehension (極度好懂、邏輯流暢)**: A reader who has never
+   seen the paper can read straight from top to bottom without jumping back and
+   forth, grasping the intuition *before* the math, seeing concrete
+   numbers/examples right alongside abstract ideas, and understanding why every
+   figure and table is there.
 
-**The #1 anti-pattern to break:** Never mirror the notes' Q&A format or dump
-explanations into a `## 概念詳解` / `【概念 1】` warehouse at the end. Dissolve
-those explanations directly into the narrative at the exact moment the reader
-needs them (see `references/writer-reviewer-spec.md`).
+**The #1 anti-pattern to break:** Never mirror the notes' Q&A format or order,
+and never dump explanations into a `## 概念詳解` / `【概念 1】` warehouse at the
+end. Dissolve them into the narrative at the moment the reader needs them.
 
 ## Hard Rules (Non-Negotiable)
 
 1. **Never read the source PDF or open any image.** Your only sources of fact
-   are the notes file and the `id` / `caption` / `page` / `type` / `nearby_text`
-   fields of `image-manifest.json` (plus the PDF *filename* to derive an arXiv
-   ID if the notes omit the link). If Step 1 ran earlier in the same session,
-   never leak remembered details from `dump_blocks.py` or visual-check logs
-   into prose, alt text, or captions.
-2. **Traditional Chinese, Taiwan usage (台灣繁體中文)** throughout — headings,
+   are the notes file (in synthesis mode, `wiki-sources.md` and `notes.md`) and
+   the `id` / `caption` / `page` / `type` / `nearby_text` fields of
+   `image-manifest.json`, plus the PDF *filename* to derive an arXiv ID if the
+   notes omit the link. If Step 1 ran earlier in the same session, never leak
+   remembered details from `dump_blocks.py` or visual-check logs into prose,
+   alt text, or captions.
+2. **Traditional Chinese, Taiwan usage (台灣繁體中文)** throughout: headings,
    prose, alt text, and visible captions. The sole exception is each
    `figure-map` entry's `references_manifest_caption`, copied verbatim from the
    manifest.
 3. **Human Taiwanese engineer voice** (`references/writing-style.md`): write
    directly in Chinese, never translate from an English draft.
 4. **Zero prior knowledge assumed.** Explain terms, metrics, and mechanisms
-   before or when they first appear — grounded in what the notes say, without
+   before or when they first appear, grounded in what the notes say, without
    inventing paper facts.
 5. **Honest epistemic boundaries.** Preserve the distinction between paper
    facts, author inferences, illustrative (made-up) examples, and gaps the
-   paper leaves unanswered — woven naturally into prose rather than stamped
-   mechanically onto every sentence.
-6. **Only embed figures and tables the notes mention.** An unmentioned manifest
-   entry stays out of the article, no matter how nice its caption looks.
+   paper leaves unanswered, woven into prose as `references/writing-style.md`
+   §4 describes.
+6. **Only embed paper figures and tables the notes mention.** An unmentioned
+   manifest entry stays out of the article, no matter how nice its caption
+   looks.
+7. **Platform-neutral Markdown.** No Hugo front matter, shortcodes, or raw HTML
+   layout.
 
-## Inputs & Fallback
+## Inputs and modes
 
-In `<dir>/`:
-- Notes/chatlog file (`.html` visual study note, or legacy `.md`, `.txt`, `.json` — detect by what's present).
-- `assets/image-manifest.json` (read only `id`, `caption`, `page`, `type`,
-  `nearby_text`, and `source_pdf`).
+In `<dir>/`: the notes file (`.html` visual study note, or `.md`, `.txt`,
+`.json`; detect by what's present) and `assets/image-manifest.json` (text
+fields in Rule 1, plus `source_pdf`).
 
-### Visual HTML Notes Mode (Decomposition + Diagram Convergence)
+**A PDF but no manifest:** stop and run Step 1 (`pdf-figure-table-parser`) in a
+dedicated subagent first.
 
-When the input note is a standalone `.html` study note:
-1. **Extract conceptual SVGs first**: run
+| Mode | When | Line 1 of `article.md` | `figure-map` |
+|---|---|---|---|
+| Standard | a manifest with usable entries | the `# ` title | one entry per embedded `img-NNN` |
+| `NO-MANIFEST` | no PDF, or Step 1 extracted nothing usable | the `NO-MANIFEST` comment | empty |
+| Synthesis | `wiki-sources.md` exists | the `SYNTHESIS-ARTICLE` comment | empty |
+
+The comments are matched literally, so copy them exactly:
+
+```
+<!-- NO-MANIFEST: figures referenced descriptively; Step 3 must match manually -->
+<!-- SYNTHESIS-ARTICLE: no PDF figures; generated from concept-wiki synthesis -->
+```
+
+An empty `figure-map` is still written out, as ```` ```figure-map\n[]\n``` ````.
+In both non-standard modes, run the scripts without `--manifest`.
+
+### `NO-MANIFEST` mode
+
+Describe the paper's visuals in prose and never invent an `img-NNN` id. Report
+which case applied (no PDF, or nothing usable extracted). Conceptual SVGs from
+an `.html` note may still be embedded.
+
+### Visual HTML notes (any mode)
+
+When the notes are a standalone `.html` study note:
+
+1. **Extract the conceptual SVGs first:**
    ```bash
    uv run python .agents/skills/blog-writer/scripts/extract_html_svgs.py <dir>/<note>.html <dir>/assets/diagrams
    ```
-   This saves standalone desktop/mobile pure-vector SVGs into `<dir>/assets/diagrams/` and harmonizes brand colors.
-2. **Decompose to clean Markdown (`article.md`) with zero information loss**:
-   - Preserve every mechanism, formula (as standard LaTeX), table, KPI number, worked example, caveat, and epistemic boundary (`原文未說明` / `推論`).
-   - Do **not** copy raw HTML layout wrappers (`<div class="callout">`, Tailwind classes, `<style>`, `<script>`) into `article.md`; convert callouts to blockquotes, tables to Markdown tables, and inline SVGs to `![caption](assets/diagrams/<desktop-file>.svg)`.
-3. **Diagram Convergence (圖表合流)**:
-   - Keep the extracted conceptual/architecture SVGs for explaining *how the method works*.
-   - Cross-reference `assets/image-manifest.json` (text fields only, never open the PDF) and embed the key empirical paper figures using their manifest IDs (`![caption](img-NNN)` + matching `figure-map` entries) rather than raw file paths, while keeping conceptual diagrams as `![caption](assets/diagrams/<desktop-file>.svg)`.
-4. **Move to `done/unpublished/<TopicDir>`**, rewrite `assets/image-manifest.json` bucket prefixes, and run `verify_manifest.py` (exit 0).
+   This saves standalone desktop/mobile vector SVGs and harmonizes brand
+   colors.
+2. **Decompose the HTML into clean Markdown with zero information loss.** Keep
+   every mechanism, formula (as LaTeX), table, KPI number, worked example,
+   caveat, and epistemic boundary (`原文未說明` / `推論`). Drop layout wrappers
+   (`<div class="callout">`, Tailwind classes, `<style>`, `<script>`): callouts
+   become blockquotes, tables become Markdown tables, inline SVGs become
+   embedded diagrams.
+3. **Converge the diagrams (圖表合流).** Conceptual SVGs explain *how the method
+   works*; the paper's own figures, embedded by manifest id under Rule 6, carry
+   the *empirical evidence*. Syntax for both: `references/figure-map-schema.md`
+   §1.
 
-**No manifest but a source PDF exists:** stop and run Step 1
-(`pdf-figure-table-parser`) in a dedicated subagent first.
+### Synthesis mode (`wiki-sources.md` + `notes.md`)
 
-**No PDF, or Step 1 extracted nothing usable:** describe visuals in prose
-(never invent an `img-NNN` id), end with an empty ```` ```figure-map\n[]\n``` ````,
-and put this exact comment on line 1:
-`<!-- NO-MANIFEST: figures referenced descriptively; Step 3 must match manually -->`.
-Report which case applied.
+A cross-paper synthesis assembled from `datasciocean-concept-wiki`, with no
+source PDF:
 
-### Cross-Paper Synthesis Mode (`wiki-sources.md` + `notes.md`)
-
-When `<dir>/` contains `wiki-sources.md` (cross-paper synthesis assembled from
-`datasciocean-concept-wiki`, no source PDF):
-- **Primary fact source**: treat `wiki-sources.md` as the primary factual anchor
-  (pass it to both reviewers and `coverage_check.py`), and `notes.md` as the
-  angle/structure brief. Ignore wiki card slugs and pipeline metadata
-  (`front matter`, `synthesis: true`, commit hashes) in coverage reports.
-- **Line 1 marker**: use
-  `<!-- SYNTHESIS-ARTICLE: no PDF figures; generated from concept-wiki synthesis -->`
-  and end with an empty ```` ```figure-map\n[]\n``` ```` (verified by
-  `verify_article.py` without `--manifest`).
+- **Sources**: `wiki-sources.md` is the primary factual anchor (it is the
+  `<notes>` file for Reviewer B and `coverage_check.py`; Reviewer A still reads
+  only the article); `notes.md` is the angle and structure brief. Ignore wiki card slugs and
+  pipeline metadata (front matter, `synthesis: true`, commit hashes) in
+  coverage reports.
 - **Source line**: list the synthesized site articles in one line:
   `**來源**：DataSci Ocean 跨論文綜述，事實與數據取自站內 N 篇深度解讀：[標題1](url1)、[標題2](url2)…`
-- **Narrative spine**: organize by **engineering problem → decision framework →
-  approaches ordered by risk/trade-off → hidden traps & boundaries → actionable
-  checklist → `## 結論`** (with a `### 延伸閱讀` table inside `## 結論` if
-  needed, keeping `## 結論` as the final `##`). Evidence from one paper may
-  appear in multiple sections where relevant, without re-explaining the same
-  concept twice.
-- **Moving the folder**: if the new topic directory is not yet tracked by git,
-  use plain `mv` (not `git mv`) to move it to `done/unpublished/<TopicDir>/`,
-  and skip `verify_manifest.py`.
+- **Narrative spine** (replaces the paper spine): **engineering problem →
+  decision framework → approaches ordered by risk/trade-off → hidden traps &
+  boundaries → actionable checklist → `## 結論`** (with a `### 延伸閱讀` table
+  inside `## 結論` if needed, keeping `## 結論` as the final `##`). Evidence
+  from one paper may appear in multiple sections where relevant, without
+  re-explaining the same concept twice.
+- **Handoff**: the publisher must set `synthesis: true` in the post's front
+  matter so the concept wiki doesn't re-distill the article. Say so in the PR
+  Notes.
 
 ## 4-Stage Workflow
 
 ### Stage 0: Knowledge Inventory & Pedagogical Blueprint (Before Writing)
 
-Read the entire notes file in full, plus the manifest's text fields. Before
-drafting a single paragraph, design the article's architecture:
+Read the entire notes file, the manifest's text fields, and
+`references/writer-reviewer-spec.md`. Before drafting a single paragraph:
 
 1. **Shortlist visuals** (Rule 6): list every figure/table explicitly mentioned
    in the notes and match each to its manifest `id` by **caption content**
    (never assume numbers align). Flag any `[embedded content: ...]` or missing
    diagrams from the notes: reconstruct only what the notes explicitly describe
-   elsewhere — never guess missing cell values, panel counts, or layouts — and
+   elsewhere, never guess missing cell values, panel counts, or layouts, and
    record them for PR Notes.
-2. **Dissolve Q&A and concept-appendix structures**: if the notes contain
-   `[Q1]..[Qn]` sections or a `【概念 1】..【概念 N】` lookup appendix, map each
-   item to the exact body section where that concept first arises.
-   - Concept explanations that clarify *this paper's* mechanism, math, or
-     training setup → **fold inline** into that mechanism's section.
-   - Genuinely paper-independent engineering principles (e.g., general lessons
-     about loss design, evaluation protocols, or agent architecture that stand
-     on their own) → group into one crisp `##` section near the end (e.g.,
-     `## 脫離這篇論文也成立的工程原則`), with sub-topics at `###`.
-3. **Design a linear Narrative Spine** (not note order):
-   - `# <Clear, concrete title>`
-   - Source line (for papers): `**來源**：[<paper title>](https://arxiv.org/abs/<id>)（<institutions>，<year/month>）`
-   - `## 前言` (concise orientation: problem, core insight, reading map)
-   - Core story movement: **Problem & Pain → Core Idea (Big Picture) → Deep Dive into Mechanism → Experiments & Critical Reading → Limitations & Open Questions → Reusable Engineering Takeaways (if present in notes)**
-   - `## 結論` (short, sharp recap — always the last `##` before `figure-map`)
-   - Trailing ```` ```figure-map ```` block.
+2. **Map every Q&A or concept-appendix item** (`[Q1]..[Qn]`, `【概念 1】..`) to
+   the body section where that concept first arises, or to the
+   paper-independent takeaways section (spec §1).
+3. **Design the narrative spine** (spec §1, or the synthesis spine above), not
+   the notes' order.
 
 ### Stage 1: Narrative-First Exhaustive Drafting
 
-Write the full draft following `references/writer-reviewer-spec.md`,
-`references/writing-style.md`, and `references/figure-map-schema.md`:
+Write the full draft to the standard of the spec, the voice guide and the
+figure schema. Every non-trivial mechanism gets the four-beat rhythm (spec §2),
+every concept has one home (spec §3), and every visual is set up and unpacked
+(figure schema §1).
 
-- **Use the Four-Beat Teaching Rhythm** for every non-trivial mechanism:
-  1. *Motivation*: what problem forces this design?
-  2. *Intuition*: plain-language mental model before symbols.
-  3. *Exact mechanism*: full technical detail and LaTeX formulas (never raw
-     symbols in prose/tables; never `$$...$$` inside list items).
-  4. *Concrete grounding*: worked numerical example or concrete scenario right
-     there, plus guided reading of any supporting figure/table.
-- **Keep one authoritative home per concept**: never explain the same point in
-  full twice, and avoid forcing readers to jump forward/backward. When a rare
-  cross-reference is genuinely helpful, use exact heading syntax `〈heading〉`,
-  never relative words (`上一節` / `下一節`).
-- **Integrate visuals actively**: set up *what question* each figure/table
-  answers before embedding it, and unpack *how to read it* and *what stands
-  out* right after. Never dump two visuals back-to-back with no commentary.
-- **Verify derived arithmetic**: whenever the notes compute a derived number
-  (difference, ratio, percentage, total, or unit conversion) from raw numbers
-  in the notes, check the math yourself. Never alter raw paper numbers, but if
-  a derived number has a clear arithmetic slip (e.g., `0.812 - 0.705` written
-  as `.108` instead of `0.107`), use the mathematically correct value and note
-  the correction in PR `## Notes`.
-- **No Hugo front matter or shortcodes.** Pure, platform-neutral Markdown.
+**Verify derived arithmetic**: whenever the notes compute a derived number
+(difference, ratio, percentage, total, or unit conversion) from raw numbers in
+the notes, check the math yourself. Never alter raw paper numbers, but if a
+derived number has a clear arithmetic slip (e.g., `0.812 - 0.705` written as
+`.108` instead of `0.107`), use the mathematically correct value and note the
+correction in PR `## Notes`.
 
 ### Stage 2: Mechanical Self-Check
 
-Run both scripts from the repo root using `uv run python`:
+Run both scripts from the repo root (`--manifest` is required in standard mode):
 
 ```bash
-uv run python .agents/skills/blog-writer/scripts/verify_article.py <dir>/article.md --manifest <dir>/assets/image-manifest.json
+uv run python .agents/skills/blog-writer/scripts/verify_article.py <dir>/article.md [--manifest <dir>/assets/image-manifest.json]
 uv run python .agents/skills/blog-writer/scripts/coverage_check.py <dir>/<notes> <dir>/article.md [--skip-heading 索引]
 ```
 
@@ -213,7 +219,7 @@ uv run python .agents/skills/blog-writer/scripts/make_delta.py \
   <scratch>/article.r<N>.md <dir>/article.md \
   --out <scratch>/delta.r<N>.md \
   --responses <scratch>/responses.r<N>.md \
-  --manifest <dir>/assets/image-manifest.json \
+  [--manifest <dir>/assets/image-manifest.json] \
   [--notes <dir>/<notes>]
 ```
 
@@ -236,37 +242,32 @@ deviation in your report.
 
 ### Final Verification
 
-Re-run `verify_article.py` (omit `--manifest` only for `NO-MANIFEST` articles)
-and confirm zero errors and zero unaddressed warnings.
+Re-run `verify_article.py` (with `--manifest` in standard mode) and confirm zero
+errors and zero unaddressed warnings. Then move the topic to
+`done/unpublished/<TopicDir>/` following `AGENTS.md`, "Moving a topic between
+buckets".
 
 ## Definition of Done
 
-- `article.md` passed both reviewers (or reached round limit), preserves the
-  notes' full depth honestly, and reads smoothly from top to bottom without
-  Q&A-log fragmentation.
-- Every body image `src` is a valid manifest `id` mentioned in the notes (or
-  the `NO-MANIFEST` fallback is used consistently), `figure-map` is valid and
-  complete, and zero Hugo syntax is present. `verify_article.py` passes cleanly.
-- Topic is moved to `done/unpublished/<TopicDir>/`, manifest paths are updated
-  and verified with `verify_manifest.py`, and the PR is opened per `AGENTS.md`.
+- `article.md` passed both reviewers (or reached the round limit) and meets both
+  bars in "Core Mission".
+- Every body image is either a manifest `id` the notes mention or an existing
+  `assets/diagrams/*.svg`; the first line and `figure-map` match the mode; and
+  `verify_article.py` passes cleanly.
+- The topic sits in `done/unpublished/<TopicDir>/`, its manifest (if any) passes
+  `verify_manifest.py`, and the PR is opened per `AGENTS.md`, "Finishing a
+  task".
 - PR `## Notes` lists: review rounds per reviewer (and any early stop),
   intentionally omitted coverage items with reasons, any arithmetic corrections
   to derived numbers in the notes, any reconstructed non-text elements from the
-  notes, unreferenced manifest entries, and whether the paper lacked a source
-  link.
+  notes, unreferenced manifest entries, whether the paper lacked a source
+  link, and the mode if it wasn't standard.
 
-## Files
+## Scripts
 
-```
-blog-writer/
-├── SKILL.md
-├── references/
-│   ├── writer-reviewer-spec.md   pedagogical architecture & quality bar
-│   ├── writing-style.md          Taiwanese engineering voice, LaTeX & provenance
-│   ├── figure-map-schema.md      visual integration rules + figure-map JSON schema
-│   └── reviewer-prompts.md       Reviewer B & A prompts, delta & final-check templates
-└── scripts/
-    ├── verify_article.py         structural, formatting, LaTeX & anti-pattern checks
-    ├── coverage_check.py         notes numbers/terms missing from article.md
-    └── make_delta.py             paragraph-level delta generator for review round 2+
-```
+- `scripts/verify_article.py`: structural, formatting, LaTeX and anti-pattern
+  checks.
+- `scripts/coverage_check.py`: numbers and terms in the notes that are missing
+  from `article.md`.
+- `scripts/make_delta.py`: paragraph-level delta for review round 2+.
+- `scripts/extract_html_svgs.py`: conceptual SVGs out of an `.html` note.
