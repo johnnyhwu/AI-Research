@@ -123,8 +123,8 @@ clone is the first entry of `git worktree list`.)
 
 Use the bucket it is *currently* in for every path you pass to the parser, and
 leave the topic there. The rebuild overwrites the manifest, and ids can shift,
-so re-run `verify_article.py` as well and fix any id or caption that no longer
-matches.
+so re-run `verify_article.py --manifest` as well (it compares captions
+verbatim, which exposes a shifted id) and fix every mismatch.
 
 ## What to do when the user says...
 
@@ -146,12 +146,17 @@ This repo has no unit tests or CI. The gates are `verify_manifest.py` (Step 1,
 in the parser skill's `scripts/`) and `verify_article.py` (Step 2, in
 `blog-writer`'s `scripts/`). When you change a script, also run both over the
 `done/` topics before and after the change and compare: a few old published
-topics already fail, so look for *new* failures.
+topics already fail, so look for *new* failures. Those gates only read committed
+output, so after changing an extraction script also re-parse a sample paper to
+a scratch folder with the old and new code and compare the manifests.
 
 ## Finishing a task
 
 Once every gate that applies to the topic exits 0 and `verify_article.py` has no
-unaddressed warnings, open the PR without asking:
+unaddressed warnings, open the PR without asking. This includes parse-only
+tasks. If an old topic fails for a reason that predates your change, leave that
+and disclose it in `## Notes`.
+
 
 1. **Branch.** Work in an independent worktree (`.worktrees/<task-slug>`)
    branched off `origin/main`, never on `main`. Use the branch you were
