@@ -12,8 +12,9 @@ Checks:
     manifest, and references_manifest_caption matches the manifest's own
     caption verbatim
   - no Hugo-style {{< ... >}} / {{% ... %}} shortcode syntax anywhere
-  - the NO-MANIFEST fallback, if present, is used consistently (empty
-    figure-map, no img- references in the body)
+  - the NO-MANIFEST or SYNTHESIS-ARTICLE first line, if present, is used
+    consistently (empty figure-map, no img- references in the body)
+  - every referenced assets/diagrams/*.svg exists
   - a "## 前言" heading exists (should be the first ## section, right after
     the title) and a "## 結論" heading exists (should be the last ## section
     before the figure-map block)
@@ -70,8 +71,8 @@ URL_RE = re.compile(r"<https?://[^>]+>|https?://\S+|\]\([^)]*\)")
 # Image alt text is read aloud by screen readers, where LaTeX would be
 # strictly worse -- notation stays plain prose there, so don't flag it.
 IMAGE_ALT_RE = re.compile(r"!\[[^\]]*\]")
-# Notation the Writer left as raw text instead of $...$. Step 3 can only
-# convert delimiters mechanically, so anything missed here becomes a manual
+# Notation the Writer left as raw text instead of $...$. The publisher only
+# converts delimiters mechanically, so anything missed here becomes a manual
 # judgement call in the other repo -- and usually gets shipped raw.
 # Deliberately narrow: "Figure 2", "B.2", "5xx" and snake_case identifiers
 # must NOT match.
@@ -96,7 +97,7 @@ def check_raw_notation(body, warnings):
     if hits:
         warnings.append(
             f"{len(hits)} raw math notation span(s) outside code/$...$ -- write "
-            "notation as $...$ so Step 3 only has to swap delimiters. Prose AND "
+            "notation as $...$ so the publisher only has to swap delimiters. Prose AND "
             "table cells count. " + " | ".join(hits[:3])
         )
 
@@ -141,7 +142,7 @@ def check_figure_labels(body, warnings):
         if nums != list(range(1, len(nums) + 1)):
             warnings.append(
                 f"{label} captions are numbered {nums}, expected 1..{len(nums)} in article "
-                "order (figure-map-schema.md, \"Numbering the visible captions\")."
+                "order (figure-map-schema.md, \"Numbering\")."
             )
     prose = CODE_FENCE_RE.sub(" ", body)
     prose = INLINE_CODE_RE.sub(" ", prose)
@@ -192,10 +193,10 @@ BACK_TO_BACK_IMG_RE = re.compile(
 
 
 def check_pedagogical_hygiene(prose, warnings):
-    """Catch Step-3-breaking math-in-lists, pipeline leaks, back-to-back images, and Q&A-dump headings."""
+    """Catch conversion-breaking math-in-lists, pipeline leaks, back-to-back images, and Q&A-dump headings."""
     clean = CODE_FENCE_RE.sub(" ", prose)
 
-    # 1. Display math $$...$$ nested inside a list item (breaks Step 3 mechanical conversion)
+    # 1. Display math $$...$$ nested inside a list item (breaks the publisher's mechanical conversion)
     in_list = False
     math_in_list_lines = []
     for lineno, line in enumerate(clean.split("\n"), start=1):
@@ -215,7 +216,7 @@ def check_pedagogical_hygiene(prose, warnings):
     if math_in_list_lines:
         warnings.append(
             f"Display math $$...$$ inside a list item at line(s) {math_in_list_lines[:5]} -- "
-            "close the list and put $$...$$ at top level so Step 3 can convert delimiters cleanly."
+            "close the list and put $$...$$ at top level so the publisher can convert delimiters cleanly."
         )
 
     # 2. Pipeline-leak wording in reader-facing prose
@@ -253,7 +254,7 @@ def load_manifest_ids_and_captions(path):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("article", help="Path to article.md")
-    ap.add_argument("--manifest", default=None, help="Path to image-manifest.json (omit for NO-MANIFEST articles)")
+    ap.add_argument("--manifest", default=None, help="Path to image-manifest.json (omit for NO-MANIFEST and SYNTHESIS-ARTICLE articles)")
     args = ap.parse_args()
 
     with open(args.article, encoding="utf-8") as f:
@@ -315,7 +316,7 @@ def main():
             errors.append(f"figure-map has ids never referenced in the body: {sorted(orphan_fm)}")
 
     if HUGO_SHORTCODE_RE.search(text):
-        errors.append("Found Hugo-style {{< ... >}} / {{% ... %}} shortcode syntax -- that belongs in Step 3's Hugo repo, not here.")
+        errors.append("Found Hugo-style {{< ... >}} / {{% ... %}} shortcode syntax -- that belongs in the downstream Hugo repo, not here.")
 
     if args.manifest:
         manifest_captions = load_manifest_ids_and_captions(args.manifest)
@@ -333,7 +334,7 @@ def main():
             if manifest_caption is not None and claimed != manifest_caption:
                 errors.append(
                     f"{eid}: references_manifest_caption doesn't match the manifest's caption verbatim "
-                    "(it must copy the manifest field exactly, untranslated, for Step 3's join to work)."
+                    "(it must copy the manifest field exactly, untranslated, for the publisher's join to work)."
                 )
     elif not no_manifest_mode and fm_ids:
         warnings.append("No --manifest given -- skipped cross-checking figure-map ids/captions against the manifest.")

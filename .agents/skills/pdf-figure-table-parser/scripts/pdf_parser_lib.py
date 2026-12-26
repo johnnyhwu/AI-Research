@@ -870,7 +870,7 @@ def find_nearby_text(blocks, caption_bboxes, label, window_before=80, window_aft
     """
     First mention of the visual's own caption label (e.g. "Figure 3" or
     "Fig. 3", exactly as the paper phrases it) in the document body outside
-    of the caption itself -- gives Step-3-style downstream consumers context
+    of the caption itself -- gives downstream consumers context
     for why the visual is referenced. None if no such mention exists.
     """
     for blk in blocks:
@@ -893,10 +893,9 @@ def document_zoom(narrow_width_pt, min_zoom=3.0, target_px=1600, max_zoom=8.0):
 
     A fixed 3x left single-column crops ~750px wide, which a ~766 CSS px blog
     column on a 2x display enlarges about twice: blurry, text worst. The zoom
-    must stay uniform within a paper, not chosen per crop: Step 4 sizes each
-    image as px_width / widest_px_width so text renders at the same size across
-    a post, which only works while pixel width is proportional to width on the
-    page. Clamped to [min_zoom, max_zoom]. Returns (zoom, reason).
+    must stay uniform within a paper, not chosen per crop: text renders at the
+    same size across a post only while pixel width is proportional to width on
+    the page. Clamped to [min_zoom, max_zoom]. Returns (zoom, reason).
     """
     if not narrow_width_pt or narrow_width_pt <= 0:
         return min_zoom, "min (no column width)"

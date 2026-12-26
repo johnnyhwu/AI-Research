@@ -5,7 +5,7 @@ understand** — the standard both the Writer and Reviewers work toward.
 
 ## 1. Narrative Architecture: Dissolve the Notes, Build a Story
 
-Author notes (`note.md`) are often structured for *note-taking* rather than
+Author notes are often structured for *note-taking* rather than
 *reading*: Q&A logs (`[Q1]`, `[Q2]`), chronological discussion transcripts, or a
 terse main outline paired with a 10-item `【概念 1】..【概念 10】` appendix.
 
@@ -20,16 +20,17 @@ engineering essay:**
 - **Give paper-independent takeaways their own home.** If the notes include
   standalone engineering principles that outlive the paper (e.g., "why surrogate
   losses matter", "three-layer memory separation"), place them in one dedicated
-  `##` section after the paper's evaluation/limitations and before `## 結論`,
+  `##` section (e.g., `## 脫離這篇論文也成立的工程原則`) after the paper's evaluation/limitations and before `## 結論`,
   with each principle as a `###`. That way a reader who wants only the paper
   can stop cleanly, and a reader who wants transferable lessons gets them
   synthesized cleanly.
 - **Standard Narrative Spine** (adapt section titles to the paper's real story,
   not generic placeholders):
-  1. `# <Specific, insight-driven title>` + `**來源**：[...](...)`
+  1. `# <Specific, insight-driven title>`, then the source line:
+     `**來源**：[<paper title>](https://arxiv.org/abs/<id>)（<institutions>，<year/month>）`
   2. `## 前言` — 2–3 crisp paragraphs: what real problem this tackles, the core
      breakthrough in plain language, and a 2-line map of what follows. No long
-     wind-up.
+     wind-up. Always the first `##`.
   3. **Problem & Pain** — Why existing methods struggle, grounded in concrete
      failure modes or numbers from the notes.
   4. **Core Idea (Big Picture First)** — The mental model of the solution *before*
@@ -88,19 +89,11 @@ four beats instead of dumping a terse formula or bullet list:
   only as totals (no per-cell values), state that transparently once and never
   write as if a per-cell table were visible.
 
-## 4. Visual Storytelling
+## 4. Visuals and Provenance
 
 - Every embedded figure or table must earn its place at the exact paragraph it
-  supports (`SKILL.md`, Rule 6).
-- **Set up before, unpack after:** Before the visual, tell the reader what
-  question it answers; right after, guide their eye to the 1–2 rows, curves, or
-  patterns that actually matter. Never dump two visuals back-to-back with no
-  guiding prose between them (see `figure-map-schema.md`).
-
-## 5. Honest, Uncluttered Epistemic Calibration
-
+  supports. How to set it up, unpack it and caption it: `figure-map-schema.md`
+  §1.
 - Never upgrade an author inference to a paper fact, never turn a paper's "may"
-  into certainty, and never disguise a made-up example as paper data.
-- Express provenance in **natural Chinese prose** rather than stamping robotic
-  `（推論）` / `（自編）` / `（一般知識）` tags onto every sentence (see
-  `writing-style.md`).
+  into certainty, and never disguise a made-up example as paper data. How to
+  phrase provenance: `writing-style.md` §4.

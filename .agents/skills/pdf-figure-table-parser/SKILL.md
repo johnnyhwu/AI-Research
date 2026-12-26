@@ -5,14 +5,14 @@ description: Use this skill whenever you need to extract figures, tables, or dia
 
 # PDF Figure/Table Parser (Step 1 in this repo's pipeline)
 
-Step 1 runs *before* `blog-writer` (Step 2), because the Writer may only
-reference figures that were extracted. Step 1 never opens the notes/chatlog
-file; it judges visuals solely from the paper's own captions and geometry.
+Runs before `blog-writer` (Step 2), which can only reference what was extracted
+here. Never open the author's notes: judge visuals solely from the paper's own
+captions and geometry. Repo-wide rules, buckets and PR steps: `AGENTS.md`.
 
 ## Subagent Return Contract (Isolated Step 1 Runs)
 
-When invoked inside a dedicated subagent for a combined Step 1 + Step 2 run
-(per repo `AGENTS.md`), return **ONLY** this compact summary — never paste
+When Step 2 follows in the same task, this skill runs in a dedicated subagent
+(`AGENTS.md`, "Red lines"). That subagent returns **ONLY** this compact summary — never paste
 `dump_blocks.py` dumps, caption text, or PDF prose into the reply, so zero PDF
 content leaks into Step 2:
 
@@ -56,9 +56,9 @@ Blind spots that no automated check catches:
 
 ## Workflow
 
-1. **Set up once.** `uv sync` from the repo root. Run every script as
+1. **Set up once.** Run every script from the repo root as
    `uv run python .agents/skills/pdf-figure-table-parser/scripts/<name>.py ...`
-   from the repo root.
+   (`uv sync` if a module is missing).
 
 2. **Dry-run.**
    ```bash
@@ -94,11 +94,10 @@ Blind spots that no automated check catches:
    a single column (two-column paper) or the text width (single-column
    paper) comes out about 1600px wide (`Render zoom ...` in the log; about
    6.8x for a two-column arXiv paper, full-width visuals then come out about
-   3400px). A fixed 3x made single-column crops ~750px, which a ~766 CSS px
-   blog column on a 2x screen enlarges about twice, so they looked blurry.
-   Keep the zoom uniform within a paper: Step 4 sizes each image by its
-   pixel width relative to the post's widest, which only works while pixel
-   width stays proportional to width on the page. `--target-width-px`,
+   3400px), so crops stay sharp in the ~766 CSS px blog column on a 2x
+   screen. Keep the zoom uniform within a paper: pixel width must stay
+   proportional to width on the page, or text renders at different sizes from
+   one figure to the next in the post. `--target-width-px`,
    `--zoom` (the minimum) and `--max-zoom` tune it.
 
 4. **Fix flagged or suspicious crops** (symptom index below) with
@@ -272,15 +271,11 @@ beats a mangled cell. To push on one table by hand, lower `pdfplumber`'s
 
 ## Files
 
-```
-pdf-figure-table-parser/
-├── SKILL.md
-├── references/image-manifest-schema.md   field-by-field schema docs
-└── scripts/
-    ├── pdf_parser_lib.py                 shared logic
-    ├── inspect_pdf.py                    dry-run: captions, numbering gaps, image/drawing counts
-    ├── dump_blocks.py                    per-page text block dump (for override values)
-    ├── build_manifest.py                 main driver: extract + write manifest
-    ├── verify_manifest.py                standalone quality check
-    └── make_review_thumbs.py             downscaled copies for the subagent visual check
-```
+- `references/image-manifest-schema.md`: field-by-field manifest schema.
+- `scripts/inspect_pdf.py`: dry run; captions, numbering gaps, image/drawing
+  counts.
+- `scripts/dump_blocks.py`: per-page text block dump, for override values.
+- `scripts/build_manifest.py`: main driver; extracts and writes the manifest.
+- `scripts/verify_manifest.py`: standalone quality check.
+- `scripts/make_review_thumbs.py`: downscaled copies for the visual check.
+- `scripts/pdf_parser_lib.py`: shared logic.

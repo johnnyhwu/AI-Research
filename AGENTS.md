@@ -1,161 +1,173 @@
 # AI-Research
 
-This repo is the **content repo** (`CONTENT_REPO`) of a 4-step blog-writing
-pipeline. It holds source papers, author discussion notes, and the outputs of
-Steps 1 and 2. Steps 3 and 4 turn an approved `article.md` into a bilingual
-Hugo post in a separate repo (`HUGO_REPO`, `johnnyhwu/johnnyhwu.github.io`,
-whose `AGENTS.md` describes them); nothing here talks to Hugo.
+The **content repo** of the DataSci Ocean blog pipeline: source papers, the
+author's discussion notes, and the `article.md` files written from them. Two
+steps run here:
 
-| Step | Role | Runs here? | Skill |
-|---|---|---|---|
-| 1 | Parser: PDF figures/tables → image manifest | Yes | `.agents/skills/pdf-figure-table-parser/` |
-| 2 | Writer + Reviewers: notes + manifest → `article.md` | Yes | `.agents/skills/blog-writer/` |
-| 3 | Planner + Reviewers: `article.md` → reader-friendly plan (zh + en JSON) | No | n/a |
-| 4 | Publisher: plan + manifest + images → Hugo post | No | n/a |
+| Step | Input → output | Skill (sole source of truth for how to run it) |
+|---|---|---|
+| 1. Parser | PDF → `assets/image-manifest.json` + `assets/images/` | `.agents/skills/pdf-figure-table-parser/SKILL.md` |
+| 2. Writer + Reviewers | notes + manifest text → `article.md` | `.agents/skills/blog-writer/SKILL.md` |
 
-The two skills are self-contained and the sole source of truth for how to run
-each step; no external spec will be supplied. The `NO-MANIFEST` and
-`SYNTHESIS-ARTICLE` marker lines (checked by `verify_article.py`) signal to the
-Hugo side whether PDF figures exist; keep them verbatim because scripts match
-them exactly.
+Downstream, the Hugo repo `johnnyhwu/johnnyhwu.github.io` ("the publisher" in
+the skills) turns a finished `article.md` into a bilingual post. Nothing in
+this repo runs, builds or edits Hugo.
 
-### Cross-Paper Synthesis Mode (`wiki-sources.md` + `notes.md`)
-When a topic directory is assembled from `datasciocean-concept-wiki` (no source
-PDF, contains `wiki-sources.md` alongside `notes.md`):
-- **Skip Step 1** (`pdf-figure-table-parser`) — there is no PDF or manifest.
-- **Step 2 (`blog-writer`)** treats `wiki-sources.md` as the primary factual
-  anchor and `notes.md` as narrative direction, starts `article.md` with
-  `<!-- SYNTHESIS-ARTICLE: no PDF figures; generated from concept-wiki synthesis -->`,
-  and ends with an empty ```` ```figure-map\n[]\n``` ````.
-- Downstream Hugo publishing (Step 4) must add `synthesis: true` in front matter
-  so `datasciocean-concept-wiki` skips re-distilling synthesis posts.
+This file covers scope, red lines, directories and delivery. How to parse,
+write and review lives only in the skills.
 
-## North Star for `article.md`
+## Scope: what this repo's agent does and doesn't do
 
-`article.md` is the **highest-quality upstream raw material** for downstream
-bilingual publishing. Every article must hit two bars simultaneously — never
-trading one for the other:
+| This repo's agent | Root Main Agent |
+|---|---|
+| Parse, write, review and verify topics in this repo | Create the worktree and dispatch the task |
+| Move a finished topic `in-progress/` → `done/unpublished/` in the article PR | Move `done/unpublished/` → `done/published/` after the blog post ships (`distribute` skill, companion PR) |
+| Commit, push, open the PR, report its URL | Review and **merge** the PR, remove the worktree and branch |
+| Write a synthesis article from the supplied material | Assemble that material (`wiki-sources.md` + `notes.md`) from the concept wiki (`synthesize` skill) |
 
-1. **Exhaustive & faithful (巨細靡遺、零遺漏)**: Every mechanism, number,
-   hyperparameter, worked example, caveat, limitation, and valuable aside from
-   the author's notes survives intact, with honest epistemic boundaries (paper
-   facts vs. author inferences vs. illustrative examples).
-2. **Effortlessly readable & deeply understandable (極度好懂、邏輯流暢)**:
-   Never a Q&A log, never a note-order replay, never a main body full of
-   `見〈概念 N〉` jump pointers. Re-architect the notes into a linear,
-   self-contained teaching narrative — intuition before math, concrete examples
-   inline, smooth transitions, and guided figure/table reading — written in
-   natural Traditional Chinese (Taiwan engineering usage).
+- Never edit another repo, upstream or downstream, or this repo through the
+  blog repo's `AI-Research/` submodule.
+- Never merge your own PR, and never delete a worktree or branch.
+- If the user directly asks this repo's agent to mark a topic published, do the
+  move here (see "Moving a topic between buckets"). It is still a PR.
 
-## Separation between the steps
+## Red lines
 
-**Step 1 always finishes before Step 2 starts.** If asked to write a topic that
-has a PDF but no manifest, run Step 1 first, then Step 2. Don't ask, don't
-degrade.
-
-- **Step 1 never opens the notes/chatlog.** It judges which visuals matter from
-  the paper's own captions. The notes describe what a human wants *written*,
-  which is Step 2's concern.
-- **Step 2 never reads the source PDF and never opens an image.** The notes are
-  its only source of facts; the manifest's text fields (`id`, `caption`,
-  `page`, `type`, `nearby_text`) are its only figure context. It embeds only
-  the figures and tables the notes mention.
-- **Image pixels stay out of the main context** in both steps; visual checks in
-  Step 1 go through a dedicated subagent on downscaled thumbnails.
-- **Isolate Step 1 when running Step 1 + Step 2 together.** When a single
-  request triggers both steps ("開始處理 `<dir>`", or "開始產生 blog" with no
-  manifest yet), run Step 1 (`pdf-figure-table-parser`) in a dedicated subagent
-  and have it return only its compact summary contract (render zoom,
-  pixel-width range, parser flags/overrides, low-confidence list, and
-  verification status). This keeps `dump_blocks.py` and build logs out of the
-  main context and physically prevents Step 1 PDF text from leaking into Step 2.
-- **Fail loud.** A manifest `id` that doesn't exist is a bug to surface, never
-  to paper over.
+1. **Step 1 finishes before Step 2 starts.** A topic with a PDF but no manifest
+   gets Step 1 first. Don't ask, don't skip it.
+2. **Step 1 never opens the notes.** It judges visuals from the paper alone;
+   what the author wants written is Step 2's concern.
+3. **Step 2 never reads the source PDF and never opens an image.** Its facts
+   come only from the notes, and its figure context only from the manifest's
+   text fields. It embeds only paper figures and tables the notes mention.
+4. **Run Step 1 in a dedicated subagent whenever Step 2 follows in the same
+   task**, returning only the parser skill's "Subagent Return Contract", so PDF
+   text can't leak into Step 2. Debugging a parse belongs in that subagent too.
+5. **Image pixels stay out of the main context.** Step 1's visual check goes
+   through a subagent on downscaled thumbnails. If the Step 1 subagent can't
+   launch one itself, the main agent launches it on the thumbnail folder.
+6. **Both quality bars, never one for the other.** `article.md` keeps every
+   substantive point of the notes with honest epistemic boundaries, *and* reads
+   as a linear, easy-to-follow teaching narrative in Taiwan Traditional Chinese.
+   Definition: `blog-writer`, "Core Mission".
+7. **Fail loud.** A manifest `id` that doesn't exist, or a failing check, is a
+   problem to surface, never to paper over.
+8. **Contract strings stay verbatim.** The `NO-MANIFEST` and
+   `SYNTHESIS-ARTICLE` first-line comments (exact text in `blog-writer`,
+   "Inputs and modes") are matched literally by scripts and other repos. The
+   "Step 3" inside `NO-MANIFEST` is part of the string.
+9. **Never print or commit credentials** (`.env`, keys, tokens). Never
+   `git add` symlinks to shared tooling (`.venv`, `.env`, `.tools`) or files
+   the task didn't produce. The tracked `.claude/skills` symlink is the one
+   exception; leave it as it is.
 
 ## Topic directories
 
-Each source document gets one directory under one of three buckets. A topic
-under `done/` always sits **two** levels down (`done/published/SkillOpt/`,
-never `done/SkillOpt/`).
+Each source document has one directory, in one of three buckets. Topics under
+`done/` sit **two** levels down (`done/published/SkillOpt/`, never
+`done/SkillOpt/`).
 
 - **`in-progress/<TopicDir>/`**: no `article.md` yet. New topics start here.
-- **`done/unpublished/<TopicDir>/`**: `article.md` exists, no Hugo post yet.
-  This is the publishing queue: "what's ready to publish?" means list this
-  bucket.
-- **`done/published/<TopicDir>/`**: a Hugo post exists. Touch only to fix an
-  already-published post.
-
-Expected contents once both steps have run:
+- **`done/unpublished/<TopicDir>/`**: `article.md` exists, no blog post yet.
+  This is the publishing queue.
+- **`done/published/<TopicDir>/`**: the blog post exists. Touch only to fix an
+  already-published topic.
 
 ```
 <bucket>/<TopicDir>/
-  <paper>.pdf                                   # source PDF, real filename kept
-  <notes>.<ext>                                 # discussion notes (.html visual study note, or legacy .md/.txt/.json)
-  assets/image-manifest.json, assets/images/    # Step 1 (original paper empirical figures & tables)
-  assets/diagrams/*.svg                         # Step 2 (optional: conceptual SVGs extracted from .html notes)
-  article.md                                    # Step 2 (diagram convergence: conceptual SVGs + paper figures)
+  <paper>.pdf                                 # source PDF, real filename kept
+  <notes>.<ext>                               # author's notes: .md / .txt / .json, or a visual .html note
+  wiki-sources.md + notes.md                  # synthesis topics only: replaces PDF + notes
+  assets/image-manifest.json, assets/images/  # Step 1 output
+  assets/diagrams/*.svg                       # Step 2, optional: conceptual SVGs
+  article.md                                  # Step 2 output
 ```
 
-### Visual HTML Notes & Diagram Convergence
-When `<TopicDir>/` contains a visual `.html` study note (e.g. from Gemini paper discussions) alongside a source PDF:
-- **Step 1 still runs in isolation** (`pdf-figure-table-parser` on the PDF) to capture real empirical plots, ablation tables, and screenshots.
-- **Step 2 decomposes the HTML** into clean platform-neutral Markdown (`article.md`), extracts conceptual pure-vector SVGs into `assets/diagrams/` via `.agents/skills/blog-writer/scripts/extract_html_svgs.py`, and **merges** key empirical figures from `image-manifest.json` ("圖表合流": conceptual architecture via SVG, real benchmark data via PDF figures).
-- Legacy `.md` / `.txt` / `.json` notes continue to work identically.
+Keep the `<TopicDir>` name you were given. `<topic-slug>` is its lowercase,
+hyphenated form.
 
-Step 1 writes straight to `<TopicDir>/assets/` in whichever bucket the topic
-currently sits (no `parsed/` level; `done/published/SkillOpt/` is the one
-legacy exception). Older `done/` topics that predate the PDF pipeline have
-`article.md` plus a hand-curated `assets/`, no PDF, `"source_pdf": null` —
-treat them as done. Their `feature-image-*.jpg` intentionally has no manifest
-entry; Step 4 uses it as `featuredImage`.
+What's in the directory decides the route (first match wins):
+
+| Directory contains | Route |
+|---|---|
+| `wiki-sources.md` + `notes.md` | Step 2 only, in its synthesis mode |
+| PDF + notes (any format) | Step 1 (skip if the manifest exists and passes `verify_manifest.py`), then Step 2 |
+| Notes, no PDF | Step 2 only, in its `NO-MANIFEST` mode |
+| PDF, no notes | Step 1 only, topic stays where it is; report that Step 2 needs notes |
+
+Known exceptions under `done/published/`; treat them as finished:
+- `SkillOpt/` keeps its Step 1 output in `parsed/assets/`, not `assets/`.
+- Topics that predate the PDF pipeline have no PDF, a hand-curated `assets/`
+  and `"source_pdf": null`. Their `feature-image*` files intentionally have no
+  manifest entry.
+
+### Topics that aren't in your worktree
+
+New topic folders often sit untracked in the main clone's `in-progress/`, so a
+fresh worktree doesn't have them. Copy the folder you were asked to process
+into your worktree's `in-progress/`. Leave the original where it is, and never
+touch other untracked topics: they are someone else's in-flight work. (The main
+clone is the first entry of `git worktree list`.)
 
 ### Moving a topic between buckets
 
-1. Step 2 finishes → `git mv in-progress/<TopicDir> done/unpublished/<TopicDir>`,
-   as part of that task.
-2. Blog publishes → `git mv done/unpublished/<TopicDir> done/published/<TopicDir>`.
-   This companion PR is opened by the root Main Agent (`distribute` skill) from
-   an independent worktree of this repo (branch `chore/publish-<topic>`), never
-   by mutating the blog repo's `AI-Research/` submodule directly.
+1. `git mv <old-bucket>/<TopicDir> <new-bucket>/<TopicDir>` (plain `mv` if the
+   folder isn't tracked yet).
+2. If it has a manifest, rewrite the bucket prefix in `source_pdf` (unless
+   `null`) and in every `images[].file`. They are repo-relative paths that
+   `git mv` doesn't touch.
+3. Re-run `verify_manifest.py` (exit 0). It checks `images[].file` only, so
+   confirm yourself that `source_pdf` exists. Without a manifest, skip 2 and 3.
 
-The manifest's `source_pdf` and every `images[].file` are repo-relative paths
-baked in at parse time, and `git mv` doesn't rewrite them. After every move,
-rewrite their bucket prefix to `<new-bucket>/<TopicDir>/...`, then re-run
-`verify_manifest.py`. When re-parsing a topic that already sits in `done/`,
-pass `--out-dir` and `--source-pdf-repo-path` with the bucket it is *already*
-in.
+### Re-parsing a topic that already has an article
 
-## Running scripts
-
-Run all scripts with `uv run python ...` from the repo root (dependencies and
-Python version live in `pyproject.toml`). On `ModuleNotFoundError`, run
-`uv sync`. Don't create virtual environments elsewhere.
+Use the bucket it is *currently* in for every path you pass to the parser, and
+leave the topic there. The rebuild overwrites the manifest, and ids can shift,
+so re-run `verify_article.py` as well and fix any id or caption that no longer
+matches.
 
 ## What to do when the user says...
 
 | User says (roughly) | Do this |
 |---|---|
-| "針對 `<dir>` 開始 parse pdf" / "extract figures/tables from `<dir>`" | Run `pdf-figure-table-parser` on the PDF in `<dir>/` (`in-progress/`, or `done/...` when re-parsing). Output to `<dir>/assets/`. |
-| "開始產生 blog" / "write the article for `<dir>`" | If no manifest but a PDF exists → run Step 1 in a subagent first. Then run `blog-writer` on `in-progress/<dir>/`; move to `done/unpublished/`, fix manifest paths, finish per "Finishing a task". |
-| "開始處理 `<dir>`" / ambiguous ("do the pipeline for `<dir>`") | Step 1 (isolated in a subagent), then Step 2. |
+| "針對 `<dir>` 開始 parse pdf" / "extract figures/tables from `<dir>`" | Step 1 only, into `<dir>/assets/`, in whichever bucket `<dir>` sits, then "Finishing a task". |
+| "開始產生 blog" / "write the article for `<dir>`" / "開始處理 `<dir>`" / "do the pipeline for `<dir>`" | Follow the route table above. Once `article.md` is done, move the topic from `in-progress/` to `done/unpublished/`, then "Finishing a task". |
 | "哪些文章可以發布了？" / "what's ready to publish?" | List `done/unpublished/`. |
-| "`<dir>` 已經發布了" / "mark `<dir>` as published" | `git mv` to `done/published/`, fix manifest paths, re-run `verify_manifest.py`. |
+| "`<dir>` 已經發布了" / "mark `<dir>` as published" | Move `done/unpublished/<dir>` → `done/published/<dir>`, then "Finishing a task". |
+
+## Running scripts
+
+Run everything as `uv run python <script>` from the root of your worktree.
+Python version and dependencies live in `.python-version` and `pyproject.toml`;
+on `ModuleNotFoundError` run `uv sync`. The worktree's own `.venv`, which `uv`
+manages, is the only environment: never install globally or build another.
+
+This repo has no unit tests or CI. The gates are `verify_manifest.py` (Step 1,
+in the parser skill's `scripts/`) and `verify_article.py` (Step 2, in
+`blog-writer`'s `scripts/`). When you change a script, also run both over the
+`done/` topics before and after the change and compare: a few old published
+topics already fail, so look for *new* failures.
 
 ## Finishing a task
 
-When the work is done and verified, publish it without asking:
+Once every gate that applies to the topic exits 0 and `verify_article.py` has no
+unaddressed warnings, open the PR without asking:
 
-1. Branch off `origin/main` inside an independent worktree (`.worktrees/<task-slug>`):
-   `claude/<topic-slug>-article` for a new article, `chore/publish-<topic-slug>`
-   for a publish move. Never commit to `main` (unless explicitly instructed otherwise).
-   If this PR modifies any skill, script, or schema, update `AGENTS.md` in the same PR.
-2. `git add` only the files this task touched (the topic directory). Other
-   untracked topic directories belong to someone else's in-flight work.
-3. Commit as `Add <TopicDir> article (parse + write), move to unpublished`
-   (adapt the verb for other tasks).
-4. Push and open the PR with `gh pr create --base main`. The body has:
-   - `## Summary`: what ran, parser flags/overrides used, `Render zoom` from
-     the build log, and the crops' pixel-width range.
-   - `## Notes`: low-confidence crops, plus the items listed in `blog-writer`'s
-     "Definition of done".
-5. Report the PR URL.
+1. **Branch.** Work in an independent worktree (`.worktrees/<task-slug>`)
+   branched off `origin/main`, never on `main`. Use the branch you were
+   dispatched on. If you have to create one: `claude/<topic-slug>-article` for
+   an article, `chore/publish-<topic-slug>` for a publish move.
+2. **Stage** only the files this task touched, normally one topic directory. A
+   script fix the topic needed goes in the same PR, called out in `## Notes`. A
+   PR that changes a skill, script or schema also updates `AGENTS.md` wherever
+   it is affected.
+3. **Commit**, e.g. `Add <TopicDir> article (parse + write), move to unpublished`.
+4. **Sync, push, open:** `git fetch origin && git merge origin/main`, re-run
+   the checks if the merge touched your files, push, `gh pr create --base main`.
+   PR body:
+   - `## Summary`: what ran. For Step 1: flags and overrides, the `Render zoom`
+     from the build log, and the crops' pixel-width range.
+   - `## Notes`: low-confidence crops, plus the items in `blog-writer`'s
+     "Definition of Done".
+5. **Report the PR URL and stop.** Merging and cleanup belong to the Root Main
+   Agent.
