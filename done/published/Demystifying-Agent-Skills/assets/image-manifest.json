@@ -1,10 +1,10 @@
 {
-  "source_pdf": "done/unpublished/Demystifying-Agent-Skills/2608.14036v1.pdf",
+  "source_pdf": "done/published/Demystifying-Agent-Skills/2608.14036v1.pdf",
   "generated_by": "pdf-figure-table-parser skill (pymupdf caption-anchored region render)",
   "images": [
     {
       "id": "img-001",
-      "file": "done/unpublished/Demystifying-Agent-Skills/assets/images/picture-001.png",
+      "file": "done/published/Demystifying-Agent-Skills/assets/images/picture-001.png",
       "type": "figure",
       "page": 2,
       "caption": "Figure 1: Experimental pipelines. Top: skill versus procedural memory. We execute each task in a fixed Docker environment, collect successful and failed trajectories, and form a fixed-budget composition grid. The same trace pool is distilled either into Workflow Memory or into a reusable SKILL.md, which are then evaluated on matched tasks under the same protocol. Bottom: skill retrieval. Each task is paired with a candidate pool containing its ground-truth skill and k −1 real distractors (random, similar, or dissimilar). Matched pools are evaluated independently in three procedures: (A) embedding-based ranking without task execution, (B) explicit agent selection without Docker execution or verification, and (C) full-pool real execution with skill-use parsing after task verification. Outputs from (A) and (B) are not passed to (C).",
@@ -13,7 +13,7 @@
     },
     {
       "id": "img-002",
-      "file": "done/unpublished/Demystifying-Agent-Skills/assets/images/picture-002.png",
+      "file": "done/published/Demystifying-Agent-Skills/assets/images/picture-002.png",
       "type": "figure",
       "page": 3,
       "caption": "Figure 2: Taxonomy label distribution across trajectory mixtures and experimental arms. Stacked bars show trajectory-level labels for Raw, Workflow Memory, and Skill across the six source-trajectory mixtures from 5s0f to 0s5f. Labels are grouped into three high-level categories; per-mode percentages are reported in Appendix Table 11.",
@@ -22,7 +22,7 @@
     },
     {
       "id": "img-003",
-      "file": "done/unpublished/Demystifying-Agent-Skills/assets/images/picture-003.png",
+      "file": "done/published/Demystifying-Agent-Skills/assets/images/picture-003.png",
       "type": "table",
       "page": 5,
       "caption": "Table 1: Task success rates for Workflow Memory and Skill injection across trajectory mixtures. Gray rows denote Raw baselines. Green, red, and unshaded cells indicate values above, below, and equal to the corresponding Raw baseline, respectively; bold marks the row-wise maximum across mixture settings. Mixture labels denote the numbers of successful (s) and failed (f) source trajectories. Terminal-Bench-Pro rates use 130 trials per condition, with infrastructure or verifier errors counted as failures.",
@@ -31,7 +31,7 @@
     },
     {
       "id": "img-004",
-      "file": "done/unpublished/Demystifying-Agent-Skills/assets/images/picture-004.png",
+      "file": "done/published/Demystifying-Agent-Skills/assets/images/picture-004.png",
       "type": "table",
       "page": 7,
       "caption": "Table 3: Human validation of the taxonomy construc- tion pipeline. The first stage checks whether raw labels are supported by their source trajectories; the second independently maps those labels to the 12 canonical modes.",
@@ -40,7 +40,7 @@
     },
     {
       "id": "img-005",
-      "file": "done/unpublished/Demystifying-Agent-Skills/assets/images/picture-005.png",
+      "file": "done/published/Demystifying-Agent-Skills/assets/images/picture-005.png",
       "type": "table",
       "page": 7,
       "caption": "Table 2: Mechanism labels used to characterize how injected prior experience affects execution.",
@@ -49,7 +49,7 @@
     },
     {
       "id": "img-006",
-      "file": "done/unpublished/Demystifying-Agent-Skills/assets/images/picture-006.png",
+      "file": "done/published/Demystifying-Agent-Skills/assets/images/picture-006.png",
       "type": "figure",
       "page": 8,
       "caption": "Figure 3: Skill retrieval and execution-time skill use on SkillsBench. Left: precision for the two offline diagnostics. Right: parsed actual-use precision (solid lines) and downstream success (dashed lines) for Arm 3. Curves average over random, similar, and dissimilar pool regimes; outputs are not passed between experiments.",
@@ -58,7 +58,7 @@
     },
     {
       "id": "img-007",
-      "file": "done/unpublished/Demystifying-Agent-Skills/assets/images/picture-007.png",
+      "file": "done/published/Demystifying-Agent-Skills/assets/images/picture-007.png",
       "type": "figure",
       "page": 8,
       "caption": "Figure 4: Cross-framework transfer of procedural experience. Prior-experience artifacts constructed in one agent framework are evaluated in another. Dashed lines indicate the target framework’s Raw baseline.",
@@ -67,7 +67,7 @@
     },
     {
       "id": "img-008",
-      "file": "done/unpublished/Demystifying-Agent-Skills/assets/images/picture-008.png",
+      "file": "done/published/Demystifying-Agent-Skills/assets/images/picture-008.png",
       "type": "figure",
       "page": 11,
       "caption": "Figure 5: Effect of outcome labels during skill creation. Panels compare skills created with outcome labels visible (normal) or withheld (no-hint) across trajectory mixtures and benchmarks. Dashed lines indicate the corresponding Raw baselines. Terminal-Bench-Pro entries use 130 trials per condition; missing or infrastructure-error trials count as failures.",
@@ -76,7 +76,7 @@
     },
     {
       "id": "img-009",
-      "file": "done/unpublished/Demystifying-Agent-Skills/assets/images/picture-009.png",
+      "file": "done/published/Demystifying-Agent-Skills/assets/images/picture-009.png",
       "type": "table",
       "page": 11,
       "caption": "Table 4: Effect of pool composition and size on Skills- Bench. Entries report percentages for the indicated retrieval arm, pool composition, and pool size. Arms 2 and 3 are arithmetic means over the reported agent– model pairings. Full recall and F1 values are given in Appendix Table 15.",
@@ -85,7 +85,7 @@
     },
     {
       "id": "img-010",
-      "file": "done/unpublished/Demystifying-Agent-Skills/assets/images/picture-010.png",
+      "file": "done/published/Demystifying-Agent-Skills/assets/images/picture-010.png",
       "type": "table",
       "page": 16,
       "caption": "Table 5: Experimental arms in the contrastive trajectory analysis.",
@@ -94,7 +94,7 @@
     },
     {
       "id": "img-011",
-      "file": "done/unpublished/Demystifying-Agent-Skills/assets/images/picture-011.png",
+      "file": "done/published/Demystifying-Agent-Skills/assets/images/picture-011.png",
       "type": "table",
       "page": 16,
       "caption": "Table 6: Input artifacts used by the taxonomy pipeline.",
@@ -103,7 +103,7 @@
     },
     {
       "id": "img-012",
-      "file": "done/unpublished/Demystifying-Agent-Skills/assets/images/picture-012.png",
+      "file": "done/published/Demystifying-Agent-Skills/assets/images/picture-012.png",
       "type": "table",
       "page": 17,
       "caption": "Table 7: Coverage statistics after manifest construction and artifact linking.",
@@ -112,7 +112,7 @@
     },
     {
       "id": "img-013",
-      "file": "done/unpublished/Demystifying-Agent-Skills/assets/images/picture-013.png",
+      "file": "done/published/Demystifying-Agent-Skills/assets/images/picture-013.png",
       "type": "table",
       "page": 18,
       "caption": "Table 8: Paired triple sample used for contrastive taxonomy labeling.",
@@ -121,7 +121,7 @@
     },
     {
       "id": "img-014",
-      "file": "done/unpublished/Demystifying-Agent-Skills/assets/images/picture-014.png",
+      "file": "done/published/Demystifying-Agent-Skills/assets/images/picture-014.png",
       "type": "table",
       "page": 20,
       "caption": "Table 9: Oracle-status success rates across the three execution arms.",
@@ -130,7 +130,7 @@
     },
     {
       "id": "img-015",
-      "file": "done/unpublished/Demystifying-Agent-Skills/assets/images/picture-015.png",
+      "file": "done/published/Demystifying-Agent-Skills/assets/images/picture-015.png",
       "type": "table",
       "page": 20,
       "caption": "Table 10: Paired success-rate deltas between execution arms.",
@@ -139,7 +139,7 @@
     },
     {
       "id": "img-016",
-      "file": "done/unpublished/Demystifying-Agent-Skills/assets/images/picture-016.png",
+      "file": "done/published/Demystifying-Agent-Skills/assets/images/picture-016.png",
       "type": "table",
       "page": 23,
       "caption": "Table 11: Contrastive skill-use taxonomy over 528 paired triples. SC abbreviates Skill-use Category, the top-level taxonomy label assigned to a trajectory; each SC groups the fine-grained modes listed in the table. Percentages are computed within each arm over the same paired-triple sample. SC1 denotes successful procedural anchoring, SC2 execution-layer and verification failures, and SC3 invocation, applicability, and boundary failures.",
@@ -148,7 +148,7 @@
     },
     {
       "id": "img-017",
-      "file": "done/unpublished/Demystifying-Agent-Skills/assets/images/picture-017.png",
+      "file": "done/published/Demystifying-Agent-Skills/assets/images/picture-017.png",
       "type": "table",
       "page": 23,
       "caption": "Table 12: Lightweight compact procedural baselines on selected Terminal-Bench-2 tasks. Entries report downstream success for Raw, short-plan, test-first, Workflow Memory, and Skill conditions over 26 tasks with five trials per task.",
@@ -157,7 +157,7 @@
     },
     {
       "id": "img-018",
-      "file": "done/unpublished/Demystifying-Agent-Skills/assets/images/picture-018.png",
+      "file": "done/published/Demystifying-Agent-Skills/assets/images/picture-018.png",
       "type": "table",
       "page": 23,
       "caption": "Table 13: Matched success and token-cost comparison. Entries are computed on the 83-task intersection with equal task weighting. Token counts are per-task averages reported in thousands (K); “pp” denotes percentage points.",
@@ -166,7 +166,7 @@
     },
     {
       "id": "img-019",
-      "file": "done/unpublished/Demystifying-Agent-Skills/assets/images/picture-019.png",
+      "file": "done/published/Demystifying-Agent-Skills/assets/images/picture-019.png",
       "type": "table",
       "page": 27,
       "caption": "Table 14: Complete Arm 1 embedding-retrieval results on SkillsBench. Entries report ranking metrics from Qwen3-Embedding-0.6B using task–skill-description similarity. Top-5 is omitted for k = 5 because it covers the full candidate pool.",
@@ -175,7 +175,7 @@
     },
     {
       "id": "img-020",
-      "file": "done/unpublished/Demystifying-Agent-Skills/assets/images/picture-020.png",
+      "file": "done/published/Demystifying-Agent-Skills/assets/images/picture-020.png",
       "type": "table",
       "page": 28,
       "caption": "Table 15: Complete Arm 2 and Arm 3 retrieval results on SkillsBench. Rows correspond to agent–model, distractor regime, and pool size. Arm 2 reports explicit-selection precision, recall, and F1; Arm 3 reports parsed actual-use precision, recall, F1, and downstream success. Dashes indicate excluded entries.",
@@ -185,7 +185,7 @@
     },
     {
       "id": "img-021",
-      "file": "done/unpublished/Demystifying-Agent-Skills/assets/images/picture-021.png",
+      "file": "done/published/Demystifying-Agent-Skills/assets/images/picture-021.png",
       "type": "table",
       "page": 28,
       "caption": "Table 16: Complete numerical results for the outcome-annotation ablation. Entries report downstream success for skills constructed under the indicated trajectory mixture. normal exposes source-trajectory outcomes during construction; no-hint withholds them. Terminal-Bench-Pro entries use 130 trials per condition, with missing or infrastructure-error trials counted as failures.",
