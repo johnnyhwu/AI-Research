@@ -1,13 +1,16 @@
-# Figure/Table Reference Convention + `figure-map` Schema
+# Visuals: Embedding, Captions and Numbering
 
 The authoritative contract for how `article.md` embeds and describes visuals
 for the downstream publisher (`johnnyhwu.github.io`).
 
 The Writer never knows final Hugo image paths and must **never** embed a parser
 filename like `picture-003.png`. The body references a paper visual by its
-manifest `id`; a single trailing `figure-map` JSON block gives the publisher
-everything needed to join and verify the asset. Conceptual SVGs are the one
-exception: they are referenced by path and stay out of `figure-map`.
+manifest `id`, which the publisher looks up in `assets/image-manifest.json`.
+Conceptual SVGs are the one exception: they are referenced by path.
+
+Articles written before the `figure-map` contract was retired still end with a
+```` ```figure-map ```` JSON block. Nothing reads it. Don't add one, and delete
+it from any older article you revise.
 
 ## 1. Embedding Visuals in the Body
 
@@ -37,7 +40,6 @@ exception: they are referenced by path and stay out of `figure-map`.
 - The caption joins the same `圖 N` sequence. Its source note says the diagram
   is this article's own (`本文…繪製的概念圖`), so nobody takes it for a paper
   figure.
-- **No `figure-map` entry.**
 
 ### Visual Integration Rules (No Drop-and-Move-On)
 
@@ -64,8 +66,7 @@ or embedded as a manifest image:
 ```
 
 - **When notes give the complete table numbers**: prefer a clean Markdown table
-  (searchable, copyable, crisp on mobile) and omit the image. A Markdown table
-  has **no** `figure-map` entry — only `img-NNN` images go in `figure-map`.
+  (searchable, copyable, crisp on mobile) and omit the image.
 - **When notes discuss a large paper table (e.g., 15+ rows across 4 benchmarks)
   and only highlight selected numbers**: you may embed the paper's table image
   (with a `表 N` caption) *and* include a small, Writer-curated comparison
@@ -90,39 +91,10 @@ Everywhere else, refer to embedded visuals by the article's own `圖 N` / `表 N
 `verify_article.py` checks both sequential numbering and stray bare
 `Table N` / `Figure N` in prose.
 
-## 2. Trailing `figure-map` Block
+## 2. Validation
 
-Place a single ```` ```figure-map ```` fenced block at the very end of
-`article.md`, containing a valid JSON array — one entry per referenced `img-NNN`
-id in the body, and no others:
-
-````markdown
-```figure-map
-[
-  {
-    "id": "img-001",
-    "references_manifest_caption": "Figure 3: End-to-end latency vs. batch size across the three schedulers.",
-    "why_used": "支撐說明批次處理為何對這個排程器有幫助的段落。",
-    "agent_match_hint": "一張延遲對批次大小的折線圖，圖中有三條線。"
-  }
-]
-```
-````
-
-- **`id`**: exact manifest `id` matching the body `src`. Never invent or
-  renumber.
-- **`references_manifest_caption`**: **verbatim, untranslated** copy of the
-  manifest's `caption` field for that `id` (normally English), so the publisher can
-  verify the join even if ids drift.
-- **`why_used`**: Traditional Chinese note explaining why this visual was
-  included in the article.
-- **`agent_match_hint`**: concise Traditional Chinese visual description for
-  fallback disambiguation.
-
-In `NO-MANIFEST` and synthesis articles the array is empty.
-
-## 3. Validation
-
-`verify_article.py` enforces 1-to-1 correspondence between body
-`![...](img-NNN)` references, `figure-map` entries, and `image-manifest.json`
-ids + verbatim captions, and that every referenced SVG file exists.
+With `--manifest`, `verify_article.py` checks that every `img-NNN` in the body
+exists in `image-manifest.json` and that the `Figure M` / `Table M` in its
+source note matches the manifest's caption, so a wrong or shifted id fails. It
+also rejects any other image source (such as a `picture-NNN.png` path) and
+checks that every referenced SVG file exists.

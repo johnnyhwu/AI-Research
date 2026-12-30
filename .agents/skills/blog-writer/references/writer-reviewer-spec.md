@@ -48,7 +48,7 @@ engineering essay:**
   8. **Reusable Engineering Takeaways** *(when present in notes)* — Principles
      that transfer beyond this paper.
   9. `## 結論` — Short, punchy synthesis (bullets or 1–2 short paragraphs).
-     Always the final `##` section before `figure-map`.
+     Always the final `##` section.
 
 ## 2. The Four-Beat Teaching Rhythm
 
@@ -92,7 +92,7 @@ four beats instead of dumping a terse formula or bullet list:
 ## 4. Visuals and Provenance
 
 - Every embedded figure or table must earn its place at the exact paragraph it
-  supports. How to set it up, unpack it and caption it: `figure-map-schema.md`
+  supports. How to set it up, unpack it and caption it: `visuals.md`
   §1.
 - Never upgrade an author inference to a paper fact, never turn a paper's "may"
   into certainty, and never disguise a made-up example as paper data. How to

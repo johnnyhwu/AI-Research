@@ -13,7 +13,7 @@ the only home of its topic:
 |---|---|---|
 | `references/writer-reviewer-spec.md` | Stage 0 | narrative spine, four-beat teaching rhythm, completeness |
 | `references/writing-style.md` | Stage 1 | Taiwanese voice, terminology, provenance phrasing, LaTeX |
-| `references/figure-map-schema.md` | Stage 1 | embedding visuals, captions, numbering, the `figure-map` block |
+| `references/visuals.md` | Stage 1 | embedding visuals, captions, numbering |
 | `references/reviewer-prompts.md` | Stage 3 | exact reviewer prompts |
 
 ## Core Mission
@@ -45,9 +45,7 @@ end. Dissolve them into the narrative at the moment the reader needs them.
    remembered details from `dump_blocks.py` or visual-check logs into prose,
    alt text, or captions.
 2. **Traditional Chinese, Taiwan usage (台灣繁體中文)** throughout: headings,
-   prose, alt text, and visible captions. The sole exception is each
-   `figure-map` entry's `references_manifest_caption`, copied verbatim from the
-   manifest.
+   prose, alt text, and visible captions.
 3. **Human Taiwanese engineer voice** (`references/writing-style.md`): write
    directly in Chinese, never translate from an English draft.
 4. **Zero prior knowledge assumed.** Explain terms, metrics, and mechanisms
@@ -72,11 +70,11 @@ fields in Rule 1, plus `source_pdf`).
 **A PDF but no manifest:** stop and run Step 1 (`pdf-figure-table-parser`) in a
 dedicated subagent first.
 
-| Mode | When | Line 1 of `article.md` | `figure-map` |
+| Mode | When | Line 1 of `article.md` | `img-NNN` images |
 |---|---|---|---|
-| Standard | a manifest with usable entries | the `# ` title | one entry per embedded `img-NNN` |
-| `NO-MANIFEST` | no PDF, or Step 1 extracted nothing usable | the `NO-MANIFEST` comment | empty |
-| Synthesis | `wiki-sources.md` exists | the `SYNTHESIS-ARTICLE` comment | empty |
+| Standard | a manifest with usable entries | the `# ` title | yes |
+| `NO-MANIFEST` | no PDF, or Step 1 extracted nothing usable | the `NO-MANIFEST` comment | none |
+| Synthesis | `wiki-sources.md` exists | the `SYNTHESIS-ARTICLE` comment | none |
 
 The comments are matched literally, so copy them exactly:
 
@@ -85,7 +83,6 @@ The comments are matched literally, so copy them exactly:
 <!-- SYNTHESIS-ARTICLE: no PDF figures; generated from concept-wiki synthesis -->
 ```
 
-An empty `figure-map` is still written out, as ```` ```figure-map\n[]\n``` ````.
 In both non-standard modes, run the scripts without `--manifest`.
 
 ### `NO-MANIFEST` mode
@@ -112,7 +109,7 @@ When the notes are a standalone `.html` study note:
    embedded diagrams.
 3. **Converge the diagrams (圖表合流).** Conceptual SVGs explain *how the method
    works*; the paper's own figures, embedded by manifest id under Rule 6, carry
-   the *empirical evidence*. Syntax for both: `references/figure-map-schema.md`
+   the *empirical evidence*. Syntax for both: `references/visuals.md`
    §1.
 
 ### Synthesis mode (`wiki-sources.md` + `notes.md`)
@@ -159,9 +156,9 @@ Read the entire notes file, the manifest's text fields, and
 ### Stage 1: Narrative-First Exhaustive Drafting
 
 Write the full draft to the standard of the spec, the voice guide and the
-figure schema. Every non-trivial mechanism gets the four-beat rhythm (spec §2),
+visuals guide. Every non-trivial mechanism gets the four-beat rhythm (spec §2),
 every concept has one home (spec §3), and every visual is set up and unpacked
-(figure schema §1).
+(`visuals.md` §1).
 
 **Verify derived arithmetic**: whenever the notes compute a derived number
 (difference, ratio, percentage, total, or unit conversion) from raw numbers in
@@ -252,7 +249,7 @@ buckets".
 - `article.md` passed both reviewers (or reached the round limit) and meets both
   bars in "Core Mission".
 - Every body image is either a manifest `id` the notes mention or an existing
-  `assets/diagrams/*.svg`; the first line and `figure-map` match the mode; and
+  `assets/diagrams/*.svg`; the first line matches the mode; and
   `verify_article.py` passes cleanly.
 - The topic sits in `done/unpublished/<TopicDir>/`, its manifest (if any) passes
   `verify_manifest.py`, and the PR is opened per `AGENTS.md`, "Finishing a

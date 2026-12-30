@@ -15,7 +15,7 @@ Diffs two versions of article.md paragraph by paragraph and writes, in order:
      paragraphs (`- `), the added paragraphs (`+ `), the paragraph after;
   5. verify_article.py output and, with --notes, coverage_check.py output.
 
-The trailing figure-map block is left out of the diff.
+Older articles' trailing figure-map block (a retired contract) is left out of the diff.
 
 Usage:
     python make_delta.py <old_article.md> <new_article.md> --out <delta.md>

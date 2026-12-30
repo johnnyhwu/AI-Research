@@ -123,8 +123,10 @@ clone is the first entry of `git worktree list`.)
 
 Use the bucket it is *currently* in for every path you pass to the parser, and
 leave the topic there. The rebuild overwrites the manifest, and ids can shift,
-so re-run `verify_article.py --manifest` as well (it compares captions
-verbatim, which exposes a shifted id) and fix every mismatch.
+so re-run `verify_article.py --manifest` as well (it matches the paper's
+Figure/Table number in each caption's source note against the manifest, which
+exposes a shifted id) and fix every mismatch. An embedded image whose source
+note has no number isn't covered: compare its manifest caption by hand.
 
 ## What to do when the user says...
 
@@ -145,8 +147,9 @@ manages, is the only environment: never install globally or build another.
 This repo has no unit tests or CI. The gates are `verify_manifest.py` (Step 1,
 in the parser skill's `scripts/`) and `verify_article.py` (Step 2, in
 `blog-writer`'s `scripts/`). When you change a script, also run both over the
-`done/` topics before and after the change and compare: a few old published
-topics already fail, so look for *new* failures. Those gates only read committed
+`done/` topics before and after the change and compare: every topic exits 0,
+but older ones still print `verify_article.py` warnings, so look for *new*
+ones. Those gates only read committed
 output, so after changing an extraction script also re-parse a sample paper to
 a scratch folder with the old and new code and compare the manifests.
 

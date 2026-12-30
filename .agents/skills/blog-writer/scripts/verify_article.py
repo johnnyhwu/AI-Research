@@ -4,20 +4,16 @@ Quality-check an article.md produced by the blog-writer skill. Pure text/JSON
 inspection -- never opens any image, and doesn't need the source PDF either.
 
 Checks:
-  - the trailing ```figure-map``` fenced block is valid JSON
-  - every id in figure-map is referenced in the body (![...](img-NNN)) and
-    vice versa -- no orphans in either direction
-  - every figure-map entry has the required keys
-  - if --manifest is given: every referenced id actually exists in the
-    manifest, and references_manifest_caption matches the manifest's own
-    caption verbatim
+  - every image source is a manifest id (img-NNN) or an assets/diagrams/*.svg
+  - if --manifest is given: every referenced id exists in the manifest, and
+    the "Figure N" / "Table N" in the caption's source note matches the
+    manifest's own caption (this is what exposes shifted ids)
   - no Hugo-style {{< ... >}} / {{% ... %}} shortcode syntax anywhere
   - the NO-MANIFEST or SYNTHESIS-ARTICLE first line, if present, is used
-    consistently (empty figure-map, no img- references in the body)
+    consistently (no img- references in the body)
   - every referenced assets/diagrams/*.svg exists
   - a "## 前言" heading exists (should be the first ## section, right after
-    the title) and a "## 結論" heading exists (should be the last ## section
-    before the figure-map block)
+    the title) and a "## 結論" heading exists (should be the last ## section)
   - exactly one top-level "# " heading in the whole file (the title) -- a
     second one usually means a tangential/independent theme got promoted to
     H1 instead of nested as ## with its own sub-topics as ###
@@ -36,6 +32,9 @@ Checks:
   - if --manifest names a source PDF: a `**來源**：` line with a link to the paper sits right under the title
     (without it the published post has no link to the paper it walks through)
 
+Older articles end with a ```figure-map``` JSON block, a retired contract. It is
+cut off before any check runs; don't add one to new articles.
+
 Usage:
     python verify_article.py path/to/article.md [--manifest path/to/image-manifest.json]
 
@@ -50,14 +49,19 @@ import sys
 from pathlib import Path
 
 IMG_REF_RE = re.compile(r"!\[[^\]]*\]\((img-[0-9]+)\)")
+IMG_ANY_RE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)[^)]*\)")
+IMG_ID_RE = re.compile(r"img-[0-9]+")
+SVG_PATH_RE = re.compile(r"assets/diagrams/[^)]+\.svg")
+# An embedded image plus the paper label in the source note of its caption line.
+SOURCE_NOTE_RE = re.compile(r"!\[[^\]]*\]\((img-[0-9]+)\)\n\*[^\n]*來源：原始論文\s*(Figure|Table)\s*(\w+)")
+MANIFEST_LABEL_RE = re.compile(r"\s*(Fig(?:ure)?|Table)\.?\s*(\w+)", re.IGNORECASE)
 SVG_REF_RE = re.compile(r"!\[[^\]]*\]\((assets/diagrams/[^)]+\.svg)\)")
 H1_HEADING_RE = re.compile(r"^#\s+(.*)$", re.MULTILINE)
 H2_HEADING_RE = re.compile(r"^##\s+(.*)$", re.MULTILINE)
 HUGO_SHORTCODE_RE = re.compile(r"\{\{[%<].*?[%>]\}\}", re.DOTALL)
-FIGURE_MAP_RE = re.compile(r"```figure-map\s*\n(.*?)\n```", re.DOTALL)
+LEGACY_FIGURE_MAP = "```figure-map"
 NO_MANIFEST_LINE = "<!-- NO-MANIFEST: figures referenced descriptively; Step 3 must match manually -->"
 SYNTHESIS_ARTICLE_LINE = "<!-- SYNTHESIS-ARTICLE: no PDF figures; generated from concept-wiki synthesis -->"
-REQUIRED_KEYS = {"id", "references_manifest_caption", "why_used", "agent_match_hint"}
 CJK_RE = re.compile(r"[一-鿿]")
 VISIBLE_CHAR_RE = re.compile(r"\S")
 
@@ -142,7 +146,7 @@ def check_figure_labels(body, warnings):
         if nums != list(range(1, len(nums) + 1)):
             warnings.append(
                 f"{label} captions are numbered {nums}, expected 1..{len(nums)} in article "
-                "order (figure-map-schema.md, \"Numbering\")."
+                "order (visuals.md, \"Numbering\")."
             )
     prose = CODE_FENCE_RE.sub(" ", body)
     prose = INLINE_CODE_RE.sub(" ", prose)
@@ -251,6 +255,19 @@ def load_manifest_ids_and_captions(path):
     return {img["id"]: img.get("caption") for img in manifest.get("images", [])}
 
 
+def check_manifest_refs(text, manifest_captions, errors):
+    """Every img-NNN exists, and its source note names the same paper Figure/Table as the manifest."""
+    for eid in sorted(set(IMG_REF_RE.findall(text)) - set(manifest_captions)):
+        errors.append(f"{eid} does not exist in the manifest -- never invent an id.")
+    for eid, kind, num in SOURCE_NOTE_RE.findall(text):
+        m = MANIFEST_LABEL_RE.match(manifest_captions.get(eid) or "")
+        if m and (m.group(1)[0].lower(), m.group(2)) != (kind[0].lower(), num):
+            errors.append(
+                f"{eid}: the caption's source note says {kind} {num}, but the manifest caption is "
+                f"{m.group(0).strip()!r} -- wrong id, or ids shifted after a re-parse."
+            )
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("article", help="Path to article.md")
@@ -258,7 +275,7 @@ def main():
     args = ap.parse_args()
 
     with open(args.article, encoding="utf-8") as f:
-        text = f.read()
+        text = f.read().split(LEGACY_FIGURE_MAP)[0]
 
     errors = []
     warnings = []
@@ -271,73 +288,26 @@ def main():
         if not (article_dir / svg_rel).is_file():
             errors.append(f"Body references missing SVG diagram: {svg_rel}")
 
-    fm_match = FIGURE_MAP_RE.search(text)
-    if not fm_match:
-        errors.append("No ```figure-map``` fenced block found (or it isn't the last thing in the file).")
-        figure_map = []
-    else:
-        try:
-            figure_map = json.loads(fm_match.group(1))
-        except json.JSONDecodeError as e:
-            errors.append(f"figure-map block is not valid JSON: {e}")
-            figure_map = []
-        if not isinstance(figure_map, list):
-            errors.append("figure-map block must be a JSON array.")
-            figure_map = []
+    bad_refs = sorted({src for src in IMG_ANY_RE.findall(CODE_FENCE_RE.sub(" ", text))
+                       if not IMG_ID_RE.fullmatch(src) and not SVG_PATH_RE.fullmatch(src)})
+    if bad_refs:
+        errors.append(
+            f"Image source(s) that are neither a manifest id (img-NNN) nor assets/diagrams/*.svg: {bad_refs}"
+        )
 
-    fm_ids = set()
-    for i, entry in enumerate(figure_map):
-        if not isinstance(entry, dict):
-            errors.append(f"figure-map[{i}] is not a JSON object.")
-            continue
-        missing = REQUIRED_KEYS - set(entry.keys())
-        if missing:
-            errors.append(f"figure-map[{i}] (id={entry.get('id', '?')}) missing keys: {missing}")
-        eid = entry.get("id")
-        if eid:
-            if eid in fm_ids:
-                errors.append(f"duplicate id in figure-map: {eid}")
-            fm_ids.add(eid)
-
-    if no_manifest_mode:
-        if fm_ids or body_ids:
-            errors.append(
-                "File starts with the NO-MANIFEST comment, but figure-map/body still reference "
-                f"manifest ids (figure-map: {fm_ids or 'none'}, body: {body_ids or 'none'}). "
-                "NO-MANIFEST articles must reference figures descriptively in prose only, with an "
-                "empty figure-map."
-            )
-    else:
-        orphan_body = body_ids - fm_ids
-        orphan_fm = fm_ids - body_ids
-        if orphan_body:
-            errors.append(f"Body references ids missing from figure-map: {sorted(orphan_body)}")
-        if orphan_fm:
-            errors.append(f"figure-map has ids never referenced in the body: {sorted(orphan_fm)}")
+    if no_manifest_mode and body_ids:
+        errors.append(
+            f"First line declares NO-MANIFEST or SYNTHESIS-ARTICLE, but the body references manifest ids: {sorted(body_ids)}. "
+            "These articles describe paper figures in prose only."
+        )
 
     if HUGO_SHORTCODE_RE.search(text):
         errors.append("Found Hugo-style {{< ... >}} / {{% ... %}} shortcode syntax -- that belongs in the downstream Hugo repo, not here.")
 
     if args.manifest:
-        manifest_captions = load_manifest_ids_and_captions(args.manifest)
-        for entry in figure_map:
-            if not isinstance(entry, dict):
-                continue
-            eid = entry.get("id")
-            if eid is None:
-                continue
-            if eid not in manifest_captions:
-                errors.append(f"figure-map id {eid!r} does not exist in the manifest -- never invent an id.")
-                continue
-            manifest_caption = manifest_captions[eid]
-            claimed = entry.get("references_manifest_caption")
-            if manifest_caption is not None and claimed != manifest_caption:
-                errors.append(
-                    f"{eid}: references_manifest_caption doesn't match the manifest's caption verbatim "
-                    "(it must copy the manifest field exactly, untranslated, for the publisher's join to work)."
-                )
-    elif not no_manifest_mode and fm_ids:
-        warnings.append("No --manifest given -- skipped cross-checking figure-map ids/captions against the manifest.")
+        check_manifest_refs(text, load_manifest_ids_and_captions(args.manifest), errors)
+    elif not no_manifest_mode and body_ids:
+        warnings.append("No --manifest given -- skipped cross-checking body image ids against the manifest.")
 
     if args.manifest:
         with open(args.manifest, encoding="utf-8") as f:
@@ -348,10 +318,8 @@ def main():
                             "or build it from an arXiv-style PDF filename (2607.01874v1.pdf); with neither, say so "
                             "in the PR Notes.")
 
-    # Rough CJK-density check on the prose, excluding the figure-map block itself.
-    prose = text[: fm_match.start()] if fm_match else text
     # Headings inside code fences ("# comment" lines) aren't headings.
-    heading_text = CODE_FENCE_RE.sub("", prose)
+    heading_text = CODE_FENCE_RE.sub("", text)
 
     h1_headings = H1_HEADING_RE.findall(heading_text)
     if len(h1_headings) > 1:
@@ -370,16 +338,17 @@ def main():
     if not any("結論" in h for h in headings):
         errors.append("No \"## 結論\" heading found -- the article needs an explicit, concise conclusion section.")
     elif "結論" not in headings[-1]:
-        warnings.append("\"## 結論\" exists but isn't the last ## section -- it should be the final section before figure-map.")
+        warnings.append("\"## 結論\" exists but isn't the last ## section -- it should be the final section.")
 
     check_raw_notation(text, warnings)
     check_half_width_punctuation(text, warnings)
-    check_figure_labels(prose, warnings)
-    check_cross_references(prose, warnings)
-    check_pedagogical_hygiene(prose, warnings)
+    check_figure_labels(text, warnings)
+    check_cross_references(text, warnings)
+    check_pedagogical_hygiene(text, warnings)
 
-    visible = VISIBLE_CHAR_RE.findall(prose)
-    cjk = CJK_RE.findall(prose)
+    # Rough CJK-density check.
+    visible = VISIBLE_CHAR_RE.findall(text)
+    cjk = CJK_RE.findall(text)
     if len(visible) > 200:  # skip the check on trivially short files
         ratio = len(cjk) / len(visible)
         if ratio < 0.3:

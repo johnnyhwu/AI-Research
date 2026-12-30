@@ -37,15 +37,6 @@
       "caption": "兩個 Processor 分別處理各自的元素，並將結果寄給另外一個 Processor [source: Parallel Programming Course from NYCU]",
       "nearby_text": "上圖呈現 2 個 Processor 執行任務時的虛擬碼。2 個 Processor 分別運算自己負責的元素，並存於 xlocal 中，再將 xlocal 寄 (send) 給另外一個 Processor，並接收 (receive) 對方的結果。",
       "parser_confidence": "high"
-    },
-    {
-      "id": "img-005",
-      "file": "done/published/Parallel-Programming-Distributed-Memory-Model/assets/images/distributed-memory-model-example-2.jpg",
-      "type": "figure",
-      "page": null,
-      "caption": "兩個 Processor 不要同時 Send 與 Receive 解決可能發生的 Deadlock [source: Parallel Programming Course from NYCU]",
-      "nearby_text": "解決上述 Deadlock 最簡單的方式，即是確保兩個 Processor 不要同時傳送 (send) 訊息。因此，上圖將 Processor 2 的 send 與 receive 順序對調。",
-      "parser_confidence": "high"
     }
   ]
 }
