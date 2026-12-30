@@ -1,5 +1,9 @@
 # Adaptive Chunking：讓 RAG 系統學會「因材施教」的切分策略
 
+**來源**：[Adaptive Chunking（arXiv:2603.25333）](https://arxiv.org/abs/2603.25333)
+
+## 前言
+
 做過 RAG（Retrieval-Augmented Generation）系統的人大概都有類似的經驗：花了大把時間換更貴的 Embedding 模型、調 Prompt、甚至上了 Rerank，結果系統還是常常答非所問。
 
 問題往往不在後段的檢索或生成，而是在最前面、最容易被輕忽的一步——把文件切成一塊一塊的 chunk，寫進向量資料庫。
@@ -51,7 +55,7 @@
 - **Few-shot 範例**：示範「輸入文本 → 期望 Regex」的對應，穩定模型的推理邏輯。
 
 ![LLM 輔助的正則表達式切分管線與 Prompt 設計：左邊是從抽樣文本、產生 Prompt 到套用 Regex 切分的流程，右邊是實際的 Prompt 內容。](img-009)
-*圖：LLM Regex splitter 的執行流程。系統只讓 LLM 看一小段樣本文字，產生規則，再用原生 Regex 引擎切分全文，兼顧了 LLM 的理解力與程式執行的效率。（來源：原始論文 Figure 3）*
+*圖 1 — LLM Regex splitter 的執行流程。系統只讓 LLM 看一小段樣本文字，產生規則，再用原生 Regex 引擎切分全文，兼顧了 LLM 的理解力與程式執行的效率。（來源：原始論文 Figure 3。）*
 
 ### 演算法二：Split-then-Merge Recursive Splitter
 
@@ -73,10 +77,12 @@
 這個演算法在合併過程中，一旦加入下一個片段會超過上限，就開啟新的 chunk，並啟動「回溯」機制——新 chunk 會複製上一個 chunk 結尾的「完整結構碎片」（比如一個完整句子）當開頭，讓重疊是以語意單元、而不是字元數為基準。
 
 ![兩階段的 split-then-merge 流程圖：文字先依分隔符優先順序遞迴切到極細，再由上而下貪婪合併，超過上限時以回溯方式帶入上一段結尾的完整片段作為重疊。](img-011)
-*圖：Split-then-Merge 遞迴切分管線。先打碎、再合併、必要時回溯重疊，兩階段設計解決了傳統 Top-Down 遞迴容易產生碎片的問題。（來源：原始論文 Figure 5）*
+*圖 2 — Split-then-Merge 遞迴切分管線。先打碎、再合併、必要時回溯重疊，兩階段設計解決了傳統 Top-Down 遞迴容易產生碎片的問題。（來源：原始論文 Figure 5。）*
+
+圖 2 的第一階段要從哪裡下刀，取決於一份事先排好的分隔符清單，排在越前面的越先被拿來切：
 
 ![分隔符優先順序表，由高到低排列，包含 Markdown 各級標題對應的正則表達式。](img-010)
-*圖：切分時使用的分隔符優先順序清單。演算法會優先處理 Markdown 的各級標題（例如一級標題對應的正則規則），確保同一個標題底下的內文能在合併階段優先被組合在一起。（來源：原始論文 Figure 4）*
+*圖 3 — 切分時使用的分隔符優先順序清單。演算法會優先處理 Markdown 的各級標題（例如一級標題對應的正則規則），確保同一個標題底下的內文能在合併階段優先被組合在一起。（來源：原始論文 Figure 4。）*
 
 兩種遞迴切分法的差異，整理起來大概是這樣：
 
@@ -107,10 +113,12 @@ Embedding 模型被迫把這些龐雜概念壓進同一個向量時，關鍵語�
 而且極端值幾乎被徹底消滅：後處理前，不少傳統基準方法會產出僅 0 到 4 個 token 的廢棄碎片，後處理後所有方法的最小長度都被穩定拉到 69 到 104 tokens 的健康範圍。
 
 ![各切分方法的 chunk 尺寸統計與執行時間對照表。](img-002)
-*圖：各切分方法的 chunk 尺寸與執行時間統計。標有十字記號（†）的是未經後處理的傳統方法，可以看到它們的最小長度欄位經常出現 0 到 4 個 token 這種無意義碎片。（來源：原始論文 Table 2）*
+*表 1 — 各切分方法的 chunk 尺寸與執行時間統計。標有十字記號（†）的是未經後處理的傳統方法，可以看到它們的最小長度欄位經常出現 0 到 4 個 token 這種無意義碎片。（來源：原始論文 Table 2。）*
+
+表 1 看的是 chunk 的長度分佈，表 2 則直接比較後處理前後，各方法有多少比例的 chunk 落在合規範圍內：
 
 ![後處理管線對尺寸合規性（SC）的具體提升幅度對照表。](img-012)
-*圖：後處理前後的尺寸合規性（SC）對照。LLM Regex 與語意切分器原本的合規率只有約 58% 與 48%，經過「過大重切」加「極小合併」雙管齊下後，兩者都飆升到 99% 以上。（來源：原始論文 Table 7 相關數據）*
+*表 2 — 後處理前後的尺寸合規性（SC）對照。LLM Regex 與語意切分器原本的合規率只有約 58% 與 48%，經過「過大重切」加「極小合併」雙管齊下後，兩者都飆升到 99% 以上。（來源：原始論文 Table 7。）*
 
 ## 核心創新：不用真的跑 RAG 也能打分的五個指標
 
@@ -188,7 +196,7 @@ BI 要保護的是表格、圖說、段落這類「天然結構」不被硬性�
 這套機制在實際 33 份跨領域文件庫上的表現，直接證實了「單一策略」注定行不通。
 
 ![四種候選切分方法在整個文件庫中被選中的比例分佈。](img-006)
-*圖：Adaptive 框架在異質文件庫中的演算法選中比例。頁面切分被選中 48%，遞迴切分（s=1100）被選中 42%，LLM Regex 和小尺寸遞迴合計只占 9%（四者相加因四捨五入略低於 100%）。沒有任何一種切法能壟斷所有文件類型——這份分佈本身，就是對「單一最佳切分法」最直接的反駁。（來源：原始論文 Table 4）*
+*表 3 — Adaptive 框架在異質文件庫中的演算法選中比例。頁面切分被選中 48%，遞迴切分（s=1100）被選中 42%，LLM Regex 和小尺寸遞迴合計只佔 9%（四者相加因四捨五入略低於 100%）。沒有任何一種切法能壟斷所有文件類型——這份分佈本身，就是對「單一最佳切分法」最直接的反駁。（來源：原始論文 Table 4。）*
 
 這裡有個挺有意思的細節：遞迴切分（s=1100）單獨拿出來看，平均內在分數其實是所有方法裡最高的，但系統實際運作時，頁面切分反而在將近一半的文件上勝出。
 
@@ -209,14 +217,14 @@ BI 要保護的是表格、圖說、段落這類「天然結構」不被硬性�
 前面講了一堆內在指標，但工程師真正關心的問題是：分數高的 chunk，真的能換來更準的答案嗎？為了驗證這件事，作者設計了一組控制變因實驗——檢索器（Hybrid Search）、重排器、生成模型（GPT-4.1）全部固定不變，唯一改變的是寫入向量庫時用的切分策略。
 
 ![Adaptive Chunking 與其他基準方法在檢索完整性、答案正確性等下游指標上的對照表。](img-007)
-*圖：下游 RAG 效能對照。Adaptive Chunking 篩選出的高分 chunk，在檢索完整性（Retrieval Completeness）上達到 67.68%，比常見的 LangChain 遞迴基準（58.08%）高出 9.6 個百分點；答案正確性（G-Eval）則達到 78.01%，比基準高 7.9 個百分點。在總共 99 題測試中，Adaptive 方法答對了 65 題，基準方法只答對 49 題。（來源：原始論文 Table 5）*
+*表 4 — 下游 RAG 效能對照。Adaptive Chunking 篩選出的高分 chunk，在檢索完整性（Retrieval Completeness）上達到 67.68%，比常見的 LangChain 遞迴基準（58.08%）高出 9.6 個百分點；答案正確性（G-Eval）則達到 78.01%，比基準高 7.9 個百分點。在總共 99 題測試中，Adaptive 方法答對了 65 題，基準方法只答對 49 題。（來源：原始論文 Table 5。）*
 
 這組數據算是內在指標有效性的鐵證：分數高的切分結果，確實能實打實轉化成更好的下游答案品質。
 
 不過，想靠單一參數就同時把五個指標都拉滿，現實中做不到。作者算了指標兩兩之間的斯皮爾曼相關係數，結果普遍落在弱相關到中度相關之間（介於 -0.44 到 0.31），說明這五個指標各自捕捉了切分品質的不同面向，彼此互補而不是重複計算同一件事。
 
 ![五個內在指標兩兩之間的斯皮爾曼相關係數矩陣。](img-003)
-*圖：內在指標之間的相關係數矩陣。ICC 跟 DCC 呈現顯著負相關（ρ = -0.44），ICC 跟 BI 也呈負相關（ρ = -0.34）。（來源：原始論文 Figure 1）*
+*圖 4 — 內在指標之間的相關係數矩陣。ICC 跟 DCC 呈現顯著負相關（ρ = -0.44），ICC 跟 BI 也呈負相關（ρ = -0.34）。（來源：原始論文 Figure 1。）*
 
 這兩組負相關背後其實都有物理上的道理：
 
@@ -253,55 +261,8 @@ BI 要保護的是表格、圖說、段落這類「天然結構」不被硬性�
 - **權重分配仍是粗略的算術平均**：目前五個指標是用最簡單的 1:1:1:1:1 算術平均，但不同應用場景對指標的敏感度顯然不一樣——重視精準數據的金融場景可能更在意 Block Integrity，重視流暢問答的客服場景可能更依賴 DCC。怎麼自動學出適合場景的權重分配，還是留待未來研究的問題。
 - **多語言支援受限**：RC 指標高度依賴 Maverick 這個共指解析模型，而它目前只支援英文。如果要把這套框架搬到中文或其他語言的 RAG 系統上，得先找到並驗證對應語言的共指解析工具，這會增加不少工程複雜度。
 
-```figure-map
-[
-  {
-    "id": "img-009",
-    "references_manifest_caption": "Figure 3: LLM Regex splitter pipeline. From markdown input and a token budget, the system builds a context-aware prompt, obtains a delimiter regex from the LLM, and applies it to split the document into chunks.",
-    "why_used": "支撐説明 LLM-guided Regex Splitter 如何結合 LLM 的規則歸納與 Regex 執行效率的段落。",
-    "agent_match_hint": "一張流程圖,左側是從樣本文字產生 Prompt 到套用 Regex 切分的步驟,右側附有實際 Prompt 內容。"
-  },
-  {
-    "id": "img-011",
-    "references_manifest_caption": "Figure 5: Split–then–merge recursive splitter pipeline. Text is recursively split following a priority list of separators until each piece is ≤chunk size, then merged forward into chunks; when the next piece would exceed chunk size, a new chunk starts with up to chunk overlap tokens of backtracked overlap.",
-    "why_used": "支撐説明 Split-then-Merge 演算法兩階段(打碎、合併)加回溯重疊機制的段落。",
-    "agent_match_hint": "兩階段流程圖,展示文字先被切到極細,再由上而下貪婪合併,並在超過上限時以回溯方式帶入重疊片段。"
-  },
-  {
-    "id": "img-010",
-    "references_manifest_caption": "Figure 4: Regex separators list for recursive splitters, adapted to our Markdown parser outputs. The list is sorted from highest to lowest priority.",
-    "why_used": "支撐説明分隔符優先順序如何讓演算法優先辨識 Markdown 標題,提升結構感知力的段落。",
-    "agent_match_hint": "一份由高到低排序的分隔符清單表格,包含 Markdown 各級標題對應的正則表達式。"
-  },
-  {
-    "id": "img-002",
-    "references_manifest_caption": "Table 2: Chunk sizes in tokens (OpenAI’s o200k_base) and runtime statistics. Chunking methods marked with ∗are included in the Adaptive Chunking results. Those marked with † were not post-processed; ** was computed considering asynchronous API calls.",
-    "why_used": "支撐説明後處理前,傳統方法容易產生極小碎片的段落。",
-    "agent_match_hint": "一張表格,列出各切分方法的 chunk 尺寸統計(含最小值、最大值)與執行時間,部分列標有十字記號。"
-  },
-  {
-    "id": "img-012",
-    "references_manifest_caption": "Table 7 reports the detailed effect of our two-stage post-processing pipeline on Size Compliance (SC) and overall mean chunking scores. The pipeline consists of: (1) oversized re-split, applied only to chunks exceeding 1100 tokens, and (2) tiny-chunk merge, applied only to chunks smaller than 100 tokens, with a maximum merged size of 1150 tokens. The “–” symbol indicates that a particular step was not required for that method (e.g., our recursive splitters with s = 1100 or s = 600 already produce well-sized chunks in the raw output).",
-    "why_used": "支撐説明後處理如何大幅提升 Size Compliance 指標的段落。",
-    "agent_match_hint": "一張表格,對照後處理前後各方法的 Size Compliance 百分比與平均分數變化。"
-  },
-  {
-    "id": "img-006",
-    "references_manifest_caption": "Table 4: Results for chunking method selection in the Adaptive Chunking method with respect to the entire document corpus. Other chunking methods were not selected and omitted here.",
-    "why_used": "支撐説明沒有任何單一切分方法能壟斷所有文件類型的段落。",
-    "agent_match_hint": "一張表格或長條圖,顯示四種候選切分方法各自被系統選中的文件比例。"
-  },
-  {
-    "id": "img-007",
-    "references_manifest_caption": "Table 5: RAG performance results (% mean) evaluated using OpenAI’s GPT-4.1 (temperature = 0) as the LLM judge. Retrieval Completeness is evaluated for all queries, while Answer Correctness skips queries where the model decided not to provide an answer (insufficient context). Highest scores per column are marked in bold; “LC\" means LangChain. Retrieval Completeness differences are statistically significant (Wilcoxon signed-rank, p < 0.05).",
-    "why_used": "支撐説明內在指標分數高的切分結果,確實能轉化為更好下游 RAG 表現的段落。",
-    "agent_match_hint": "一張表格,對照不同切分方法在檢索完整性、答案正確性等欄位上的百分比數據。"
-  },
-  {
-    "id": "img-003",
-    "references_manifest_caption": "Figure 1: Spearman correlation (ρ) between chunk- ing metrics, computed using the metric results for each document and chunking method.",
-    "why_used": "支撐説明五個內在指標之間存在互補而非重複關係的段落。",
-    "agent_match_hint": "一張相關係數矩陣圖或熱力圖,顯示五個指標兩兩之間的斯皮爾曼相關係數。"
-  }
-]
-```
+## 結論
+
+Adaptive Chunking 把 chunking 從「全庫套用一種切法」改成「每份文件各自挑切法」：候選方法平行切分，再用 RC、ICC、DCC、BI、SC 五個內在指標打分，最高分的版本才寫入向量資料庫。在固定檢索器與生成模型的實驗裡，這樣選出來的 chunk 讓檢索完整性從 58.08% 提高到 67.68%，99 題中答對的題數從 49 題增加到 65 題。
+
+代價集中在離線建置階段，線上延遲不受影響。目前的限制則是等權重平均還很粗略，RC 指標依賴的共指解析模型也只支援英文，要用在中文語料上，得先補上對應的工具。

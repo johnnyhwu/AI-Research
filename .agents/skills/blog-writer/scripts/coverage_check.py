@@ -87,7 +87,7 @@ def main():
 
     with open(args.article, encoding="utf-8") as f:
         article = unescape(f.read())
-    article = article.split("```figure-map")[0]
+    article = article.split("```figure-map")[0]  # retired block, only in older articles
     art_nums = set(number_tokens(article))
     art_nums |= {re.sub(r"[%×MBK]$", "", n) for n in art_nums}
     art_terms = {t.lower() for t in TERM_RE.findall(article)}

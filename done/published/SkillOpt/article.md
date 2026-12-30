@@ -1,3 +1,9 @@
+# SkillOpt：把 AI Agent 的技能文件當成可訓練的權重來優化，不用碰模型本身
+
+**來源**：[SkillOpt: Executive Strategy for Self-Evolving Agent Skills](https://arxiv.org/abs/2605.23904)（Microsoft）
+
+## 前言
+
 任何一個在凍結、僅能透過 API 呼叫的 LLM 之上做開發的工程師，遲早都會撞上同一堵牆：模型沒辦法針對手上的任務微調，但它預設的行為又不太對。
 
 它寫出的 SQL 忽略了某個 schema 的細節、忘記檢查某個邊界情況，或是選錯了工具——而這種錯誤，它可能已經犯過十次了。
@@ -51,7 +57,7 @@ SkillOpt 整套設計裡最重要的一項工程紀律，就是資料隔離—�
 這條「嚴格大於」的門檻，堵住了迭代式提示詞編輯最常見的失敗模式——一連串各自看起來都很合理的修改，累加起來卻只是增加了雜訊或讓文件膨脹，並沒有真正帶來幫助。
 
 ![SkillOpt 總覽：目標模型帶著目前的技能執行任務，優化器模型把產生的執行軌跡轉換成有界的修改建議，而一道保留的驗證守門機制只會接受能確實提升驗證分數的修改。](img-001)
-*圖 1 —— SkillOpt 總覽。被接受的修改會併入部署用的技能檔案；被拒絕的修改則會變成後續步驟的負面回饋。（來源：原始論文。）*
+*圖 1 — SkillOpt 總覽。被接受的修改會併入部署用的技能檔案；被拒絕的修改則會變成後續步驟的負面回饋。（來源：原始論文 Figure 1。）*
 
 貫穿全文的心智模型——也是讓後面所有設計都能說得通的關鍵——是直接對照經典深度學習優化器的類比：
 
@@ -103,7 +109,7 @@ SkillOpt 整套設計裡最重要的一項工程紀律，就是資料隔離—�
 如果一個來自成功池的修改與一個來自失敗池的修改，鎖定了同一個位置，失敗池的版本會被保留，沒有例外，只有不衝突的成功面修改才能存活到下一個階段。修復壞掉的東西，被視為嚴格高於強化已經運作良好的東西的優先級。
 
 ![SkillOpt 完整的管線：Rollout、Minibatch 反思、階層式合併、在預算限制下排序，以及一道保留的驗證守門機制，並在多個 Epoch 之間疊加一層慢速／元技能更新。](img-002)
-*圖 2 —— SkillOpt 的完整管線，展示一批 Rollout 資料如何流經 Minibatch 反思、合併、在預算限制下的排序，以及在被真正寫入硬碟之前的驗證。（來源：原始論文。）*
+*圖 2 — SkillOpt 的完整管線，展示一批 Rollout 資料如何流經 Minibatch 反思、合併、在預算限制下的排序，以及在被真正寫入硬碟之前的驗證。（來源：原始論文 Figure 2。）*
 
 ## 文字版的學習率：編輯預算
 
@@ -164,7 +170,7 @@ SkillOpt 整套設計裡最重要的一項工程紀律，就是資料隔離—�
 論文的主要結果，是在六個基準測試、多種目標模型規模（從 GPT-5.5 一路到小得多的 Qwen3.5-4B），以及三種執行環境（直接對話、Codex、Claude Code）下進行的主要比較——總共 52 個（模型、基準測試、執行環境）組合。
 
 ![主要結果表：SkillOpt 在全部 52 個測量的（模型、基準測試、執行環境）欄位中都是最佳或並列最佳，且相較於無技能基準線持續有正向提升。](img-003)
-*表 1 —— 在保留測試切分上的主要結果，將 SkillOpt 與無技能基準線以及其他幾個提示詞優化基準方法進行比較。（來源：原始論文。）*
+*表 1 — 在保留測試切分上的主要結果，將 SkillOpt 與無技能基準線以及其他幾個提示詞優化基準方法進行比較。（來源：原始論文 Table 1。）*
 
 SkillOpt 在這 52 個欄位裡，每一個都拿到最佳或並列最佳的成績，全面勝過像 TextGrad、GEPA、EvoSkill 這類基準方法。提升幅度的大小則相當取決於執行環境：
 
@@ -179,7 +185,7 @@ Codex 這個數字，恐怕是三者之中更值得玩味的一個：它暗示�
 這些提升的可信度，不能只看是不是「在測試集上調得特別用力」——更該看最終產物有多便宜、以及實際上只花了多少次修改就達到這樣的成果。
 
 ![六個基準測試的成本與編輯經濟：每個基準測試只接受了 1 到 4 次修改，而每提升一分所需的訓練 token 成本則有相當大的差異。](img-009)
-*表 6 —— GPT-5.5/GPT-5.5 訓練組的成本與編輯經濟，展示最終技能長度、被接受的修改次數，以及每提升一個絕對測試分數所花費的訓練 token 數。（來源：原始論文。）*
+*表 2 — GPT-5.5/GPT-5.5 訓練組的成本與編輯經濟，展示最終技能長度、被接受的修改次數，以及每提升一個絕對測試分數所花費的訓練 token 數。（來源：原始論文 Table 6。）*
 
 在全部六個基準測試中，最終的技能檔案都只需要**一到四次被接受的修改**——驗證守門把絕大多數提出的修改都擋了下來，這正是這種謹慎系統應有的選擇性。然而每提升一分所需的 token 成本，則依任務型態而有極大差異：
 
@@ -193,7 +199,7 @@ Codex 這個數字，恐怕是三者之中更值得玩味的一個：它暗示�
 論文同時也追問：模型學到的東西，究竟是真正通用的，還是只是死背了訓練時見過的那些題目的答案。遷移實驗是支持前者最有力的證據。
 
 ![跨三個軸向的遷移結果：跨模型、跨執行環境，以及跨基準測試。每一個遷移後的欄位，相較於目標自身的無技能基準線，都是正向提升。](img-006)
-*表 4 —— 優化後的技能跨模型規模、跨執行環境、跨基準測試的遷移結果，每一個遷移後的欄位都優於目標自身的無技能基準線。（來源：原始論文。）*
+*表 3 — 優化後的技能跨模型規模、跨執行環境、跨基準測試的遷移結果，每一個遷移後的欄位都優於目標自身的無技能基準線。（來源：原始論文 Table 4。）*
 
 這裡最驚人的單一數字，來自一次跨執行環境的遷移：一份在 Codex 環境裡針對試算表任務訓練出來的技能，在完全沒有進一步優化的情況下，直接丟進 Claude Code 環境測試。三個數字放在一起看最清楚：
 
@@ -208,14 +214,14 @@ Codex 這個數字，恐怕是三者之中更值得玩味的一個：它暗示�
 最後，論文也檢驗了這一切有多依賴一開始就擁有一個前沿等級的優化器模型。
 
 ![優化器強度的影響：即使換成能力較弱、與目標模型相同的優化器，依然能挽回大部分使用更強大前沿優化器所取得的收益。](img-008)
-*表 5 —— 優化器強度的影響，比較強大的前沿優化器（GPT-5.5）與一個和目標模型共用同一個模型的「同型」優化器，其餘整套流程的設定都維持不變。（來源：原始論文。）*
+*表 4 — 優化器強度的影響，比較強大的前沿優化器（GPT-5.5）與一個和目標模型共用同一個模型的「同型」優化器，其餘整套流程的設定都維持不變。（來源：原始論文 Table 5。）*
 
 即使把「教練」降級成跟目標模型一樣（規模小得多）的模型——也就是目標模型自己優化自己——有界更新加上驗證守門這套機制，依然足以挽回相較於前沿等級優化器所取得收益的 56% 到 74%。對於沒有前沿模型預算可以花在離線訓練上的團隊來說，這是一個相當實際的結果：自我教練的效果雖然打了折扣，但遠遠稱不上沒用。
 
 這種選擇性，還可以從另一個角度得到驗證：驗證集挑出來的 checkpoint，是不是真的跟未見過測試集上表現最好的那個 checkpoint 一致。
 
 ![三個基準測試在不同 Epoch checkpoint 下的表現趨勢：訓練 Rollout 分數、驗證集最佳分數，以及測試集分數三條線高度重合。](img-007)
-*圖 3 —— SpreadsheetBench、SearchQA、LiveMath 三個基準測試，隨著訓練 Epoch 推進的表現趨勢。（來源：原始論文。）*
+*圖 3 — SpreadsheetBench、SearchQA、LiveMath 三個基準測試，隨著訓練 Epoch 推進的表現趨勢。（來源：原始論文 Figure 3。）*
 
 在這三個基準測試上，驗證集分數（橘線）的最高點，跟測試集分數（綠線）的最高點高度重合。這在統計上是一個很好的訊號：代表驗證守門機制真正挑出來的，是泛化能力最好的版本，而不是恰好在訓練批次上表現亮眼、但換個題目就現形的過擬合版本。
 
@@ -227,7 +233,7 @@ Codex 這個數字，恐怕是三者之中更值得玩味的一個：它暗示�
 
 但對於開放式、主觀性高的任務（創意寫作、開放式的客服對話），要打造一個好到足以做為守門依據的評分器，老實說可能需要引入 LLM-as-judge 這類機制，而這又把這整套管線原本想避開的成本與雜訊給帶了回來。
 
-這筆經濟帳也是雙面刃。部署成本確實是零——沒有額外的推論、沒有額外的延遲，就只是一份靜態的文字檔——但如上面表 6 所示，即使只訓練一份技能，也需要花上數千萬到上億個訓練 token。
+這筆經濟帳也是雙面刃。部署成本確實是零——沒有額外的推論、沒有額外的延遲，就只是一份靜態的文字檔——但如上面表 2 所示，即使只訓練一份技能，也需要花上數千萬到上億個訓練 token。
 
 這樣的取捨，明顯比較適合**高頻率、結構穩定、犯錯代價高**的正式生產 Agent（例如財務報表自動化、維運腳本執行），而不太適合一次性或低頻的任務，對後者來說，這筆 token 投資大概永遠回不了本。
 
@@ -235,57 +241,10 @@ Codex 這個數字，恐怕是三者之中更值得玩味的一個：它暗示�
 
 如果真的需要擴展到那種規模，自然的下一步，看起來會是把 SkillOpt 跟某種技能庫路由機制結合起來——多份針對不同領域、各自獨立優化的技能檔案，在執行時由一個調度器來選擇，而不是全部擠進同一份檔案裡。
 
-## 總結
+## 結論
 
 SkillOpt 真正在主張的，是一種思維上的轉變：提示詞／技能的迭代，不該是一個黑盒子式的試錯過程，而應該是一套真正的優化管線，擁有深度學習領域早已視為理所當然的那些紀律。
 
 用成批的證據取代單一的軼事、用有界的步伐取代不受約束的重寫、用真正盲測的驗證切分取代憑感覺判斷「這個修改看起來有幫助」，再加上一個較長時程的機制，防止短期的補丁侵蝕掉先前學到的教訓。
 
 這一切都不需要碰模型權重，部署之後也不會多花一分錢——這正是為什麼，任何一個維護著會反覆犯下同一種錯誤的凍結模型 Agent 的團隊，都值得認真看看這套做法。
-
-```figure-map
-[
-  {
-    "id": "img-001",
-    "references_manifest_caption": "Figure 1 Overview of SkillOpt. The target model executes tasks with a current skill, an additional frontier optimizer model converts trajectories into bounded add/delete/replace skill edits, and a held-out gate accepts only edits that improve validation performance. Accepted edits are exported as a reusable skill artifact, while rejected edits become negative feedback for later updates.",
-    "why_used": "在資料隔離／驗證守門機制的說明之後，馬上放上 SkillOpt 整體迴圈的示意圖，讓讀者在文章深入拆解每個階段之前，先有一個視覺化的錨點。",
-    "agent_match_hint": "一張示意圖/總覽圖，畫出目標模型、優化器模型與驗證守門機制排成一個迴圈，並標示出已接受/已拒絕修改的路徑。"
-  },
-  {
-    "id": "img-002",
-    "references_manifest_caption": "Figure 2 Pipeline of SkillOpt. A frozen target model executes a rollout batch with the current skill; an optimizer model performs minibatch reflection over successes and failures, proposes bounded add/delete/replace edits, merges and ranks them under a scheduled edit budget, and accepts the candidate skill only through a held-out validation gate. Across epochs, the slow/meta update retains longer-horizon lessons without changing the target model.",
-    "why_used": "放在編輯預算／排序機制的說明之後，用一張圖總結整個步驟級管線(Rollout -> 反思 -> 合併 -> 排序 -> 守門)，接著文章才轉向討論 Epoch 層級的機制。",
-    "agent_match_hint": "一張更詳細的管線圖，包含多個階段/方塊：Rollout 批次、Minibatch 反思、階層式合併、在預算下排序，以及驗證守門機制，再加上一個 Epoch 層級的慢速/元更新迴圈。"
-  },
-  {
-    "id": "img-003",
-    "references_manifest_caption": "Table 1 Main results on held-out test splits. Scores are percentages; within each model–harness block, bold marks the best measured entry and underlining marks the second-best entry for each benchmark. Blue cells denote SkillOpt, and small green/red subscripts show the absolute change relative to the No skill row of the same model in the same harness. We omit ALFWorld under Codex and Claude Code harnesses because ALFWorld requires persistent embodied-environment interaction. SkillOpt is the best-or-tied entry on every measured cell of the table, with positive gains over the no-skill baseline throughout.",
-    "why_used": "支撐文中報告 SkillOpt 在全部 52 個(模型、基準測試、執行環境)欄位中都是最佳或並列最佳的主要結果段落。",
-    "agent_match_hint": "一張大型的結果矩陣/表格，以模型與執行環境作為列或欄群組，基準測試作為欄位，內容為百分比分數，含粗體/底線標示的儲存格，以及小的彩色上標數字。"
-  },
-  {
-    "id": "img-006",
-    "references_manifest_caption": "Table 4 Transfer of optimized skills across three axes. (a) Cross-model: a skill optimized for the source model is deployed on the target model. (b) Cross-harness: a skill trained inside the source harness is evaluated inside the target harness, all on GPT–5.5. (c) Cross-benchmark: the source benchmark skill is evaluated on the target benchmark across three target models. Baseline is the target’s no-skill score, Direct is the in-domain SkillOpt score, and Transferred applies the source skill without further optimization. Subscripts show the change over the target baseline. The GPT–5.4→GPT–5.4 transferred cells in (a) are marked – because source and target match (i.e. no transfer occurs); we still report the GPT–5.4 baseline and in-domain SkillOpt score (taken from Table 1) in those rows for reference. Every remaining row in (a)–(c) is a positive transfer (no row falls below the target’s no-skill baseline).",
-    "why_used": "支撐文中對跨模型/跨執行環境/跨基準測試遷移實驗的討論，尤其是那個 +59.7 分的跨執行環境結果。",
-    "agent_match_hint": "一張含三個標示為 (a)(b)(c) 子表格的表，分別對應跨模型、跨執行環境、跨基準測試的遷移，每個子表格都有基準線/直接訓練/遷移後的分數欄位。"
-  },
-  {
-    "id": "img-007",
-    "references_manifest_caption": "Figure 3 Performance trends across epoch checkpoints on three benchmarks: (a) SpreadsheetBench, (b) SearchQA, and (c) LiveMath. For each checkpoint, we report the training rollout score, the selection-best score on the validation set, and the final performance on the unseen test set. The results show how skill quality evolves during optimization and whether the checkpoint preferred by validation selection aligns with the checkpoint that yields the best generalization to the test set.",
-    "why_used": "在優化器強度的討論旁引用，作為佐證，說明驗證集選出的 checkpoint 確實對應到真正的測試集泛化能力，而不是對訓練 Rollout 過擬合。",
-    "agent_match_hint": "一張(或三張並列的小)折線圖，橫軸為 epoch/checkpoint，縱軸為分數，圖中有三條線：訓練 Rollout 分數、驗證集最佳分數，以及測試集分數。"
-  },
-  {
-    "id": "img-008",
-    "references_manifest_caption": "Table 5 Effect of optimizer strength. Each (benchmark, target) pair is optimized either by a strong frontier optimizer (GPT–5.5, bolded) or by a target-matched optimizer that shares the target model; everything else in the SkillOpt loop is held fixed. Gains over the target’s no-skill baseline are shown as small green subscripts; the same baseline is used for both optimizer settings within a row. The optimizer runs only during offline training, so the stronger-optimizer column adds zero cost at deployment.",
-    "why_used": "支撐文中討論 SkillOpt 的收益有多少依賴前沿等級的優化器，相對於一個與目標模型同型(自我教練)的優化器。",
-    "agent_match_hint": "一張表格，針對相同的基準測試，比較強大的前沿優化器欄位與同型優化器欄位，附上上標的提升數值。"
-  },
-  {
-    "id": "img-009",
-    "references_manifest_caption": "Table 6 Cost and edit economy of the GPT–5.5 / GPT–5.5 (student / teacher) skill runs. Initial and final best_skill.md lengths are in tokens; Edits is the number of accepted bounded updates; Cost / pt is training tokens per absolute test-point gain. One representative learned rule per benchmark is shown in Figure 4.",
-    "why_used": "支撐文中討論每個基準測試只需要 1 到 4 次修改，以及不同基準測試之間每提升一分所需訓練 token 成本的巨大差異。",
-    "agent_match_hint": "一張表格，每個基準測試各一列，欄位包含初始/最終技能長度(token 數)、被接受的修改次數、總訓練 token 數，以及每提升一個測試分數所花費的成本。"
-  }
-]
-```

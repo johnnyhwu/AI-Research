@@ -15,7 +15,7 @@ ever reads the source PDF or opens any image.
 **Division of labor:**
 - `verify_article.py` already handles mechanical checks (raw LaTeX symbols,
   half-width punctuation, `〈heading〉` syntax, sequential captions,
-  `figure-map` validity, `$$...$$` in lists, spelling consistency). Reviewers
+  image ids, `$$...$$` in lists, spelling consistency). Reviewers
   should spend their attention on **substantive judgment**, not duplicating
   the linter.
 - Reviewer B never polices writing style or structure. Reviewer A never
@@ -72,8 +72,6 @@ ever reads the source PDF or opens any image.
 > 6. **Internal inconsistency**: The same quantity or breakdown stated in two
 >    incompatible ways within the article.
 >
-> Ignore the trailing `figure-map` block.
->
 > Number findings `B1`, `B2`, ... For each finding, provide: notes line/quote,
 > article quote (or "missing"), category, and exact fix.
 > If nothing needs fixing, output **only** this single line:
@@ -123,7 +121,7 @@ ever reads the source PDF or opens any image.
 >    item, mismatched `圖 N`/`表 N` references, or wording that implies missing
 >    data is shown on the page.
 >
-> Do NOT comment on the trailing `figure-map` block. Do NOT ask for paper data
+> Do NOT ask for paper data
 > the article explicitly states is unavailable.
 >
 > Number findings `A1`, `A2`, ... For each finding, quote the specific passage,

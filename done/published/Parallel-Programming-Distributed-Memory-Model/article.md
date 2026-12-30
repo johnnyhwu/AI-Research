@@ -63,10 +63,15 @@ Deadlock 是學作業系統時一定會碰到的觀念。說白了，Deadlock �
 
 問題就出在兩邊的第一個動作都是 send。如果兩個 Processor 非常巧合地在同一個時間點各自執行 send（Processor 1 執行 **send xlocal, proc2**，Processor 2 執行 **send xlocal, proc1**），就會變成兩邊都停在 send 這一行等對方來接收，而對方也同樣卡在自己的 send 上，沒有人有機會走到 receive。程式就這樣停住了。
 
-![調整順序後的虛擬碼，Processor 2 改成先 receive 再 send，與 Processor 1 錯開。](img-005)
-*兩個 Processor 不要同時 Send 與 Receive 解決可能發生的 Deadlock [source: Parallel Programming Course from NYCU]*
+解法其實很單純：只要確保兩個 Processor 不會同時傳送訊息就好。把 Processor 2 的 send 與 receive 順序對調：
 
-解法其實很單純：只要確保兩個 Processor 不會同時傳送訊息就好。上圖把 Processor 2 的 send 與 receive 順序對調，變成 Processor 1 先 send、Processor 2 先 receive，兩邊的動作錯開，Deadlock 自然就不會發生。
+```
+Processor 1:                    Processor 2:
+    send    xlocal, proc2           receive xremote, proc1   # 對調：先 receive
+    receive xremote, proc2          send    xlocal, proc1    # 再 send
+```
+
+Processor 1 一樣先 send，但 Processor 2 這次先做的是 receive 而不是 send，兩邊的動作因此錯開：Processor 1 送出訊息時，Processor 2 會去接收，Deadlock 自然就不會發生。
 
 ## Shared Memory vs Message Passing
 
@@ -92,38 +97,3 @@ Deadlock 是學作業系統時一定會碰到的觀念。說白了，Deadlock �
 本篇介紹了第二種平行程式設計模型 Distributed Memory Model：Process 之間各自獨立、記憶體互不共用，只能靠 Message Passing 明確地 Send/Receive 來交換資料，而實務上通常交給 MPI 這類函式庫處理。也透過一個兩元素加總的範例，看到只要 send 與 receive 的順序沒有錯開，程式就可能直接卡在 Deadlock。
 
 最後把兩種模型擺在一起比較，可以發現它們的優缺點幾乎是互補的：Shared Memory 溝通成本低但同步麻煩、Cache 行為難掌控；Message Passing 寫起來繁瑣、溝通成本高，但資料流向清楚也好控制。實際選哪一個，還是得回到手上的問題來判斷。
-
-```figure-map
-[
-  {
-    "id": "img-001",
-    "references_manifest_caption": "Distributed Memory Model 示意圖",
-    "why_used": "支撐說明 Distributed Memory Model 基本架構的段落，讓讀者看到多個 Process 各自擁有獨立記憶體、由不同 Processor 執行的樣子。",
-    "agent_match_hint": "一張架構示意圖，並排數個 Process 方塊，每個方塊底下各接一塊獨立的 Memory 與 Processor。"
-  },
-  {
-    "id": "img-002",
-    "references_manifest_caption": "透過 Message Passing Interface 實現 Process 之間的溝通 [source: Parallel Programming Course from NYCU]",
-    "why_used": "說明 Process 之間如何透過 MPI 提供的 Send/Receive 介面溝通，開發者不需處理底層傳輸細節。",
-    "agent_match_hint": "一張溝通示意圖，兩個 Process 之間以箭頭標示 send 與 receive 的訊息傳遞方向，中間標註 MPI。"
-  },
-  {
-    "id": "img-003",
-    "references_manifest_caption": "Distributed Memory Model 範例",
-    "why_used": "介紹範例題目：Array 中的 A1 與 A2 各自經過 f Function 運算後加總為 S，作為後續拆成兩個 Process 的基礎。",
-    "agent_match_hint": "一張運算流程圖，兩個 Array 元素 A1、A2 各自經過 f 運算後匯流相加成 S。"
-  },
-  {
-    "id": "img-004",
-    "references_manifest_caption": "兩個 Processor 分別處理各自的元素，並將結果寄給另外一個 Processor [source: Parallel Programming Course from NYCU]",
-    "why_used": "呈現兩個 Processor 的虛擬碼，先用來說明範例的平行化寫法，之後再回頭用同一張圖指出兩邊都先 send 所造成的 Deadlock。",
-    "agent_match_hint": "左右兩欄的虛擬碼對照，兩側都是先 send xlocal 再 receive xremote。"
-  },
-  {
-    "id": "img-005",
-    "references_manifest_caption": "兩個 Processor 不要同時 Send 與 Receive 解決可能發生的 Deadlock [source: Parallel Programming Course from NYCU]",
-    "why_used": "呈現修正後的虛擬碼，說明把 Processor 2 的 send 與 receive 順序對調即可避免 Deadlock。",
-    "agent_match_hint": "左右兩欄的虛擬碼對照，Processor 1 先 send 後 receive，Processor 2 改為先 receive 後 send。"
-  }
-]
-```
