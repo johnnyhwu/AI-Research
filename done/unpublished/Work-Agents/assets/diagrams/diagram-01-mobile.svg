@@ -1,0 +1,37 @@
+<svg viewBox="0 0 420 670" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圖 1：Work Agent 六大系統元件閉環（手機版）">
+            <defs>
+              <marker id="m1-arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#076876" />
+              </marker>
+            </defs>
+            <rect x="14" y="10" width="392" height="72" rx="10" fill="#FDF6E7" stroke="#B57F1F" stroke-width="2" />
+            <text x="28" y="36" font-size="14" font-weight="700" fill="#B57F1F">Task (T) 任務規格</text>
+            <text x="28" y="60" font-size="13" fill="#0A2229">目標、限制、權限邊界與有效完成條件</text>
+            <line x1="210" y1="82" x2="210" y2="108" stroke="#076876" stroke-width="2" marker-end="url(#m1-arr-p)" />
+
+            <rect x="14" y="112" width="392" height="236" rx="10" fill="#FFFFFF" stroke="#076876" stroke-width="2" stroke-dasharray="6 4" />
+            <text x="210" y="136" text-anchor="middle" font-size="14" font-weight="700" fill="#076876">Work Agent (Model M + Harness H)</text>
+            <rect x="28" y="148" width="364" height="62" rx="8" fill="#E8F4F6" stroke="#076876" stroke-width="1.8" />
+            <text x="42" y="172" font-size="14" font-weight="700" fill="#076876">Model (M) 決策核心</text>
+            <text x="42" y="196" font-size="13" fill="#0A2229">解讀 Context、權衡選項、提出行動提案</text>
+            <rect x="28" y="224" width="364" height="110" rx="8" fill="#FAF8F4" stroke="#B57F1F" stroke-width="2" />
+            <text x="42" y="248" font-size="14" font-weight="700" fill="#B57F1F">Harness (H) — 五大底層模組（推論）</text>
+            <text x="42" y="272" font-size="13" fill="#0A2229">• State Store · Context Assembler</text>
+            <text x="42" y="294" font-size="13" fill="#0A2229">• Tool Middleware · Action Ledger</text>
+            <text x="42" y="316" font-size="13" fill="#0A2229">• Verifier Hook（執行期回饋）</text>
+            <line x1="210" y1="348" x2="210" y2="374" stroke="#076876" stroke-width="2" marker-end="url(#m1-arr-p)" />
+
+            <rect x="14" y="378" width="392" height="78" rx="10" fill="#FFFFFF" stroke="#076876" stroke-width="1.8" />
+            <text x="28" y="404" font-size="14" font-weight="700" fill="#076876">Workspace (E) 有狀態環境</text>
+            <text x="28" y="428" font-size="13" fill="#0A2229">檔案、App、資料庫與他人；隨行動與事件變動</text>
+            <line x1="210" y1="456" x2="210" y2="482" stroke="#076876" stroke-width="2" marker-end="url(#m1-arr-p)" />
+
+            <rect x="14" y="486" width="392" height="74" rx="10" fill="#FFFFFF" stroke="#076876" stroke-width="1.8" />
+            <text x="28" y="512" font-size="14" font-weight="700" fill="#076876">Work Outcome (O) 工作產出</text>
+            <text x="28" y="536" font-size="13" fill="#0A2229">答案、產物、狀態變更、流程結果與跨產出一致</text>
+            <line x1="210" y1="560" x2="210" y2="586" stroke="#076876" stroke-width="2" marker-end="url(#m1-arr-p)" />
+
+            <rect x="14" y="590" width="392" height="70" rx="10" fill="#E8F4F6" stroke="#076876" stroke-width="1.8" />
+            <text x="28" y="616" font-size="14" font-weight="700" fill="#076876">Verification (V) 驗證機制</text>
+            <text x="28" y="640" font-size="13" fill="#0A2229">檢驗 (τ_0:t, E_t, O_t)，支援執行期回饋與事後驗收</text>
+          </svg>

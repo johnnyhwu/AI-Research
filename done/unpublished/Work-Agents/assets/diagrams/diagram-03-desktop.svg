@@ -1,0 +1,70 @@
+<svg viewBox="0 0 920 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圖 3：持續委派的雙迴圈架構與線上更新策略關卡（桌機版）">
+            <defs>
+              <marker id="d3-arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#076876" />
+              </marker>
+              <marker id="d3-arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#B57F1F" />
+              </marker>
+            </defs>
+
+            <!-- Top Loop: Work Execution Loop -->
+            <rect x="16" y="16" width="604" height="126" rx="10" fill="#E8F4F6" stroke="#076876" stroke-width="1.8" />
+            <text x="32" y="40" font-size="14" font-weight="700" fill="#076876">工作執行迴圈 (Work Execution Loop) — 線上持久化推進</text>
+            <rect x="32" y="54" width="168" height="68" rx="8" fill="#FFFFFF" stroke="#076876" />
+            <text x="44" y="80" font-size="13.5" font-weight="700" fill="#0A2229">觀測與決策</text>
+            <text x="44" y="102" font-size="13" fill="#374F57">檢查來源版本與現況</text>
+            <line x1="200" y1="88" x2="226" y2="88" stroke="#076876" stroke-width="2" marker-end="url(#d3-arr-p)" />
+
+            <rect x="230" y="54" width="168" height="68" rx="8" fill="#FFFFFF" stroke="#076876" />
+            <text x="242" y="80" font-size="13.5" font-weight="700" fill="#0A2229">執行與驗證</text>
+            <text x="242" y="102" font-size="13" fill="#374F57">寫入動作並查核結果</text>
+            <line x1="398" y1="88" x2="424" y2="88" stroke="#076876" stroke-width="2" marker-end="url(#d3-arr-p)" />
+
+            <rect x="428" y="54" width="176" height="68" rx="8" fill="#FFFFFF" stroke="#076876" />
+            <text x="440" y="80" font-size="13.5" font-weight="700" fill="#0A2229">更新 Work Record</text>
+            <text x="440" y="102" font-size="13" fill="#374F57">保留已確認與未決項</text>
+
+            <!-- Bottom Loop: Capability Improvement Loop -->
+            <rect x="16" y="198" width="604" height="126" rx="10" fill="#FDF6E7" stroke="#B57F1F" stroke-width="1.8" />
+            <text x="32" y="222" font-size="14" font-weight="700" fill="#B57F1F">能力改進迴圈 (Capability Improvement Loop) — 離線診斷與驗證</text>
+            <rect x="32" y="236" width="168" height="68" rx="8" fill="#FFFFFF" stroke="#B57F1F" />
+            <text x="44" y="262" font-size="13.5" font-weight="700" fill="#0A2229">從軌跡診斷</text>
+            <text x="44" y="284" font-size="13" fill="#374F57">聚類瓶頸與使用回饋</text>
+            <line x1="200" y1="270" x2="226" y2="270" stroke="#B57F1F" stroke-width="2" marker-end="url(#d3-arr-a)" />
+
+            <rect x="230" y="236" width="168" height="68" rx="8" fill="#FFFFFF" stroke="#B57F1F" />
+            <text x="242" y="262" font-size="13.5" font-weight="700" fill="#0A2229">提出定向升級</text>
+            <text x="242" y="284" font-size="13" fill="#374F57">修 Skill / 外殼 / 權重</text>
+            <line x1="398" y1="270" x2="424" y2="270" stroke="#B57F1F" stroke-width="2" marker-end="url(#d3-arr-a)" />
+
+            <rect x="428" y="236" width="176" height="68" rx="8" fill="#FFFFFF" stroke="#B57F1F" />
+            <text x="440" y="262" font-size="13.5" font-weight="700" fill="#0A2229">獨立環境測試</text>
+            <text x="440" y="284" font-size="13" fill="#374F57">可執行驗證確認增益</text>
+
+            <!-- Vertical Feed: Execution History -> Diagnose -->
+            <line x1="116" y1="142" x2="116" y2="194" stroke="#374F57" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#d3-arr-a)" />
+            <text x="126" y="174" font-size="13" font-weight="700" fill="#374F57">執行歷史與下游回饋</text>
+
+            <!-- Right Gate: Scope & Timing -->
+            <rect x="656" y="16" width="248" height="308" rx="10" fill="#FFFFFF" stroke="#0A2229" stroke-width="2" />
+            <text x="672" y="42" font-size="14" font-weight="700" fill="#0A2229">更新範圍與時機關卡</text>
+            <text x="672" y="64" font-size="13" fill="#5F747B">比對進行中工作與淨效益</text>
+
+            <rect x="672" y="82" width="216" height="64" rx="8" fill="#E8F4F6" stroke="#076876" stroke-width="1.6" />
+            <text x="684" y="106" font-size="13.5" font-weight="700" fill="#076876">1. Apply 直接套用</text>
+            <text x="684" y="128" font-size="13" fill="#0A2229">不影響既有承諾即上線</text>
+
+            <rect x="672" y="160" width="216" height="68" rx="8" fill="#FDF6E7" stroke="#B57F1F" stroke-width="1.6" />
+            <text x="684" y="184" font-size="13.5" font-weight="700" fill="#B57F1F">2. Migrate 遷移重算</text>
+            <text x="684" y="206" font-size="13" fill="#0A2229">沿依賴圖重驗並重啟交接</text>
+
+            <rect x="672" y="242" width="216" height="66" rx="8" fill="#FAF8F4" stroke="#5F747B" stroke-width="1.6" />
+            <text x="684" y="266" font-size="13.5" font-weight="700" fill="#0A2229">3. Retain 鎖定舊版</text>
+            <text x="684" y="288" font-size="13" fill="#374F57">舊任務跑完、新週期切換</text>
+
+            <!-- Connectors to Right Gate -->
+            <line x1="620" y1="88" x2="652" y2="88" stroke="#076876" stroke-width="2" marker-end="url(#d3-arr-p)" />
+            <line x1="620" y1="270" x2="652" y2="270" stroke="#B57F1F" stroke-width="2" marker-end="url(#d3-arr-a)" />
+            <path d="M 656 170 L 636 170 L 636 118 L 624 118" fill="none" stroke="#076876" stroke-width="2" marker-end="url(#d3-arr-p)" />
+          </svg>
