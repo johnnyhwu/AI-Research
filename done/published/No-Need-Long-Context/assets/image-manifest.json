@@ -1,10 +1,10 @@
 {
-  "source_pdf": "done/unpublished/No-Need-Long-Context/2611.05306v1.pdf",
+  "source_pdf": "done/published/No-Need-Long-Context/2611.05306v1.pdf",
   "generated_by": "pdf-figure-table-parser skill (pymupdf caption-anchored region render)",
   "images": [
     {
       "id": "img-001",
-      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-001.png",
+      "file": "done/published/No-Need-Long-Context/assets/images/picture-001.png",
       "type": "figure",
       "page": 1,
       "caption": "Figure 1 ⋃︀The cost of long context. Dollar cost of generating 1M output tokens on an existing input KV cache as a function of the context window size, obtained by converting the measured peak decode throughput of each deployment at on-demand H100 prices ($3.85 per GPU-hour, Nebius, Sept. 2026). Input request lengths are drawn uniformly at random. GLM 5.2 and Kimi K2.6 are served with INT4 weights and BF16 activations, Qwen 3 Coder Next is served in BF16. Serving at a context window size of 256K rather than 16K costs 3.6× more per generated token for GLM, 5.6× more for Kimi, and 7× more for Qwen.",
@@ -13,7 +13,7 @@
     },
     {
       "id": "img-002",
-      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-002.png",
+      "file": "done/published/No-Need-Long-Context/assets/images/picture-002.png",
       "type": "figure",
       "page": 2,
       "caption": "Figure 2 ⋃︀The burden of long context. The token generation latency, token throughput, and memory footprint of several open-source models measured on an NVIDIA DGX Spark plotted as a function of input context length. For several models, later tokens take approximately 2x longer to generate than earlier tokens and require a larger memory footprint.",
@@ -22,7 +22,7 @@
     },
     {
       "id": "img-003",
-      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-003.png",
+      "file": "done/published/No-Need-Long-Context/assets/images/picture-003.png",
       "type": "table",
       "page": 2,
       "caption": "Table 1 ⋃︀Lengths of literary works against model context window sizes. Word counts use the cited English editions. Word-token conversions use approximately 1.33 tokens per English word, while actual counts vary with text and tokenizer. Models and their context window sizes are detailed in Section 2.3.",
@@ -31,7 +31,7 @@
     },
     {
       "id": "img-004",
-      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-004.png",
+      "file": "done/published/No-Need-Long-Context/assets/images/picture-004.png",
       "type": "figure",
       "page": 7,
       "caption": "Figure 3 ⋃︀Context-management regimes. The three context-management regimes considered in this work: Full-History Accumulation (FHA), End-of-Conversation Compaction (EoCC), and Single-Action Compaction (SAC).",
@@ -40,7 +40,7 @@
     },
     {
       "id": "img-005",
-      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-005.png",
+      "file": "done/published/No-Need-Long-Context/assets/images/picture-005.png",
       "type": "figure",
       "page": 8,
       "caption": "Figure 4 ⋃︀Decode throughput collapses as the context window size grows. Peak sustained decode throughput (tokens/s, left axis) for open-weight coding models served under vLLM on NVIDIA H100 GPUs, as a function of the configured context window size. GLM 5.2 and Kimi K2.6 are served with INT4 experts and BF16 activations (Kimi additionally with an FP8 KV cache), Qwen 3 Coder Next in BF16. The right axis re-expresses the same curve as a speedup over the 256K operating point. Reducing the context window size from 256K to 16K buys 3.6× (GLM 5.2), 5.6× (Kimi K2.6), and 7× (Qwen 3 Coder Next) more decoded tokens per second on identical hardware.",
@@ -49,7 +49,7 @@
     },
     {
       "id": "img-006",
-      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-006.png",
+      "file": "done/published/No-Need-Long-Context/assets/images/picture-006.png",
       "type": "figure",
       "page": 9,
       "caption": "Figure 5 ⋃︀Long-horizon results as a function of total context limit. Top: accuracy changes in percentage points relative to each model’s full-history baseline; zero indicates unchanged accuracy. Bottom: baseline estimated optimized retail cost divided by the compaction configuration’s estimated optimized retail cost; 1× indicates unchanged cost. Orange/blue identify Claude Opus 4.5 and GPT 5.6 Sol, respectively, and stars mark the baselines. Cost estimates use the model in Appendix B.",
@@ -58,7 +58,7 @@
     },
     {
       "id": "img-007",
-      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-007.png",
+      "file": "done/published/No-Need-Long-Context/assets/images/picture-007.png",
       "type": "figure",
       "page": 11,
       "caption": "Figure 6 ⋃︀Long-input results as a function of total context limit. Top: accuracy changes relative to each model’s full-input baseline. Bottom: optimized retail cost savings, using the model in Appendix B.",
@@ -67,7 +67,7 @@
     },
     {
       "id": "img-008",
-      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-008.png",
+      "file": "done/published/No-Need-Long-Context/assets/images/picture-008.png",
       "type": "figure",
       "page": 12,
       "caption": "Figure 7 ⋃︀LongBench v2: conversation length versus document length. Claude Opus 4.5, compaction at 16K / 12K. The document-length axis is logarithmic and the conversation-length axis is linear. The dashed curve marks 𝑦= 𝑥.",
@@ -76,7 +76,7 @@
     },
     {
       "id": "img-009",
-      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-009.png",
+      "file": "done/published/No-Need-Long-Context/assets/images/picture-009.png",
       "type": "figure",
       "page": 13,
       "caption": "Figure 8 ⋃︀LOONG: conversation length versus document length. Claude Opus 4.5, compaction at 48K / 40K (1,600 questions). The document-length axis is logarithmic and the conversation-length axis is linear. The dashed curve marks 𝑦= 𝑥.",
@@ -85,7 +85,7 @@
     },
     {
       "id": "img-010",
-      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-010.png",
+      "file": "done/published/No-Need-Long-Context/assets/images/picture-010.png",
       "type": "table",
       "page": 14,
       "caption": "Table 2 ⋃︀SAC versus FHA and EoCC. The mini baseline is the full-history accumulation regime. The Best EoCC accuracy is accompanied by its total context limit / compaction threshold in parentheses. The Best EoCC and SAC columns under Peak context length report the largest single-call contexts under the best EoCC configuration and SAC, respectively; all context statistics are per task in K tokens and reported as median / maximum.",
@@ -94,7 +94,7 @@
     },
     {
       "id": "img-011",
-      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-011.png",
+      "file": "done/published/No-Need-Long-Context/assets/images/picture-011.png",
       "type": "table",
       "page": 22,
       "caption": "Table 3 ⋃︀SWE-bench Verified. Accuracy is the percentage of instances resolved. Token spend lists new / cached input and output, expressed in M tokens, aggregated over the benchmark (new excludes prompt- cache hits). Nominal retail cost multiplies these rounded totals by published standard API prices per million new input / cached input / output tokens: $5 / $0.50 / $25 for Opus 4.5 and $4 / $0.40 / $20 for GPT 5.6 Sol, as of September 29, 2026 [3, 35]. Estimated optimized retail cost applies the context factor defined in Appendix B to the same token totals. Compactions and Total length are per task, given as mean / median / max; Total length is in K tokens and sums each sub-conversation’s final context across stretches.",
@@ -103,7 +103,7 @@
     },
     {
       "id": "img-012",
-      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-012.png",
+      "file": "done/published/No-Need-Long-Context/assets/images/picture-012.png",
       "type": "table",
       "page": 22,
       "caption": "Table 4 ⋃︀SWE-bench Multilingual. Results for Claude Opus 4.5 High and GPT 5.6 Sol Medium on 300 instances per model. Columns and quantities are as in Table 3.",
@@ -112,7 +112,7 @@
     },
     {
       "id": "img-013",
-      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-013.png",
+      "file": "done/published/No-Need-Long-Context/assets/images/picture-013.png",
       "type": "table",
       "page": 23,
       "caption": "Table 5 ⋃︀Terminal-Bench (TB-2.1). Columns and quantities are as in Table 3; Accuracy is the percentage of tasks solved.",
@@ -121,7 +121,7 @@
     },
     {
       "id": "img-014",
-      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-014.png",
+      "file": "done/published/No-Need-Long-Context/assets/images/picture-014.png",
       "type": "table",
       "page": 23,
       "caption": "Table 6 ⋃︀FRAMES. Columns and quantities are as in Table 3; Accuracy is the percentage of questions answered correctly.",
@@ -130,7 +130,7 @@
     },
     {
       "id": "img-015",
-      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-015.png",
+      "file": "done/published/No-Need-Long-Context/assets/images/picture-015.png",
       "type": "table",
       "page": 23,
       "caption": "Table 7 ⋃︀BFCLv3 (200 long-context multi-turn episodes). Columns and quantities are as in Table 3; Accuracy is the percentage of episodes passed.",
@@ -139,7 +139,7 @@
     },
     {
       "id": "img-016",
-      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-016.png",
+      "file": "done/published/No-Need-Long-Context/assets/images/picture-016.png",
       "type": "table",
       "page": 23,
       "caption": "Table 8 ⋃︀𝜏2-bench. Columns and quantities are as in Table 3.",
@@ -148,7 +148,7 @@
     },
     {
       "id": "img-017",
-      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-017.png",
+      "file": "done/published/No-Need-Long-Context/assets/images/picture-017.png",
       "type": "table",
       "page": 24,
       "caption": "Table 9 ⋃︀Open-weight results on SWE-bench Verified. Scores are percentages of 500 instances resolved; patch-application failures count as unresolved. Baseline uses full-history accumulation without an agent context cap; the other columns report EoCC at the indicated total context limit / compaction threshold.",
@@ -157,7 +157,7 @@
     },
     {
       "id": "img-018",
-      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-018.png",
+      "file": "done/published/No-Need-Long-Context/assets/images/picture-018.png",
       "type": "table",
       "page": 24,
       "caption": "Table 10 ⋃︀Open-weight results on Terminal-Bench 2.1. Columns are as in Table 9; scores are percentages of 89 tasks solved.",
@@ -166,7 +166,7 @@
     },
     {
       "id": "img-019",
-      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-019.png",
+      "file": "done/published/No-Need-Long-Context/assets/images/picture-019.png",
       "type": "table",
       "page": 27,
       "caption": "Table 11 ⋃︀LongBench v2. Accuracy is the percentage answered correctly. Token spend lists new input / cached input / output, expressed in M tokens, aggregated over the benchmark (new input excludes prompt-cache hits). Compactions are per task, given as mean / median / max. Nominal retail cost uses the standard rates in Table 3: per million new-input, cached-input, and output tokens, respectively, $5, $0.50, and $25 for Opus 4.5; and $4, $0.40, and $20 for GPT 5.6 Sol. Estimated optimized retail cost applies the context factor in Appendix B to the same token totals.",
@@ -175,7 +175,7 @@
     },
     {
       "id": "img-020",
-      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-020.png",
+      "file": "done/published/No-Need-Long-Context/assets/images/picture-020.png",
       "type": "table",
       "page": 27,
       "caption": "Table 12 ⋃︀LOONG. Columns and quantities are as in Table 11; Accuracy (avg / perfect) lists average score / perfect-answer rate.",
@@ -184,7 +184,7 @@
     },
     {
       "id": "img-021",
-      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-021.png",
+      "file": "done/published/No-Need-Long-Context/assets/images/picture-021.png",
       "type": "table",
       "page": 28,
       "caption": "Table 13 ⋃︀AA-LCR. Columns and quantities are as in Table 11.",
@@ -193,7 +193,7 @@
     },
     {
       "id": "img-022",
-      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-022.png",
+      "file": "done/published/No-Need-Long-Context/assets/images/picture-022.png",
       "type": "table",
       "page": 28,
       "caption": "Table 14 ⋃︀NIAH. Columns and quantities are as in Table 11. The agent selectively reads from a filesystem, while the baseline processes the whole document.",
@@ -202,7 +202,7 @@
     },
     {
       "id": "img-023",
-      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-023.png",
+      "file": "done/published/No-Need-Long-Context/assets/images/picture-023.png",
       "type": "table",
       "page": 28,
       "caption": "Table 15 ⋃︀RULER. Columns and quantities are as in Table 11; Accuracy (recall / exact) lists mean recall / exact- match rate.",
@@ -211,7 +211,7 @@
     },
     {
       "id": "img-024",
-      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-024.png",
+      "file": "done/published/No-Need-Long-Context/assets/images/picture-024.png",
       "type": "table",
       "page": 29,
       "caption": "Table 16 ⋃︀Counting-Stars. Columns and quantities are as in Table 11; Accuracy (mean / exact) lists mean score / exact-match rate.",
@@ -220,7 +220,7 @@
     },
     {
       "id": "img-025",
-      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-025.png",
+      "file": "done/published/No-Need-Long-Context/assets/images/picture-025.png",
       "type": "table",
       "page": 29,
       "caption": "Table 17 ⋃︀BABILong. Columns and quantities are as in Table 11.",

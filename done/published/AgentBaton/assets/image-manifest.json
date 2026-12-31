@@ -1,10 +1,10 @@
 {
-  "source_pdf": "done/unpublished/AgentBaton/2610.35959v1.pdf",
+  "source_pdf": "done/published/AgentBaton/2610.35959v1.pdf",
   "generated_by": "pdf-figure-table-parser skill (pymupdf caption-anchored region render)",
   "images": [
     {
       "id": "img-001",
-      "file": "done/unpublished/AgentBaton/assets/images/picture-001.png",
+      "file": "done/published/AgentBaton/assets/images/picture-001.png",
       "type": "figure",
       "page": 1,
       "caption": "Figure 1: Accuracy–cost trade-offs across reasoning-effort settings on DeepSWE v1.1. Solid lines and circles denote single-model baselines. For AgentBaton, diamonds denote handoffs to Qwen 3.8 27B and squares denote handoffs to GPT-5.6 Luna; marker colors identify the source model, as listed in the legend. The green dashed line with a light green band connects the empirical Pareto frontier among evaluated AgentBaton configurations, whose effort labels are highlighted. For example, the purple labeled MAX denotes GLM-5.3 at max effort handing off to Qwen 3.8 27B at xhigh effort; the red labeled HIGH denotes Kimi K3 at high effort handing off to GPT-5.6 Luna at max effort.",
@@ -13,7 +13,7 @@
     },
     {
       "id": "img-002",
-      "file": "done/unpublished/AgentBaton/assets/images/picture-002.png",
+      "file": "done/published/AgentBaton/assets/images/picture-002.png",
       "type": "figure",
       "page": 3,
       "caption": "Figure 2: Overview of one-time model handoff and context transfer. The receiving model inherits the workspace at handoff and continues the task. Execution history is provided either as an inspectable logfile or directly in context.",
@@ -22,7 +22,7 @@
     },
     {
       "id": "img-003",
-      "file": "done/unpublished/AgentBaton/assets/images/picture-003.png",
+      "file": "done/published/AgentBaton/assets/images/picture-003.png",
       "type": "table",
       "page": 4,
       "caption": "Table 1: Context transfer across handoff directions at 30% and 75% of the source model’s baseline trajectory. Each cell reports accuracy (%) / mean recorded API cost per task (USD) in the handoff runs. Bold marks strictly higher accuracy or lower cost between transfer methods at the same checkpoint. GPT, GLM, Kimi, and Qwen denote GPT-5.6 Sol, GLM-5.3, Kimi K3, and Qwen3.8-27B.",
@@ -31,7 +31,7 @@
     },
     {
       "id": "img-004",
-      "file": "done/unpublished/AgentBaton/assets/images/picture-004.png",
+      "file": "done/published/AgentBaton/assets/images/picture-004.png",
       "type": "figure",
       "page": 5,
       "caption": "Figure 3: Accuracy and mean API cost across handoff progress on DeepSWE v1.1. Colors identify the capable model: GLM-5.3, Kimi K3, and GPT-5.6 Sol; the efficient model is Qwen 3.8 27B. Solid curves show handoffs using logfile transfer in (a–b); in (c–d), GLM-5.3 and Kimi K3 use in-context transfer, while GPT-5.6 Sol uses logfile transfer. Horizontal dashed lines ( ) show the corresponding capable-only baselines; denotes Qwen-only execution. Progress is relative to the source model’s completed baseline trajectory; 0% denotes receiving-model-only execution.",
@@ -40,7 +40,7 @@
     },
     {
       "id": "img-005",
-      "file": "done/unpublished/AgentBaton/assets/images/picture-005.png",
+      "file": "done/published/AgentBaton/assets/images/picture-005.png",
       "type": "figure",
       "page": 6,
       "caption": "Figure 4: Unsuccessful and successful capable-to-efficient handoffs. Each row shows an earlier checkpoint, the capable model’s intervening progress, and the next checkpoint. Left and right boxes report separate Qwen 3.8 27B continuations. Percentages refer to the capable-only trajectory.",
@@ -49,7 +49,7 @@
     },
     {
       "id": "img-006",
-      "file": "done/unpublished/AgentBaton/assets/images/picture-006.png",
+      "file": "done/published/AgentBaton/assets/images/picture-006.png",
       "type": "table",
       "page": 6,
       "caption": "Table 2: Prompt-based handoff to Qwen 3.8 27B on DeepSWE v1.1. Handoffs reports the number of tasks with a recorded handoff; cost is mean API cost/task.",
@@ -58,7 +58,7 @@
     },
     {
       "id": "img-007",
-      "file": "done/unpublished/AgentBaton/assets/images/picture-007.png",
+      "file": "done/published/AgentBaton/assets/images/picture-007.png",
       "type": "figure",
       "page": 7,
       "caption": "Figure 5: Online detection in AgentBaton with separate, growing message histories.",
@@ -67,7 +67,7 @@
     },
     {
       "id": "img-008",
-      "file": "done/unpublished/AgentBaton/assets/images/picture-008.png",
+      "file": "done/published/AgentBaton/assets/images/picture-008.png",
       "type": "table",
       "page": 8,
       "caption": "Table 3: AgentBaton results. We use logfile transfer when the source model is GPT-5.6 Sol or GPT-5.6 Luna, and in-context transfer for all other source models. Subscripts give relative changes from capable-only: green is better, red worse. Handoff is the mean detected progress (%), shared across receiving models for a given source. Dashes denote single-model runs.",
@@ -76,7 +76,7 @@
     },
     {
       "id": "img-009",
-      "file": "done/unpublished/AgentBaton/assets/images/picture-009.png",
+      "file": "done/published/AgentBaton/assets/images/picture-009.png",
       "type": "table",
       "page": 9,
       "caption": "Table 4: AgentBaton versus routing and fixed handoff baselines with Qwen 3.8 27B. Fixed thresholds use the mean progress or turn under AgentBaton for each setting. Accuracy is in percent; cost is mean API cost per task.",
@@ -85,7 +85,7 @@
     },
     {
       "id": "img-010",
-      "file": "done/unpublished/AgentBaton/assets/images/picture-010.png",
+      "file": "done/published/AgentBaton/assets/images/picture-010.png",
       "type": "figure",
       "page": 14,
       "caption": "Figure 6: Accuracy and mean API cost across handoff progress on Terminal-Bench 2.1. Colors identify the capable model: GLM-5.3, Kimi K3, and GPT-5.6 Sol; the efficient model is Qwen 3.8 27B. Solid curves show handoffs using logfile transfer in (a–b); in (c–d), GLM-5.3 and Kimi K3 use in-context transfer, while GPT-5.6 Sol uses logfile transfer. Horizontal dashed lines ( ) show the corresponding capable-only baselines; denotes Qwen-only execution. Progress is relative to the source model’s completed baseline trajectory; 0% denotes receiving-model-only execution.",
@@ -94,7 +94,7 @@
     },
     {
       "id": "img-011",
-      "file": "done/unpublished/AgentBaton/assets/images/picture-011.png",
+      "file": "done/published/AgentBaton/assets/images/picture-011.png",
       "type": "table",
       "page": 16,
       "caption": "Table 5: Complete AgentBaton results for both context-transfer methods. Each row reports accuracy and mean API cost per task from the same configuration.",
@@ -103,7 +103,7 @@
     },
     {
       "id": "img-012",
-      "file": "done/unpublished/AgentBaton/assets/images/picture-012.png",
+      "file": "done/published/AgentBaton/assets/images/picture-012.png",
       "type": "table",
       "page": 16,
       "caption": "Table 6: Complete numerical results for the reasoning-effort sweep on DeepSWE v1.1 in Figure 1. Effort refers to the source model. Accuracy is in percent and cost is mean API cost in USD per task. Dashes indicate configurations not evaluated in this sweep.",
