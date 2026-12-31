@@ -136,6 +136,7 @@ note has no number isn't covered: compare its manifest caption by hand.
 | "開始產生 blog" / "write the article for `<dir>`" / "開始處理 `<dir>`" / "do the pipeline for `<dir>`" | Follow the route table above. Once `article.md` is done, move the topic from `in-progress/` to `done/unpublished/`, then "Finishing a task". |
 | "哪些文章可以發布了？" / "what's ready to publish?" | List `done/unpublished/`. |
 | "`<dir>` 已經發布了" / "mark `<dir>` as published" | Move `done/unpublished/<dir>` → `done/published/<dir>`, then "Finishing a task". |
+| Gives a `https://share.gemini.google/...` link to add discussion notes | Ingest the HTML note into `in-progress/<TopicDir>/<notes>.html` (handled by Root Main Agent's `scripts/import_gemini_notes.py`); if it covers a paper (e.g. arXiv ID in session/HTML), also download `<paper>.pdf` into the same folder so Step 1 can run later. |
 
 ## Running scripts
 
