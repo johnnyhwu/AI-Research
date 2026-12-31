@@ -1,0 +1,231 @@
+{
+  "source_pdf": "done/unpublished/No-Need-Long-Context/2611.05306v1.pdf",
+  "generated_by": "pdf-figure-table-parser skill (pymupdf caption-anchored region render)",
+  "images": [
+    {
+      "id": "img-001",
+      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-001.png",
+      "type": "figure",
+      "page": 1,
+      "caption": "Figure 1 ⋃︀The cost of long context. Dollar cost of generating 1M output tokens on an existing input KV cache as a function of the context window size, obtained by converting the measured peak decode throughput of each deployment at on-demand H100 prices ($3.85 per GPU-hour, Nebius, Sept. 2026). Input request lengths are drawn uniformly at random. GLM 5.2 and Kimi K2.6 are served with INT4 weights and BF16 activations, Qwen 3 Coder Next is served in BF16. Serving at a context window size of 256K rather than 16K costs 3.6× more per generated token for GLM, 5.6× more for Kimi, and 7× more for Qwen.",
+      "nearby_text": "e computational cost of generating a token and its depth within a context [25]. Figure 1 shows the cloud token generation cost as a function of context window size for a selection of popular open-weight models. Observe that there is a considerable monetary benefit to serving models on cloud GPUs wit",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-002",
+      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-002.png",
+      "type": "figure",
+      "page": 2,
+      "caption": "Figure 2 ⋃︀The burden of long context. The token generation latency, token throughput, and memory footprint of several open-source models measured on an NVIDIA DGX Spark plotted as a function of input context length. For several models, later tokens take approximately 2x longer to generate than earlier tokens and require a larger memory footprint.",
+      "nearby_text": "Figure 2 shows the token generation latency, throughput, and memory footprint of several popular locally-run coding models as a function of the input context length. Observe how the generation inter-token latency approxi",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-003",
+      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-003.png",
+      "type": "table",
+      "page": 2,
+      "caption": "Table 1 ⋃︀Lengths of literary works against model context window sizes. Word counts use the cited English editions. Word-token conversions use approximately 1.33 tokens per English word, while actual counts vary with text and tokenizer. Models and their context window sizes are detailed in Section 2.3.",
+      "nearby_text": "y to complete their tasks. This could not be farther from the truth. As seen in Table 1, which compares the lengths of well-known works of writing with the context window sizes of representative proprietary and open-weight models, context window sizes have vastly outgrown many influential writings.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-004",
+      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-004.png",
+      "type": "figure",
+      "page": 7,
+      "caption": "Figure 3 ⋃︀Context-management regimes. The three context-management regimes considered in this work: Full-History Accumulation (FHA), End-of-Conversation Compaction (EoCC), and Single-Action Compaction (SAC).",
+      "nearby_text": "Figure 3.",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-005",
+      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-005.png",
+      "type": "figure",
+      "page": 8,
+      "caption": "Figure 4 ⋃︀Decode throughput collapses as the context window size grows. Peak sustained decode throughput (tokens/s, left axis) for open-weight coding models served under vLLM on NVIDIA H100 GPUs, as a function of the configured context window size. GLM 5.2 and Kimi K2.6 are served with INT4 experts and BF16 activations (Kimi additionally with an FP8 KV cache), Qwen 3 Coder Next in BF16. The right axis re-expresses the same curve as a speedup over the 256K operating point. Reducing the context window size from 256K to 16K buys 3.6× (GLM 5.2), 5.6× (Kimi K2.6), and 7× (Qwen 3 Coder Next) more decoded tokens per second on identical hardware.",
+      "nearby_text": "ache preemption; repeated measurements varied by at most 2%. The results are in Figure 4. The cost values in Figure 1 convert these throughput measurements to the cost of 1M output tokens using the stated hourly GPU price.",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-006",
+      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-006.png",
+      "type": "figure",
+      "page": 9,
+      "caption": "Figure 5 ⋃︀Long-horizon results as a function of total context limit. Top: accuracy changes in percentage points relative to each model’s full-history baseline; zero indicates unchanged accuracy. Bottom: baseline estimated optimized retail cost divided by the compaction configuration’s estimated optimized retail cost; 1× indicates unchanged cost. Orange/blue identify Claude Opus 4.5 and GPT 5.6 Sol, respectively, and stars mark the baselines. Cost estimates use the model in Appendix B.",
+      "nearby_text": "Figure 5 plots the EoCC accuracies and estimated cost savings relative to FHA baselines against increasing levels of compaction.",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-007",
+      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-007.png",
+      "type": "figure",
+      "page": 11,
+      "caption": "Figure 6 ⋃︀Long-input results as a function of total context limit. Top: accuracy changes relative to each model’s full-input baseline. Bottom: optimized retail cost savings, using the model in Appendix B.",
+      "nearby_text": "Figure 6 plots the EoCC accuracies and estimated cost savings relative to FHA baselines against one or multiple levels of compaction.",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-008",
+      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-008.png",
+      "type": "figure",
+      "page": 12,
+      "caption": "Figure 7 ⋃︀LongBench v2: conversation length versus document length. Claude Opus 4.5, compaction at 16K / 12K. The document-length axis is logarithmic and the conversation-length axis is linear. The dashed curve marks 𝑦= 𝑥.",
+      "nearby_text": null,
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-009",
+      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-009.png",
+      "type": "figure",
+      "page": 13,
+      "caption": "Figure 8 ⋃︀LOONG: conversation length versus document length. Claude Opus 4.5, compaction at 48K / 40K (1,600 questions). The document-length axis is logarithmic and the conversation-length axis is linear. The dashed curve marks 𝑦= 𝑥.",
+      "nearby_text": null,
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-010",
+      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-010.png",
+      "type": "table",
+      "page": 14,
+      "caption": "Table 2 ⋃︀SAC versus FHA and EoCC. The mini baseline is the full-history accumulation regime. The Best EoCC accuracy is accompanied by its total context limit / compaction threshold in parentheses. The Best EoCC and SAC columns under Peak context length report the largest single-call contexts under the best EoCC configuration and SAC, respectively; all context statistics are per task in K tokens and reported as median / maximum.",
+      "nearby_text": "The combined comparison in Table 2 shows that, for Claude Opus 4.5, SAC preserves the mini-swe-agent baseline accuracy on SWE-bench Verified and improves it by 4.6 percentage points on Terminal-Bench. For GPT 5.6 Sol, SAC reaches 82.4% on SWE-benc",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-011",
+      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-011.png",
+      "type": "table",
+      "page": 22,
+      "caption": "Table 3 ⋃︀SWE-bench Verified. Accuracy is the percentage of instances resolved. Token spend lists new / cached input and output, expressed in M tokens, aggregated over the benchmark (new excludes prompt- cache hits). Nominal retail cost multiplies these rounded totals by published standard API prices per million new input / cached input / output tokens: $5 / $0.50 / $25 for Opus 4.5 and $4 / $0.40 / $20 for GPT 5.6 Sol, as of September 29, 2026 [3, 35]. Estimated optimized retail cost applies the context factor defined in Appendix B to the same token totals. Compactions and Total length are per task, given as mean / median / max; Total length is in K tokens and sums each sub-conversation’s final context across stretches.",
+      "nearby_text": "Inspecting Table 3, we observe that every evaluated pair of total context limit and compaction threshold matches or improves on the baseline for GPT 5.6 Sol; Claude Opus 4.5 improves at every setting except the tightest (16K / 12K)",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-012",
+      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-012.png",
+      "type": "table",
+      "page": 22,
+      "caption": "Table 4 ⋃︀SWE-bench Multilingual. Results for Claude Opus 4.5 High and GPT 5.6 Sol Medium on 300 instances per model. Columns and quantities are as in Table 3.",
+      "nearby_text": "On SWE-bench Multilingual (Table 4), the largest accuracy gains occur at 48K / 36K: 1.7 percentage points for Claude Opus 4.5 and 0.7 points for GPT 5.6 Sol. At the tightest setting (16K / 12K), accuracy falls below the corresponding baselines by",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-013",
+      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-013.png",
+      "type": "table",
+      "page": 23,
+      "caption": "Table 5 ⋃︀Terminal-Bench (TB-2.1). Columns and quantities are as in Table 3; Accuracy is the percentage of tasks solved.",
+      "nearby_text": "The Terminal-Bench results in Table 5 show a similar pattern: compaction improves Claude Opus 4.5 at every evaluated pair of total context limit and compaction threshold. GPT 5.6 Sol improves by 1.2 percentage points at 48K / 36K and loses 1.1, 2.2,",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-014",
+      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-014.png",
+      "type": "table",
+      "page": 23,
+      "caption": "Table 6 ⋃︀FRAMES. Columns and quantities are as in Table 3; Accuracy is the percentage of questions answered correctly.",
+      "nearby_text": "As shown in Table 6, on FRAMES, compaction reduces accuracy by 1.3–3.7 percentage points for Claude Opus 4.5 and 1.5–3.3 points for GPT 5.6 Sol relative to their updated baselines of 81.0% and 90.2%. At 16K / 12K, the reductions are",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-015",
+      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-015.png",
+      "type": "table",
+      "page": 23,
+      "caption": "Table 7 ⋃︀BFCLv3 (200 long-context multi-turn episodes). Columns and quantities are as in Table 3; Accuracy is the percentage of episodes passed.",
+      "nearby_text": "On the 200 long-context multi-turn episodes of BFCLv3, Table 7 reports accuracy, token consumption, compaction frequency and accumulated total context.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-016",
+      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-016.png",
+      "type": "table",
+      "page": 23,
+      "caption": "Table 8 ⋃︀𝜏2-bench. Columns and quantities are as in Table 3.",
+      "nearby_text": "Finally, Table 8 shows that compaction keeps Claude Opus 4.5 within 1.1 percentage points of its 79.3% baseline accuracy on 𝜏2-bench: accuracy is 78.2% with a 12K total context limit and 8K compaction threshold, matches the basel",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-017",
+      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-017.png",
+      "type": "table",
+      "page": 24,
+      "caption": "Table 9 ⋃︀Open-weight results on SWE-bench Verified. Scores are percentages of 500 instances resolved; patch-application failures count as unresolved. Baseline uses full-history accumulation without an agent context cap; the other columns report EoCC at the indicated total context limit / compaction threshold.",
+      "nearby_text": null,
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-018",
+      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-018.png",
+      "type": "table",
+      "page": 24,
+      "caption": "Table 10 ⋃︀Open-weight results on Terminal-Bench 2.1. Columns are as in Table 9; scores are percentages of 89 tasks solved.",
+      "nearby_text": null,
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-019",
+      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-019.png",
+      "type": "table",
+      "page": 27,
+      "caption": "Table 11 ⋃︀LongBench v2. Accuracy is the percentage answered correctly. Token spend lists new input / cached input / output, expressed in M tokens, aggregated over the benchmark (new input excludes prompt-cache hits). Compactions are per task, given as mean / median / max. Nominal retail cost uses the standard rates in Table 3: per million new-input, cached-input, and output tokens, respectively, $5, $0.50, and $25 for Opus 4.5; and $4, $0.40, and $20 for GPT 5.6 Sol. Estimated optimized retail cost applies the context factor in Appendix B to the same token totals.",
+      "nearby_text": "accuracy without placing the full documents in the models’ working context. In Table 11, GPT 5.6 Sol improves by 1.8 percentage points and Claude Opus 4.5 remains within 0.4 points of its baseline. The 16K total context limit bounds peak live context, while compaction events remain infrequent.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-020",
+      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-020.png",
+      "type": "table",
+      "page": 27,
+      "caption": "Table 12 ⋃︀LOONG. Columns and quantities are as in Table 11; Accuracy (avg / perfect) lists average score / perfect-answer rate.",
+      "nearby_text": "alistic multi-document result in support of our answer to RQ2: every setting in Table 12 improves both average score and perfect-answer rate for both models over the full-input baseline. Depending on the setting, peak live context is bounded at 16–48K tokens. Compaction is correspondingly rare: both",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-021",
+      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-021.png",
+      "type": "table",
+      "page": 28,
+      "caption": "Table 13 ⋃︀AA-LCR. Columns and quantities are as in Table 11.",
+      "nearby_text": "AA-LCR shows the same benefit on multi-document reasoning (Table 13). At 16K / 12K, Claude Opus 4.5 reaches 84.0% accuracy versus 65.0% for the full-input baseline, while GPT 5.6 Sol reaches 83.0% versus 82.0%.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-022",
+      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-022.png",
+      "type": "table",
+      "page": 28,
+      "caption": "Table 14 ⋃︀NIAH. Columns and quantities are as in Table 11. The agent selectively reads from a filesystem, while the baseline processes the whole document.",
+      "nearby_text": "On NIAH, selective input reading raises both models to 100% accuracy (Table 14). The agents find the relevant evidence so directly that neither model performs a single compaction. We attribute the stark success on this benchmark to existence of some more straightforward lexical overlap bet",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-023",
+      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-023.png",
+      "type": "table",
+      "page": 28,
+      "caption": "Table 15 ⋃︀RULER. Columns and quantities are as in Table 11; Accuracy (recall / exact) lists mean recall / exact- match rate.",
+      "nearby_text": "rom 62.5% to 95.7% for Claude Opus 4.5 and from 65.5% to 96.4% for GPT 5.6 Sol (Table 15). Peak live context is bounded by a 16K total context limit. The median number of compactions is zero for both models, showing that selective input reading usually solves the tasks before any compactions are nee",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-024",
+      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-024.png",
+      "type": "table",
+      "page": 29,
+      "caption": "Table 16 ⋃︀Counting-Stars. Columns and quantities are as in Table 11; Accuracy (mean / exact) lists mean score / exact-match rate.",
+      "nearby_text": "the exact-match rate from 65.1% for Claude Opus 4.5 and 76.6% for GPT 5.6 Sol (Table 16). Neither model performs any compaction, so the result comes entirely from reading only the relevant input portions.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-025",
+      "file": "done/unpublished/No-Need-Long-Context/assets/images/picture-025.png",
+      "type": "table",
+      "page": 29,
+      "caption": "Table 17 ⋃︀BABILong. Columns and quantities are as in Table 11.",
+      "nearby_text": "BABILong combines selective input reading with a large accuracy gain (Table 17), where accuracy improves by 24.9 percentage points for Claude Opus 4.5 and 23.3 points for GPT 5.6 Sol. Peak live context is bounded at 16K tokens. GPT 5.6 Sol never compacts, and Claude Opus 4.5 performs at mo",
+      "parser_confidence": "low"
+    }
+  ]
+}
