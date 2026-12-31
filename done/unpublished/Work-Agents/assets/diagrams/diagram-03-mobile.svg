@@ -1,0 +1,22 @@
+<svg viewBox="0 0 420 530" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圖 3：雙迴圈架構與更新策略關卡（手機版）">
+            <rect x="14" y="12" width="392" height="122" rx="10" fill="#E8F4F6" stroke="#076876" stroke-width="1.8" />
+            <text x="28" y="38" font-size="14" font-weight="700" fill="#076876">1. 工作執行迴圈 (Work Execution Loop)</text>
+            <text x="28" y="64" font-size="13" fill="#0A2229">觀測與決策 → 執行與驗證 → 更新 Work Record</text>
+            <text x="28" y="88" font-size="13" fill="#374F57">維持跨 Session 狀態、版本與未決依賴</text>
+            <text x="28" y="112" font-size="13" font-weight="700" fill="#076876">↓ 輸出執行歷史與下游使用回饋</text>
+
+            <rect x="14" y="152" width="392" height="122" rx="10" fill="#FDF6E7" stroke="#B57F1F" stroke-width="1.8" />
+            <text x="28" y="178" font-size="14" font-weight="700" fill="#B57F1F">2. 能力改進迴圈 (Capability Improvement)</text>
+            <text x="28" y="204" font-size="13" fill="#0A2229">軌跡診斷 → 提出定向升級 → 獨立環境驗證</text>
+            <text x="28" y="228" font-size="13" fill="#374F57">修補 Skill、Harness 或模型權重</text>
+            <text x="28" y="252" font-size="13" font-weight="700" fill="#B57F1F">↓ 進入上線前影響半徑與淨效益評估</text>
+
+            <rect x="14" y="292" width="392" height="224" rx="10" fill="#FFFFFF" stroke="#0A2229" stroke-width="2" />
+            <text x="28" y="318" font-size="14" font-weight="700" fill="#0A2229">3. 更新範圍與時機關卡（對照進行中工作）</text>
+            <rect x="28" y="332" width="364" height="50" rx="6" fill="#E8F4F6" stroke="#076876" />
+            <text x="40" y="362" font-size="13.5" font-weight="700" fill="#076876">Apply 直接套用：不影響既有承諾即上線</text>
+            <rect x="28" y="392" width="364" height="50" rx="6" fill="#FDF6E7" stroke="#B57F1F" />
+            <text x="40" y="422" font-size="13.5" font-weight="700" fill="#B57F1F">Migrate 遷移重算：沿依賴圖重驗並重啟交接</text>
+            <rect x="28" y="452" width="364" height="50" rx="6" fill="#FAF8F4" stroke="#5F747B" />
+            <text x="40" y="482" font-size="13.5" font-weight="700" fill="#0A2229">Retain 鎖定舊版：舊任務跑完、新週期再切換</text>
+          </svg>

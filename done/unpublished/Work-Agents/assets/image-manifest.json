@@ -1,0 +1,222 @@
+{
+  "source_pdf": "done/unpublished/Work-Agents/2610.35845v1.pdf",
+  "generated_by": "pdf-figure-table-parser skill (pymupdf caption-anchored region render)",
+  "images": [
+    {
+      "id": "img-001",
+      "file": "done/unpublished/Work-Agents/assets/images/picture-001.png",
+      "type": "figure",
+      "page": 6,
+      "caption": "Figure 1 A system view of work agents. The model and harness form the work agent within the dashed boundary. The task specifies the objective, constraints, resources, permissions, and completion conditions. The harness supplies context to the model, carries out proposed actions in the stateful workspace, and receives observations. Outcomes include answers, artifacts, state changes, and process outcomes. For ongoing responsibilities, they also include maintained conditions and event responses over an agreed interval. Verification assesses evidence from these outcomes, workspace states, and execution records against task requirements. Programs, humans, or model-based judges apply task-specific criteria. Verification may occur during execution, with feedback informing subsequent decisions, or afterwards to assess the work.",
+      "nearby_text": "esult. We first describe the six elements involved in this process, as shown in Figure 1, then define a work agent in terms of them, and finally describe how the elements interact during execution.",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-002",
+      "file": "done/unpublished/Work-Agents/assets/images/picture-002.png",
+      "type": "figure",
+      "page": 10,
+      "caption": "Figure 2 Work persistence and work openness as conceptually distinct dimensions of working conditions. Persistence ranges from responsibility that closes at delivery to responsibility that remains open across stages and events; openness ranges from a predefined task world to one discovered during execution. The four scenes show question answering (bottom left), information seeking (bottom right), service workflows (top left), and ongoing work under changing",
+      "nearby_text": "As shown in Figure 2, all four combinations appear in existing research. Question answering (bottom left) combines a predefined task world with responsibility that closes at delivery: the system answers from given material, as in SQ",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-003",
+      "file": "done/unpublished/Work-Agents/assets/images/picture-003.png",
+      "type": "figure",
+      "page": 11,
+      "caption": "Figure 3 Five core capabilities supporting an illustrative business-report update. New data in the source workbook motivate revisions of the report, charts, and slides. The numbered panels identify the five functions, and solid arrows trace evidence, approaches, plans, actions, observations, and results. Shared work context retains task requirements, evidence and object relationships, plans and pending dependencies, and observed state with check status. Verification supports delivery when current requirements are met. Orange dashed paths indicate possible recovery, replanning, or continued work when an ongoing responsibility remains open after delivery.",
+      "nearby_text": "These capabilities form a cycle rather than a pipeline. The numbered panels in Figure 3 illustrate a pass through this cycle: Perception and Understanding passes evidence to Reasoning and Decision Making, which passes a chosen approach to Planning and Coordination; the resulting plan guides Executi",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-004",
+      "file": "done/unpublished/Work-Agents/assets/images/picture-004.png",
+      "type": "table",
+      "page": 12,
+      "caption": "Table 1 How work persistence and work openness raise the demands on the five core capabilities.",
+      "nearby_text": "y across stages and events, whereas openness increases what must be discovered. Table 1 lists the resulting demands.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-005",
+      "file": "done/unpublished/Work-Agents/assets/images/picture-005.png",
+      "type": "table",
+      "page": 16,
+      "caption": "Table 2 Work agents and related agent paradigms, compared through the task of updating a business report when new data arrive. These perspectives are complementary and can be combined within one system.",
+      "nearby_text": "Having examined each paradigm separately, we now compare them on the same task. Table 2 uses the report task from Section 2.3, updating a business report when new data arrive; as its column “What is tracked” shows, the three related paradigms each track a different part of this task. A single system",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-006",
+      "file": "done/unpublished/Work-Agents/assets/images/picture-006.png",
+      "type": "figure",
+      "page": 18,
+      "caption": "Figure 4 Evolution of agent work through 90 representative works in 2023–2026. Colors follow the five work forms in Section 3 and classify selected task settings, not entire methods or frameworks. Method settings include Generative Agents interviews, Self-Refine FED dialogue, MemGPT MSC dialogue, numerical answers in Toolformer, DSPy, AFlow and Agent Lightning, CRITIC web-evidence QA, AutoGen and Reflexion ALFWorld tasks, Magentic-One GAIA tasks, a specified UI-TARS slide edit, ReasoningBank full purchase-history lookup, and an EnvCraft released literature-synthesis task. Benchmark settings include FinanceBench long context, BFCL single calls, WorkArena forms, PPTC individual edits, MedAgentBench blood-pressure documentation, AndroidWorld SMS, two-stage TravelPlanner, interactive AgentBench, feedback-based MINT, MetaGPT procedures, local GUI action or grounding for CogAgent, GUI-Actor and ScreenSpot-Pro, and BenchCAD numeric QA. Workspace examples use SWE-bench repository repair with SWE-agent and OpenHands, SWE-Lancer individual-contributor tasks, Spider 2.0 DBT projects, CRMArena-Pro records, Toolathlon cross-source work, OfficeQA Pro full-corpus search, GraphForge and WorkForge task synthesis, OdysseyBench history-referenced objects, BankerToolBench data-room discovery, CI-Work tool-based retrieval, and LocAgent repository localization. Terminal-Bench uses 2.0. Years refer to selected public versions; AIOpsLab uses its 2025 paper despite 2024 predecessors. Logos identify recorded first-author or joint-first-author institutions.",
+      "nearby_text": "Because a workflow can contain informational responses and local actions, Figure 4 assigns each representative task setting to the broadest form it requires.",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-007",
+      "file": "done/unpublished/Work-Agents/assets/images/picture-007.png",
+      "type": "table",
+      "page": 23,
+      "caption": "Table 3 Capability demands across the five Work Forms",
+      "nearby_text": "intermediate results to stage transitions and relationships among work objects. Table 3 summarizes the resulting work requirements.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-008",
+      "file": "done/unpublished/Work-Agents/assets/images/picture-008.png",
+      "type": "figure",
+      "page": 24,
+      "caption": "Figure 5 Optimization targets in a work-agent system. Training environments, corpora, trajectories, and outcome feedback inform candidate changes to the model, harness, or their coordination. Model optimization changes learned knowledge and behavior; harness optimization changes interfaces, workflows, memory, and skills. Joint adaptation coordinates model and harness changes. Defects in the training environment may require environment repair. Comparisons on subsequent work under consistent task conditions and compatible interfaces test whether a candidate update helps. The optimizer proposes and tests candidate updates; optimizer-level recursive self-improvement also changes how updates are proposed and tested.",
+      "nearby_text": "vironment, action trajectories and feedback on task outcomes. As illustrated in Figure 5, Section 4.1 examines the environments, data, and feedback that provide learning signals. Section 4.2 examines how pre-training, mid-training, and post-training develop model capabilities, while Section 4.3 expl",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-009",
+      "file": "done/unpublished/Work-Agents/assets/images/picture-009.png",
+      "type": "table",
+      "page": 24,
+      "caption": "Table 4 Constructing experience for work-agent optimization. Representative methods for constructing work environments, curating corpora and trajectories, and designing feedback. Rows describe the mechanisms used to produce training inputs and learning signals.",
+      "nearby_text": "rted findings, and how to update affected results when the source data changes. Table 4 compares methods for constructing environments, curating corpora and trajectories, and designing feedback.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-010",
+      "file": "done/unpublished/Work-Agents/assets/images/picture-010.png",
+      "type": "figure",
+      "page": 29,
+      "caption": "Figure 6 Training emphases that develop the model. Illustrative samples distinguish visible context from prediction targets and feedback. Pre-training builds semantic, computational, structural, and visual knowledge. Mid-training enriches domain knowledge, introduces interaction patterns, and develops long-context use in preparation for subsequent optimization. Post-training uses demonstrations, execution rewards, teacher guidance, and accumulated feedback to supervise decisions, trajectories, artifacts, or earlier attempts. Links to the model denote learning signals, not live execution. Inputs and objectives can overlap across stages; the samples do not prescribe a shared dataset or universal training recipe. Supervision granularity differs across the four post-training groups.",
+      "nearby_text": "hens behavior through demonstrations, execution feedback, and teacher guidance. Figure 6 connects these roles. The model first learns about work objects, then how to use their interaction histories, and how to improve decisions from task outcomes. The stages differ in their data mixtures, prediction",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-011",
+      "file": "done/unpublished/Work-Agents/assets/images/picture-011.png",
+      "type": "table",
+      "page": 32,
+      "caption": "Table 5 Post-training methods for work agents, grouped by their supervision and update mechanism. The final column describes the information used for learning and its purpose.",
+      "nearby_text": "and retrospective learning extracts useful information from previous attempts. Table 5 summarizes these methods according to their",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-012",
+      "file": "done/unpublished/Work-Agents/assets/images/picture-012.png",
+      "type": "table",
+      "page": 33,
+      "caption": "Table 6 External mechanisms for organizing and improving work execution. The middle column identifies what each method changes; the final column explains its effect on later decisions.",
+      "nearby_text": "ment, such as missing information, repeated tool errors, or unnecessary rework. Table 6 compares representative methods based on what they change and how feedback guides their optimization.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-013",
+      "file": "done/unpublished/Work-Agents/assets/images/picture-013.png",
+      "type": "figure",
+      "page": 36,
+      "caption": "Figure 7 Model–harness coupling and improvement across training executions. The current harness shapes experience used to train the model; model updates can motivate harness adaptation. Evidence informs candidate changes to executor weights θ, harness h, or training environment E. Optimizer G proposes and tests changes, and accepted versions supply subsequent rollouts. The paths illustrate possible component updates, without prescribing their order or requiring every target to change. A separate relation denotes recursive self-improvement of G’s search and diagnostic/testing procedures. Fixed acceptance criteria, held-out work, and a shared resource budget are our proposed comparison conditions. We further propose comparing the updated optimizer with its frozen predecessor on subsequent unseen challenges.",
+      "nearby_text": "tion process. Table 7 summarizes the components updated by these methods, while Figure 7 illustrates their feedback loops.",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-014",
+      "file": "done/unpublished/Work-Agents/assets/images/picture-014.png",
+      "type": "table",
+      "page": 36,
+      "caption": "Table 7 Joint adaptation and self-improvement, organized by the component changed in each update. θ denotes executor weights, h its harness, ϕ a separate designer’s weights, E a training environment package, and G the optimizer’s procedure. The last group gives within-study comparisons of the role and cost of verification.",
+      "nearby_text": "ow repeated execution can improve both the system and its optimization process. Table 7 summarizes the components updated by these methods, while Figure 7 illustrates their feedback loops.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-015",
+      "file": "done/unpublished/Work-Agents/assets/images/picture-015.png",
+      "type": "table",
+      "page": 39,
+      "caption": "Table 8 Choosing an optimization target from observed failures. The comparisons are proposed tests; the cited studies provide methods for the corresponding changes.",
+      "nearby_text": "costs, verification effort, and the recurrence of previously resolved failures. Table 8 links observed failures to candidate optimization targets and the work-agent capabilities discussed in Section 2.3.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-016",
+      "file": "done/unpublished/Work-Agents/assets/images/picture-016.png",
+      "type": "table",
+      "page": 41,
+      "caption": "Table 9 Task construction approaches, sources, and input–output forms in representative benchmarks and an associated agent system.",
+      "nearby_text": "workspaces. Each emphasizes a different task source and verification condition; Table 9 lists representative instances.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-017",
+      "file": "done/unpublished/Work-Agents/assets/images/picture-017.png",
+      "type": "figure",
+      "page": 43,
+      "caption": "Figure 8 Work domains, settings, and representative knowledge requirements across 79 benchmarks. Studies are grouped by their primary domain or work setting, following the groups of Table 10. Each study appears once for readability; the groups are non-exclusive and connecting lines indicate membership, not a temporal sequence.",
+      "nearby_text": "and Startup- Bench complex workspace delivery [36, 279, 280, 288]. Table 10 and Figure 8 summarize the work objects and requirements of each group. Together, they illustrate the range from localized question answering to complete professional tasks.",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-018",
+      "file": "done/unpublished/Work-Agents/assets/images/picture-018.png",
+      "type": "table",
+      "page": 45,
+      "caption": "Table 10 Evaluation targets, evaluation dimensions, evaluation methods, and model performance metrics in work-agent benchmarks. Metrics summarize only the requirements covered by the stated checks or rubrics.",
+      "nearby_text": "kspace-Bench and Startup- Bench complex workspace delivery [36, 279, 280, 288]. Table 10 and Figure 8 summarize the work objects and requirements of each group. Together, they illustrate the range from localized question answering to complete professional tasks.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-019",
+      "file": "done/unpublished/Work-Agents/assets/images/picture-019.png",
+      "type": "table",
+      "page": 50,
+      "caption": "Table 11 Categories of model performance metrics in work-agent benchmarks, with their units, aggregation, and required qualifications",
+      "nearby_text": "Table 11 summarizes the computation and the interpretive scope of the three classes of metric. Overall, a metric should align with the object and the quality requirements actually accepted, and should state its success t",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-020",
+      "file": "done/unpublished/Work-Agents/assets/images/picture-020.png",
+      "type": "table",
+      "page": 51,
+      "caption": "Table 12 Harnesses and execution environments of representative work-agent benchmarks.",
+      "nearby_text": "require verifying native files, computed results, and the actual deliverables. Table 12 summarizes the execution environments and verification mechanisms of representative benchmarks.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-021",
+      "file": "done/unpublished/Work-Agents/assets/images/picture-021.png",
+      "type": "figure",
+      "page": 54,
+      "caption": "Figure 9 Research directions for next-generation work agents. Continuing service around a user’s goals, representation of a particular person’s judgment, and coordination across organizational roles motivate advances in environment, persistence, and verification. Interacting execution and improvement loops support these responsibilities, while accepted work, value in use, and total effort guide the assessment of beneficial delegation.",
+      "nearby_text": "es. Section 6.4 asks under which work conditions this delegation is beneficial. Figure 9 maps the connections, and Table 13 summarizes the research questions.",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-022",
+      "file": "done/unpublished/Work-Agents/assets/images/picture-022.png",
+      "type": "table",
+      "page": 55,
+      "caption": "Table 13 Research agenda: what people can delegate, which technical advances support it, how execution and learning interact, and where delegation is beneficial.",
+      "nearby_text": "rk conditions this delegation is beneficial. Figure 9 maps the connections, and Table 13 summarizes the research questions.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-023",
+      "file": "done/unpublished/Work-Agents/assets/images/picture-023.png",
+      "type": "figure",
+      "page": 59,
+      "caption": "Figure 10 Work execution and capability improvement during continuing service. A persistent work record retains agreed requirements, source versions, unfinished work, and completed actions. Execution history and feedback from downstream use inform targeted updates. Independent tests assess capability gains, while checks on current work identify affected results and commitments. This evidence guides whether to apply an update, migrate affected work, or retain the current procedure. The benefit of an update depends on its gains relative to the resulting rework and coordination costs.",
+      "nearby_text": "vidence for choosing the scope and timing of updates while work remains active. Figure 10 shows how updates return to ongoing execution.",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-024",
+      "file": "done/unpublished/Work-Agents/assets/images/picture-024.png",
+      "type": "figure",
+      "page": 61,
+      "caption": "Figure 11 Assessing beneficial delegation across work conditions. The four scenarios illustrate variation in work openness and persistence: single reports from given sources or in an unfamiliar workspace, and recurring reports within a fixed workflow or a changing workspace. Across all four settings, accepted work, value in use, and total human and computational effort provide complementary evidence for assessing delegation.",
+      "nearby_text": "an learn its way around changing workspaces while keeping existing work moving. Figure 11 contrasts these settings and the evidence needed to assess them.",
+      "parser_confidence": "high"
+    }
+  ]
+}

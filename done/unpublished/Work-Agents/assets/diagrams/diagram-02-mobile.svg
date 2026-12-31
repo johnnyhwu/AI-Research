@@ -1,0 +1,35 @@
+<svg viewBox="0 0 420 695" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圖 2：工作條件四象限與四級執行狀態（手機版）">
+            <text x="14" y="24" font-size="14" font-weight="700" fill="#076876">A. 工作條件四象限（Persistence × Openness）</text>
+            <rect x="14" y="36" width="392" height="72" rx="8" fill="#FDF6E7" stroke="#B57F1F" stroke-width="2" />
+            <text x="28" y="60" font-size="14" font-weight="700" fill="#B57F1F">高持續 × 高開放：動態持續工作 (Ongoing Work)</text>
+            <text x="28" y="84" font-size="13" fill="#0A2229">OSWorld 2.0, VibeLifeBench — 動態探索＋事件重算</text>
+
+            <rect x="14" y="118" width="392" height="72" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.6" />
+            <text x="28" y="142" font-size="14" font-weight="700" fill="#076876">高持續 × 低開放：服務工作流 (Service Workflows)</text>
+            <text x="28" y="166" font-size="13" fill="#0A2229">τ-bench — 工具固定，但須暫停等待確認與簽核</text>
+
+            <rect x="14" y="200" width="392" height="72" rx="8" fill="#E8F4F6" stroke="#076876" stroke-width="1.6" />
+            <text x="28" y="224" font-size="14" font-weight="700" fill="#076876">低持續 × 高開放：資訊檢索 (Information Seeking)</text>
+            <text x="28" y="248" font-size="13" fill="#0A2229">GAIA, Workspace-Bench — 主動定位材料、交件結案</text>
+
+            <rect x="14" y="282" width="392" height="68" rx="8" fill="#FAF8F4" stroke="#CFC6B4" stroke-width="1.6" />
+            <text x="28" y="306" font-size="14" font-weight="700" fill="#0A2229">低持續 × 低開放：問答型 (Question Answering)</text>
+            <text x="28" y="330" font-size="13" fill="#374F57">SQuAD, DocVQA — 材料預先提供、答完結案</text>
+
+            <text x="14" y="384" font-size="14" font-weight="700" fill="#076876">B. 四級執行狀態階梯（Section 2.3.4）</text>
+            <rect x="14" y="396" width="392" height="62" rx="8" fill="#FAF8F4" stroke="#5F747B" stroke-width="1.8" />
+            <text x="28" y="422" font-size="14" font-weight="700" fill="#0A2229">1. Attempted 已發出（標記 Pending）</text>
+            <text x="28" y="444" font-size="13" fill="#374F57">未確認對方是否收到，重試前須先 Inspect</text>
+
+            <rect x="14" y="468" width="392" height="62" rx="8" fill="#FDF6E7" stroke="#B57F1F" stroke-width="1.8" />
+            <text x="28" y="494" font-size="14" font-weight="700" fill="#B57F1F">2. Accepted 介面已收（ACK / HTTP 200）</text>
+            <text x="28" y="516" font-size="13" fill="#0A2229">僅代表受理，不等於目標狀態已確實寫入</text>
+
+            <rect x="14" y="540" width="392" height="62" rx="8" fill="#E8F4F6" stroke="#076876" stroke-width="2" />
+            <text x="28" y="566" font-size="14" font-weight="700" fill="#076876">3. Committed 狀態已寫入（安全起點）</text>
+            <text x="28" y="588" font-size="13" fill="#0A2229">目標環境已確實更新，可作為下一步基準</text>
+
+            <rect x="14" y="612" width="392" height="62" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="2" />
+            <text x="28" y="638" font-size="14" font-weight="700" fill="#076876">4. Verified 通過需求驗證</text>
+            <text x="28" y="660" font-size="13" fill="#0A2229">已對照任務條件確認符合預期且無副作用</text>
+          </svg>
