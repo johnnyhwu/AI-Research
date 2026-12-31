@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Work Agents: Systems, Capabilities, and Optimization — Agent Harness Design 技術學習筆記</title>
+  <style>
+    /* =====================================================================
+       DataSci Ocean Warm Paper Palette & Design Tokens (Zero External Deps)
+       ===================================================================== */
+    :root {
+      --bg: #FAF8F4;
+      --surface: #FFFFFF;
+      --surface-alt: #F3EFE7;
+      --border: #E5DFD3;
+      --border-strong: #CFC6B4;
+      --ink: #0A2229;
+      --ink-secondary: #374F57;
+      --ink-muted: #5F747B;
+      --primary: #076876;
+      --primary-soft: #E8F4F6;
+      --primary-border: #A9D4DA;
+      --accent: #B57F1F;
+      --accent-soft: #FDF6E7;
+      --accent-border: #E7CE99;
+      --danger: #9B2C2C;
+      --danger-soft: #FDF2F2;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-sm: 0 1px 3px rgba(10, 34, 41, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+      font-size: 15.5px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =====================================================================
+       Layout: Responsive Sidebar TOC + Main Content
+       ===================================================================== */
+    .page-shell {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    .toc-sidebar {
+      position: sticky;
+      top: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toc-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toc-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      color: var(--ink-secondary);
+      font-size: 0.88rem;
+      line-height: 1.45;
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      border-left: 2px solid transparent;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .toc-list a:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-left-color: var(--primary);
+    }
+
+    .main-content {
+      min-width: 0;
+    }
+
+    /* =====================================================================
+       Header & Meta Banner
+       ===================================================================== */
+    .doc-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: var(--radius-lg);
+      padding: 28px 30px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-primary {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .badge-accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .badge-neutral {
+      background: var(--surface-alt);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border);
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      line-height: 1.28;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 10px;
+      letter-spacing: -0.015em;
+    }
+
+    .doc-subtitle {
+      font-size: 1rem;
+      color: var(--ink-secondary);
+      margin-bottom: 18px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+
+    .meta-item strong {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+
+    /* =====================================================================
+       Sections, Typography & Lists
+       ===================================================================== */
+    section.chapter {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 30px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    h2 {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--primary-soft);
+      scroll-margin-top: 20px;
+    }
+
+    h3 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 22px;
+      margin-bottom: 10px;
+      scroll-margin-top: 20px;
+    }
+
+    p {
+      margin-bottom: 12px;
+      color: var(--ink);
+    }
+
+    ul, ol {
+      margin: 0 0 14px 22px;
+    }
+
+    li {
+      margin-bottom: 7px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      background: var(--surface-alt);
+      color: var(--primary);
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .tag-label {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 4px;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+
+    .tag-infer {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .tag-unspec {
+      background: var(--surface-alt);
+      color: var(--ink-muted);
+      border: 1px solid var(--border-strong);
+    }
+
+    .tag-example {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    /* =====================================================================
+       Formula Block, Callouts & Compare Grids
+       ===================================================================== */
+    .math-block {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin: 16px 0;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      overflow-x: auto;
+      color: var(--ink);
+    }
+
+    .callout {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin: 18px 0;
+    }
+
+    .callout-accent {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      border-left-color: var(--accent);
+    }
+
+    .callout-danger {
+      background: var(--danger-soft);
+      border-color: #F5C2C2;
+      border-left-color: var(--danger);
+    }
+
+    .callout-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .callout p:last-child,
+    .callout ul:last-child {
+      margin-bottom: 0;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin: 16px 0;
+    }
+
+    .compare-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .compare-card h4 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .compare-card.accent-top {
+      border-top: 3px solid var(--accent);
+    }
+
+    .compare-card.primary-top {
+      border-top: 3px solid var(--primary);
+    }
+
+    /* =====================================================================
+       Tables (Semantic, No rowspan/colspan)
+       ===================================================================== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 16px 0 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: var(--surface);
+    }
+
+    thead th {
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-weight: 700;
+      text-align: left;
+      padding: 11px 13px;
+      border-bottom: 2px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      color: var(--ink);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #FCFBF8;
+    }
+
+    /* =====================================================================
+       Pure Vector Conceptual SVGs (Desktop + Mobile Pair)
+       ===================================================================== */
+    figure.diagram-figure {
+      margin: 22px 0;
+      background: #FCFBF8;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    figure.diagram-figure svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    figcaption {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+
+    .svg-desktop { display: block; }
+    .svg-mobile { display: none; }
+
+    /* =====================================================================
+       Responsive Breakpoints
+       ===================================================================== */
+    @media (max-width: 960px) {
+      .page-shell {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 16px 14px 48px;
+      }
+
+      .toc-sidebar {
+        position: static;
+      }
+
+      .toc-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .toc-list a {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-left: 1px solid var(--border);
+        font-size: 0.82rem;
+        padding: 5px 10px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .doc-header,
+      section.chapter {
+        padding: 18px 16px;
+      }
+
+      h1 {
+        font-size: 1.45rem;
+      }
+
+      h2 {
+        font-size: 1.2rem;
+      }
+
+      .svg-desktop { display: none; }
+      .svg-mobile { display: block; }
+    }
+
+    /* =====================================================================
+       Print Stylesheet
+       ===================================================================== */
+    @media print {
+      body {
+        background: #FFFFFF;
+        color: #000000;
+        font-size: 11pt;
+      }
+
+      .page-shell {
+        display: block;
+        max-width: 100%;
+        padding: 0;
+      }
+
+      .toc-sidebar {
+        display: none;
+      }
+
+      .doc-header,
+      section.chapter,
+      figure.diagram-figure {
+        box-shadow: none;
+        border-color: #CCCCCC;
+        break-inside: avoid-page;
+      }
+
+      .svg-desktop { display: block !important; }
+      .svg-mobile { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Responsive Sidebar / Top TOC -->
+    <aside class="toc-sidebar" aria-label="技術筆記目錄">
+      <div class="toc-title">目錄導覽 (TOC)</div>
+      <ul class="toc-list">
+        <li><a href="#sec-1">1. 問題與系統視角 (Sec 1, 2.1)</a></li>
+        <li><a href="#sec-2">2. 工作條件、能力循環與形態 (Sec 2.2–3)</a></li>
+        <li><a href="#sec-3">3. 底層 Harness 工程轉譯 (推論)</a></li>
+        <li><a href="#sec-4">4. Harness 三層優化實務 (Sec 4.3)</a></li>
+        <li><a href="#sec-5">5. Model–Harness 聯合適應 (Sec 4.4)</a></li>
+        <li><a href="#sec-6">6. 結果評估、Harness Tax 與 ROI (Sec 5)</a></li>
+        <li><a href="#sec-7">7. 雙迴圈架構與實戰 Checklist (Sec 6)</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Technical Note Content -->
+    <main class="main-content">
+      <!-- Header Info Bar -->
+      <header class="doc-header">
+        <div class="meta-badges">
+          <span class="badge badge-primary">arXiv:2610.35845v1</span>
+          <span class="badge badge-accent">Agent Harness Design</span>
+          <span class="badge badge-neutral">Enterprise System Engineering</span>
+        </div>
+        <h1>Work Agents: Systems, Capabilities, and Optimization</h1>
+        <p class="doc-subtitle">從「單輪模型輸出」轉向「有狀態數位工作委派」的系統架構、執行期外殼（Harness）設計與評估指南。</p>
+        <div class="meta-grid">
+          <div class="meta-item">
+            <strong>作者團隊</strong>
+            Shanghai Jiao Tong University, HKU, HKUST-GZ, Tsinghua, CUHK, ZJU 等聯合團隊
+          </div>
+          <div class="meta-item">
+            <strong>論文定位</strong>
+            91 頁系統級綜述（近 400 篇文獻，涵蓋系統、能力、優化、評估與前瞻）
+          </div>
+          <div class="meta-item">
+            <strong>閱讀與轉譯視角</strong>
+            聚焦 Agent Harness 底層模組、容錯狀態機、離線優化與企業 Agentic ROI
+          </div>
+        </div>
+      </header>
+
+      <!-- =================================================================
+           CHAPTER 1: 問題與系統視角 (Section 1 & 2.1)
+           ================================================================= -->
+      <section id="sec-1" class="chapter">
+        <h2>1. 問題與系統視角（Section 1 &amp; 2.1）</h2>
+        <p>過去的 LLM Agent 研究大多聚焦於「單次模型輸出」或「孤立的工具呼叫（Tool Call）」，但當企業將真實的數位知識工作（例如跨試算表、商業報告與簡報的同步更新，或受監管的客服與營運流程）委派給 Agent 時，這種簡化視角會立刻失效——你無法只憑模型最後吐出的文字判斷工作是否完成，出錯時也難以釐清究竟是模型推理失誤、工具觀測太髒，還是外部環境狀態早已偏移。</p>
+        <p>為解決這個缺口，論文提出<strong>以工作為中心（work-centric）</strong>的系統視角（見原論文 <code>Figure 1</code>），明確將<strong>工作代理（Work Agent）</strong>定義為「以基礎模型 \(M\) 為決策核心、以執行期外殼 Harness \(H\) 組織觀測與行動、在有狀態數位工作區 \(E\) 中完成委派任務並交付可驗證成果」的完整系統。</p>
+
+        <h3>六大系統元件閉環（Figure 1）</h3>
+        <ul>
+          <li><strong>Task (\(T\)) 任務規格</strong>：不只是一段自然語言提示，而是包含目標（Objective）、限制條件、可用資源、權限邊界（Permissions）與有效完成條件。若是持續性職責（Ongoing Responsibility），還必須約定維護條件、服務期間與結案／續期準則。</li>
+          <li><strong>Model (\(M\)) 決策核心</strong>：接收 Harness 組裝好的 Context，負責解讀資訊、權衡可行方案，並提出回應或行動提案（Proposals）。</li>
+          <li><strong>Harness (\(H\)) 執行期外殼</strong>：介於 \(M\) 與 \(E\) 之間的中介層，統籌 Context 組裝、工具呼叫、長期記憶、Skills 調度、執行控制（Execution Control）、回饋處理與錯誤復原（Recovery）。</li>
+          <li><strong>Workspace (\(E\)) 有狀態環境</strong>：工作實際發生的數位場域，包含彼此連動的檔案、應用程式、業務紀錄、訊息與其他參與者（人類或其他 Agent）。關鍵特性在於：<strong>不只 Agent 的動作會改變 \(E\)，外部事件與其他參與者也會隨時改變它</strong>。</li>
+          <li><strong>Work Outcome (\(O\)) 工作產出</strong>：涵蓋五類結果——(1) 資訊型答案（分析、計畫、可執行規格）；(2) 產物（文件、試算表、簡報、程式碼）；(3) 系統狀態變更（更新資料庫、寄出訊息）；(4) 流程結果（已完成階段、核准與交接）；(5) 約定期間內維持的條件與事件回應。單一委派常同時要求多種產出並維持<strong>跨產出一致性</strong>。</li>
+          <li><strong>Verification (\(V\)) 驗證機制</strong>：由程式（Programs）、人類（Humans）或模型裁判（Model-based Judges）依據規則、Rubric 或 Checklist 檢驗產出、環境狀態與執行紀錄。\(V\) 同時扮演<strong>事後驗收</strong>與<strong>執行中回饋（Feedback during execution）</strong>雙重角色。</li>
+        </ul>
+
+        <div class="math-block">
+          $$(T, E_0) \xrightarrow[\text{closed-loop execution}]{M,\ H} (\tau_{0:t}, E_t, O_t)$$
+          $$S_t = V(T, E_0, \tau_{0:t}, E_t, O_t)$$
+        </div>
+        <p>上述公式（原論文 Equation 1 &amp; 2）將執行與驗證切分清楚：系統從任務 \(T\) 與初始工作區狀態 \(E_0\) 出發，經由 \(M\) 與 \(H\) 的閉環互動，在評估時間點 \(t\) 產生三項可觀測證據——<strong>執行軌跡 \(\tau_{0:t}\)</strong>（截至 \(t\) 的動作與回饋序列）、<strong>當下工作區狀態 \(E_t\)</strong>，以及<strong>已產出成果 \(O_t\)</strong>；驗證器 \(V\) 則綜合比對這三項證據與最初的 \(T, E_0\)，輸出當下驗收狀態 \(S_t\)。即使是單純的問答系統也屬於此框架的特例（只是 \(H\) 極薄、\(E\) 為唯讀材料）。</p>
+
+        <!-- Pure Vector Conceptual Diagram 1 (Desktop + Mobile Pair) -->
+        <figure class="diagram-figure">
+          <svg class="svg-desktop" viewBox="0 0 920 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圖 1：Work Agent 六大系統元件閉環與底層 Harness 五大工程模組對應（桌機版）">
+            <defs>
+              <marker id="d1-arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#076876" />
+              </marker>
+              <marker id="d1-arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#B57F1F" />
+              </marker>
+              <marker id="d1-arr-i" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#374F57" />
+              </marker>
+            </defs>
+
+            <!-- Work Agent Boundary -->
+            <rect x="236" y="14" width="448" height="270" rx="12" fill="#FFFFFF" stroke="#076876" stroke-width="2" stroke-dasharray="7 5" />
+            <text x="460" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="#076876">Work Agent 邊界 (Model M + Harness H)</text>
+
+            <!-- Task (T) -->
+            <rect x="16" y="20" width="186" height="114" rx="10" fill="#FDF6E7" stroke="#B57F1F" stroke-width="1.8" />
+            <text x="30" y="45" font-size="14" font-weight="700" fill="#B57F1F">Task (T)</text>
+            <text x="30" y="68" font-size="13" fill="#0A2229">目標、限制、資源</text>
+            <text x="30" y="88" font-size="13" fill="#0A2229">權限邊界與結案條件</text>
+            <text x="30" y="108" font-size="13" fill="#5F747B">（持續任務含維護期）</text>
+
+            <!-- Work Outcome (O) -->
+            <rect x="16" y="164" width="186" height="120" rx="10" fill="#FFFFFF" stroke="#076876" stroke-width="1.8" />
+            <text x="30" y="189" font-size="14" font-weight="700" fill="#076876">Work Outcome (O)</text>
+            <text x="30" y="212" font-size="13" fill="#0A2229">答案 / 產物 / 狀態變更</text>
+            <text x="30" y="232" font-size="13" fill="#0A2229">流程結果 / 事件回應</text>
+            <text x="30" y="256" font-size="13" fill="#5F747B">要求跨產出一致性</text>
+
+            <!-- Model (M) -->
+            <rect x="256" y="52" width="408" height="72" rx="10" fill="#E8F4F6" stroke="#076876" stroke-width="1.8" />
+            <text x="272" y="77" font-size="14" font-weight="700" fill="#076876">Model (M) 決策核心</text>
+            <text x="272" y="102" font-size="13" fill="#0A2229">解讀 Context · 權衡選項 · 提出行動提案 (Proposals)</text>
+
+            <!-- Harness (H) with 5 Engineering Modules -->
+            <rect x="256" y="156" width="408" height="114" rx="10" fill="#FAF8F4" stroke="#B57F1F" stroke-width="2" />
+            <text x="272" y="180" font-size="14" font-weight="700" fill="#B57F1F">Harness (H) 執行期外殼 — 底層五大工程模組（推論）</text>
+            <rect x="268" y="192" width="122" height="30" rx="5" fill="#FFFFFF" stroke="#E5DFD3" />
+            <text x="329" y="212" text-anchor="middle" font-size="13" fill="#0A2229">State Store</text>
+            <rect x="398" y="192" width="130" height="30" rx="5" fill="#FFFFFF" stroke="#E5DFD3" />
+            <text x="463" y="212" text-anchor="middle" font-size="13" fill="#0A2229">Context Assembler</text>
+            <rect x="536" y="192" width="116" height="30" rx="5" fill="#FFFFFF" stroke="#E5DFD3" />
+            <text x="594" y="212" text-anchor="middle" font-size="13" fill="#0A2229">Tool Middleware</text>
+            <rect x="268" y="229" width="186" height="30" rx="5" fill="#FFFFFF" stroke="#E5DFD3" />
+            <text x="361" y="249" text-anchor="middle" font-size="13" fill="#0A2229">Action Ledger (4級狀態)</text>
+            <rect x="466" y="229" width="186" height="30" rx="5" fill="#FFFFFF" stroke="#E5DFD3" />
+            <text x="559" y="249" text-anchor="middle" font-size="13" fill="#0A2229">Verifier Hook</text>
+
+            <!-- Workspace (E) -->
+            <rect x="718" y="20" width="186" height="264" rx="10" fill="#FFFFFF" stroke="#076876" stroke-width="1.8" />
+            <text x="732" y="45" font-size="14" font-weight="700" fill="#076876">Workspace (E)</text>
+            <text x="732" y="68" font-size="13" font-weight="700" fill="#5F747B">有狀態環境 (Stateful)</text>
+            <text x="732" y="98" font-size="13" fill="#0A2229">• 檔案與文件</text>
+            <text x="732" y="122" font-size="13" fill="#0A2229">• 應用程式與 API</text>
+            <text x="732" y="146" font-size="13" fill="#0A2229">• 業務資料庫紀錄</text>
+            <text x="732" y="170" font-size="13" fill="#0A2229">• 訊息與外部參與者</text>
+            <rect x="730" y="196" width="162" height="72" rx="6" fill="#F3EFE7" stroke="#E5DFD3" />
+            <text x="740" y="218" font-size="13" font-weight="700" fill="#0A2229">雙向變動特性：</text>
+            <text x="740" y="238" font-size="13" fill="#374F57">Agent 行動與外部事件</text>
+            <text x="740" y="256" font-size="13" fill="#374F57">皆會改變 E_t 狀態</text>
+
+            <!-- Verification (V) -->
+            <rect x="236" y="314" width="668" height="62" rx="10" fill="#E8F4F6" stroke="#076876" stroke-width="1.8" />
+            <text x="254" y="339" font-size="14" font-weight="700" fill="#076876">Verification (V) 驗證機制：程式 / 人類 / 模型裁判</text>
+            <text x="254" y="362" font-size="13" fill="#0A2229">檢驗 (τ_0:t, E_t, O_t) 是否符合 Task 需求 → 產生事後評分或執行期回饋</text>
+
+            <!-- Arrows -->
+            <path d="M 202 78 L 222 78 L 222 192 L 252 192" fill="none" stroke="#B57F1F" stroke-width="2" marker-end="url(#d1-arr-a)" />
+            <line x1="388" y1="124" x2="388" y2="152" stroke="#076876" stroke-width="2" marker-end="url(#d1-arr-p)" />
+            <text x="378" y="143" text-anchor="end" font-size="13" font-weight="700" fill="#076876">Proposals</text>
+            <line x1="530" y1="156" x2="530" y2="128" stroke="#B57F1F" stroke-width="2" marker-end="url(#d1-arr-a)" />
+            <text x="540" y="143" text-anchor="start" font-size="13" font-weight="700" fill="#B57F1F">Context</text>
+
+            <line x1="664" y1="192" x2="714" y2="192" stroke="#076876" stroke-width="2" marker-end="url(#d1-arr-p)" />
+            <line x1="718" y1="234" x2="668" y2="234" stroke="#B57F1F" stroke-width="2" marker-end="url(#d1-arr-a)" />
+
+            <line x1="256" y1="224" x2="206" y2="224" stroke="#076876" stroke-width="2" marker-end="url(#d1-arr-p)" />
+            <path d="M 109 284 L 109 345 L 232 345" fill="none" stroke="#374F57" stroke-width="2" marker-end="url(#d1-arr-i)" />
+            <line x1="388" y1="270" x2="388" y2="310" stroke="#374F57" stroke-width="2" marker-end="url(#d1-arr-i)" />
+            <line x1="530" y1="314" x2="530" y2="274" stroke="#076876" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#d1-arr-p)" />
+            <line x1="811" y1="284" x2="811" y2="310" stroke="#374F57" stroke-width="2" marker-end="url(#d1-arr-i)" />
+          </svg>
+
+          <svg class="svg-mobile" viewBox="0 0 420 670" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圖 1：Work Agent 六大系統元件閉環（手機版）">
+            <defs>
+              <marker id="m1-arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#076876" />
+              </marker>
+            </defs>
+            <rect x="14" y="10" width="392" height="72" rx="10" fill="#FDF6E7" stroke="#B57F1F" stroke-width="2" />
+            <text x="28" y="36" font-size="14" font-weight="700" fill="#B57F1F">Task (T) 任務規格</text>
+            <text x="28" y="60" font-size="13" fill="#0A2229">目標、限制、權限邊界與有效完成條件</text>
+            <line x1="210" y1="82" x2="210" y2="108" stroke="#076876" stroke-width="2" marker-end="url(#m1-arr-p)" />
+
+            <rect x="14" y="112" width="392" height="236" rx="10" fill="#FFFFFF" stroke="#076876" stroke-width="2" stroke-dasharray="6 4" />
+            <text x="210" y="136" text-anchor="middle" font-size="14" font-weight="700" fill="#076876">Work Agent (Model M + Harness H)</text>
+            <rect x="28" y="148" width="364" height="62" rx="8" fill="#E8F4F6" stroke="#076876" stroke-width="1.8" />
+            <text x="42" y="172" font-size="14" font-weight="700" fill="#076876">Model (M) 決策核心</text>
+            <text x="42" y="196" font-size="13" fill="#0A2229">解讀 Context、權衡選項、提出行動提案</text>
+            <rect x="28" y="224" width="364" height="110" rx="8" fill="#FAF8F4" stroke="#B57F1F" stroke-width="2" />
+            <text x="42" y="248" font-size="14" font-weight="700" fill="#B57F1F">Harness (H) — 五大底層模組（推論）</text>
+            <text x="42" y="272" font-size="13" fill="#0A2229">• State Store · Context Assembler</text>
+            <text x="42" y="294" font-size="13" fill="#0A2229">• Tool Middleware · Action Ledger</text>
+            <text x="42" y="316" font-size="13" fill="#0A2229">• Verifier Hook（執行期回饋）</text>
+            <line x1="210" y1="348" x2="210" y2="374" stroke="#076876" stroke-width="2" marker-end="url(#m1-arr-p)" />
+
+            <rect x="14" y="378" width="392" height="78" rx="10" fill="#FFFFFF" stroke="#076876" stroke-width="1.8" />
+            <text x="28" y="404" font-size="14" font-weight="700" fill="#076876">Workspace (E) 有狀態環境</text>
+            <text x="28" y="428" font-size="13" fill="#0A2229">檔案、App、資料庫與他人；隨行動與事件變動</text>
+            <line x1="210" y1="456" x2="210" y2="482" stroke="#076876" stroke-width="2" marker-end="url(#m1-arr-p)" />
+
+            <rect x="14" y="486" width="392" height="74" rx="10" fill="#FFFFFF" stroke="#076876" stroke-width="1.8" />
+            <text x="28" y="512" font-size="14" font-weight="700" fill="#076876">Work Outcome (O) 工作產出</text>
+            <text x="28" y="536" font-size="13" fill="#0A2229">答案、產物、狀態變更、流程結果與跨產出一致</text>
+            <line x1="210" y1="560" x2="210" y2="586" stroke="#076876" stroke-width="2" marker-end="url(#m1-arr-p)" />
+
+            <rect x="14" y="590" width="392" height="70" rx="10" fill="#E8F4F6" stroke="#076876" stroke-width="1.8" />
+            <text x="28" y="616" font-size="14" font-weight="700" fill="#076876">Verification (V) 驗證機制</text>
+            <text x="28" y="640" font-size="13" fill="#0A2229">檢驗 (τ_0:t, E_t, O_t)，支援執行期回饋與事後驗收</text>
+          </svg>
+          <figcaption><strong>圖 1</strong>：對照原論文 <code>Figure 1</code> 的 Work Agent 六大系統元件閉環，並將 Harness (\(H\)) 內部轉譯對應至五大底層工程模組（推論）。虛線箭頭代表驗證結果於執行期即時導回 Harness。</figcaption>
+        </figure>
+      </section>
+
+      <!-- =================================================================
+           CHAPTER 2: 工作條件、五大能力循環與五種工作形態 (Section 2.2-2.3 & 3)
+           ================================================================= -->
+      <section id="sec-2" class="chapter">
+        <h2>2. 工作條件、五大能力循環與五種工作形態（Section 2.2–2.3 &amp; 3）</h2>
+
+        <h3>兩大獨立工作條件維度（Figure 2、Table 1）</h3>
+        <p>實務上常誤以「執行步數（Long-Horizon）」或「題目難度」衡量系統複雜度，但論文指出真正決定 Harness 架構壓力的，是兩個概念獨立的維度：</p>
+        <div class="compare-grid">
+          <div class="compare-card primary-top">
+            <h4>縱軸：工作持續性（Work Persistence）</h4>
+            <p>回答<strong>「責任什麼時候可以結案？」</strong>。長步驟不等於高持續性：例如 SWE-bench 雖然要跑幾十步定位、修改與測試，但 Patch 一交出即「交件結案（Closes at delivery）」；反之，每週僅需短步驟巡檢的「季度指標維護」任務，只要期間未滿，責任就「保持開啟（Remains open）」。</p>
+            <p>當結案取決於<strong>其他參與者</strong>（如 \(\tau\)-bench 須等使用者確認才寫入資料庫、TheAgentCompany 須等同事回訊）或<strong>後續外部事件</strong>（如 OSWorld 2.0 途中收到 TeamChat 變更預算須回頭改採購單、VibeLifeBench 環境無通知變動須主動重巡），持續性便顯著拉高。</p>
+          </div>
+          <div class="compare-card accent-top">
+            <h4>橫軸：工作開放性（Work Openness）</h4>
+            <p>回答<strong>「開工前不知道多少事？」</strong>。低開放性任務（如 SQuAD、BFCL 單輪工具呼叫）已將材料與介面預先打包；高開放性則要求 Agent 邊做邊探索整個任務世界。</p>
+            <p>這不只包含從檔案海定位相關文件（Workspace-Bench）或判斷資料散落於哪些 App（AppWorld），還包含處理<strong>雙控共享環境</strong>（\(\tau^2\)-bench 中模擬使用者也會改動狀態）以及<strong>動態探索權限</strong>（如 \(\tau\)-Knowledge 銀行解鎖卡片案例：Agent 查完政策與卡片狀態後，才發現卡片被上安全鎖，自己無權解鎖而須改走資安升級通報）。</p>
+          </div>
+        </div>
+
+        <h3>五大能力循環與 Shared Work Context（Figure 3）</h3>
+        <p>論文以「來源試算表進來新數據，須同步更新商業報告、圖表與簡報」貫穿 Section 2.3，並加上進階條件：報告在等待主管簽核期間（高持續性），某份請求中未提及的上游試算表突然修訂，且未知負責人（高開放性）。面對此類變動，五大能力絕非單向 Pipeline，而是透過<strong>共享工作上下文（Shared Work Context）</strong>（保存任務需求與完成條件、物件與關聯證據、計畫與未決依賴、觀測狀態與檢查結果）串起的閉環：</p>
+        <ol>
+          <li><strong>感知與理解（Perception and Understanding）</strong>：解讀物件內部結構（表頭、單位、期間）與跨物件血緣連結；高持續性下必須揪出<strong>過期證據（stale evidence）</strong>，高開放性下須主動定位未點名的上游檔案。</li>
+          <li><strong>推理與決策（Reasoning and Decision Making）</strong>：權衡目標、限制與證據。關鍵設計在於<strong>將每個決策背後的目標、限制與引用證據寫入 Shared Work Context</strong>，日後來源一變才能迅速判斷舊決策是否失效。</li>
+          <li><strong>規劃與協調（Planning and Coordination）</strong>：安排相依步驟順序（先算分析再改圖表與簡報）與跨參與者交接（Handoffs），並掛起等待外部確認的未決依賴。</li>
+          <li><strong>執行與狀態管理（Execution and State Management）</strong>：在授權範圍內透過工具或介面操作工作區，並以<strong>四級執行狀態階梯</strong>嚴格記錄版本與進度。</li>
+          <li><strong>驗證、修復與重規劃（Verification, Recovery, and Replanning）</strong>：商業報告須同時動用三種驗證——<strong>執行驗證</strong>（重跑公式）、<strong>外部查證</strong>（核對論述與來源）與<strong>視覺檢查</strong>（檢查渲染投影片是否重疊或溢版）。驗證失敗時須依根因精準路由：缺證據回第 1 步、決策疑慮回第 2 步、前提變更回第 3 步、執行出錯回第 4 步。</li>
+        </ol>
+
+        <h3>四級執行狀態階梯（Section 2.3.4）</h3>
+        <p>為防範網路中斷、超時或重試造成重複副作用（Duplicate Effects），Harness 的動作紀錄必須嚴格區分四級狀態：<strong>1. Attempted（已發出）</strong> → <strong>2. Accepted（介面已收 ACK）</strong> → <strong>3. Committed（目標狀態已落盤寫入）</strong> → <strong>4. Verified（已通過需求驗證）</strong>。API 回傳 HTTP 200 OK 只代表 Accepted，絕不等於任務成功；只有 Committed 狀態才能作為下一步的可靠起點。任何狀態不確定的動作必須標記為 <code>Pending</code>，對寄信、寫庫等有副作用操作，重試前必須先執行 <code>Inspect</code> 確認環境現況。</p>
+
+        <!-- Pure Vector Conceptual Diagram 2 (Desktop + Mobile Pair) -->
+        <figure class="diagram-figure">
+          <svg class="svg-desktop" viewBox="0 0 920 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圖 2：工作持續性與開放性矩陣及四級執行狀態階梯（桌機版）">
+            <defs>
+              <marker id="d2-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0A2229" />
+              </marker>
+            </defs>
+
+            <!-- Top Half: 2x2 Matrix -->
+            <text x="16" y="22" font-size="14" font-weight="700" fill="#076876">A. 工作條件 2×2 矩陣（對照 Figure 2）</text>
+            <line x1="112" y1="262" x2="112" y2="38" stroke="#0A2229" stroke-width="2" marker-end="url(#d2-arr)" />
+            <line x1="112" y1="262" x2="896" y2="262" stroke="#0A2229" stroke-width="2" marker-end="url(#d2-arr)" />
+            <text x="102" y="96" text-anchor="end" font-size="13" font-weight="700" fill="#076876">高持續性</text>
+            <text x="102" y="114" text-anchor="end" font-size="13" fill="#5F747B">跨階段/事件</text>
+            <text x="102" y="206" text-anchor="end" font-size="13" font-weight="700" fill="#374F57">低持續性</text>
+            <text x="102" y="224" text-anchor="end" font-size="13" fill="#5F747B">交件即結案</text>
+            <text x="306" y="284" text-anchor="middle" font-size="13" font-weight="700" fill="#374F57">低開放性：預定義任務世界</text>
+            <text x="700" y="284" text-anchor="middle" font-size="13" font-weight="700" fill="#076876">高開放性：執行中動態探索</text>
+
+            <!-- Q3 Top-Left -->
+            <rect x="128" y="42" width="370" height="98" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.6" />
+            <text x="142" y="66" font-size="14" font-weight="700" fill="#076876">服務工作流 (Service Workflows)</text>
+            <text x="142" y="88" font-size="13" fill="#0A2229">工具與政策固定，但須等他人確認才結案</text>
+            <text x="142" y="114" font-size="13" fill="#5F747B">代表：τ-bench · 須暫停/續跑與合規閘門</text>
+
+            <!-- Q4 Top-Right -->
+            <rect x="514" y="42" width="376" height="98" rx="8" fill="#FDF6E7" stroke="#B57F1F" stroke-width="2" />
+            <text x="528" y="66" font-size="14" font-weight="700" fill="#B57F1F">動態持續工作 (Ongoing Work) ★最硬戰場</text>
+            <text x="528" y="88" font-size="13" fill="#0A2229">邊跑邊發現物件與權限，且外部事件隨時推翻前提</text>
+            <text x="528" y="114" font-size="13" fill="#5F747B">代表：OSWorld 2.0, VibeLifeBench</text>
+
+            <!-- Q1 Bottom-Left -->
+            <rect x="128" y="152" width="370" height="98" rx="8" fill="#FAF8F4" stroke="#CFC6B4" stroke-width="1.6" />
+            <text x="142" y="176" font-size="14" font-weight="700" fill="#0A2229">問答型 (Question Answering)</text>
+            <text x="142" y="198" font-size="13" fill="#374F57">證據隨請求附上，回覆答案即結案</text>
+            <text x="142" y="224" font-size="13" fill="#5F747B">代表：SQuAD, DocVQA</text>
+
+            <!-- Q2 Bottom-Right -->
+            <rect x="514" y="152" width="376" height="98" rx="8" fill="#E8F4F6" stroke="#076876" stroke-width="1.6" />
+            <text x="528" y="176" font-size="14" font-weight="700" fill="#076876">資訊檢索型 (Information Seeking)</text>
+            <text x="528" y="198" font-size="13" fill="#0A2229">須主動搜尋跨檔案證據，交件後責任即終止</text>
+            <text x="528" y="224" font-size="13" fill="#5F747B">代表：GAIA, Workspace-Bench</text>
+
+            <!-- Bottom Half: 4-Level Execution State Ladder -->
+            <text x="16" y="320" font-size="14" font-weight="700" fill="#076876">B. 四級執行狀態階梯（Section 2.3.4：API 200 OK ≠ 成功，重試前必先 Inspect）</text>
+
+            <rect x="16" y="336" width="204" height="78" rx="8" fill="#FAF8F4" stroke="#5F747B" stroke-width="1.8" />
+            <text x="30" y="362" font-size="14" font-weight="700" fill="#0A2229">1. Attempted</text>
+            <text x="30" y="384" font-size="13" fill="#374F57">指令已發出，未收回應</text>
+            <text x="30" y="402" font-size="13" fill="#5F747B">（標記 Pending）</text>
+
+            <line x1="220" y1="375" x2="244" y2="375" stroke="#0A2229" stroke-width="2" marker-end="url(#d2-arr)" />
+
+            <rect x="248" y="336" width="204" height="78" rx="8" fill="#FDF6E7" stroke="#B57F1F" stroke-width="1.8" />
+            <text x="262" y="362" font-size="14" font-weight="700" fill="#B57F1F">2. Accepted</text>
+            <text x="262" y="384" font-size="13" fill="#0A2229">介面已回 ACK / 200</text>
+            <text x="262" y="402" font-size="13" fill="#5F747B">（未必已落盤寫入）</text>
+
+            <line x1="452" y1="375" x2="476" y2="375" stroke="#0A2229" stroke-width="2" marker-end="url(#d2-arr)" />
+
+            <rect x="480" y="336" width="204" height="78" rx="8" fill="#E8F4F6" stroke="#076876" stroke-width="2" />
+            <text x="494" y="362" font-size="14" font-weight="700" fill="#076876">3. Committed</text>
+            <text x="494" y="384" font-size="13" fill="#0A2229">狀態已確實落盤改變</text>
+            <text x="494" y="402" font-size="13" fill="#076876">（下一步安全起點）</text>
+
+            <line x1="684" y1="375" x2="708" y2="375" stroke="#0A2229" stroke-width="2" marker-end="url(#d2-arr)" />
+
+            <rect x="712" y="336" width="192" height="78" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="2" />
+            <text x="726" y="362" font-size="14" font-weight="700" fill="#076876">4. Verified</text>
+            <text x="726" y="384" font-size="13" fill="#0A2229">已對照需求驗收通過</text>
+            <text x="726" y="402" font-size="13" fill="#5F747B">（綁定來源版本）</text>
+          </svg>
+
+          <svg class="svg-mobile" viewBox="0 0 420 695" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圖 2：工作條件四象限與四級執行狀態（手機版）">
+            <text x="14" y="24" font-size="14" font-weight="700" fill="#076876">A. 工作條件四象限（Persistence × Openness）</text>
+            <rect x="14" y="36" width="392" height="72" rx="8" fill="#FDF6E7" stroke="#B57F1F" stroke-width="2" />
+            <text x="28" y="60" font-size="14" font-weight="700" fill="#B57F1F">高持續 × 高開放：動態持續工作 (Ongoing Work)</text>
+            <text x="28" y="84" font-size="13" fill="#0A2229">OSWorld 2.0, VibeLifeBench — 動態探索＋事件重算</text>
+
+            <rect x="14" y="118" width="392" height="72" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.6" />
+            <text x="28" y="142" font-size="14" font-weight="700" fill="#076876">高持續 × 低開放：服務工作流 (Service Workflows)</text>
+            <text x="28" y="166" font-size="13" fill="#0A2229">τ-bench — 工具固定，但須暫停等待確認與簽核</text>
+
+            <rect x="14" y="200" width="392" height="72" rx="8" fill="#E8F4F6" stroke="#076876" stroke-width="1.6" />
+            <text x="28" y="224" font-size="14" font-weight="700" fill="#076876">低持續 × 高開放：資訊檢索 (Information Seeking)</text>
+            <text x="28" y="248" font-size="13" fill="#0A2229">GAIA, Workspace-Bench — 主動定位材料、交件結案</text>
+
+            <rect x="14" y="282" width="392" height="68" rx="8" fill="#FAF8F4" stroke="#CFC6B4" stroke-width="1.6" />
+            <text x="28" y="306" font-size="14" font-weight="700" fill="#0A2229">低持續 × 低開放：問答型 (Question Answering)</text>
+            <text x="28" y="330" font-size="13" fill="#374F57">SQuAD, DocVQA — 材料預先提供、答完結案</text>
+
+            <text x="14" y="384" font-size="14" font-weight="700" fill="#076876">B. 四級執行狀態階梯（Section 2.3.4）</text>
+            <rect x="14" y="396" width="392" height="62" rx="8" fill="#FAF8F4" stroke="#5F747B" stroke-width="1.8" />
+            <text x="28" y="422" font-size="14" font-weight="700" fill="#0A2229">1. Attempted 已發出（標記 Pending）</text>
+            <text x="28" y="444" font-size="13" fill="#374F57">未確認對方是否收到，重試前須先 Inspect</text>
+
+            <rect x="14" y="468" width="392" height="62" rx="8" fill="#FDF6E7" stroke="#B57F1F" stroke-width="1.8" />
+            <text x="28" y="494" font-size="14" font-weight="700" fill="#B57F1F">2. Accepted 介面已收（ACK / HTTP 200）</text>
+            <text x="28" y="516" font-size="13" fill="#0A2229">僅代表受理，不等於目標狀態已落盤寫入</text>
+
+            <rect x="14" y="540" width="392" height="62" rx="8" fill="#E8F4F6" stroke="#076876" stroke-width="2" />
+            <text x="28" y="566" font-size="14" font-weight="700" fill="#076876">3. Committed 狀態已寫入（安全起點）</text>
+            <text x="28" y="588" font-size="13" fill="#0A2229">目標環境已確實更新，可作為下一步基準</text>
+
+            <rect x="14" y="612" width="392" height="62" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="2" />
+            <text x="28" y="638" font-size="14" font-weight="700" fill="#076876">4. Verified 通過需求驗證</text>
+            <text x="28" y="660" font-size="13" fill="#0A2229">已對照任務條件確認符合預期且無副作用</text>
+          </svg>
+          <figcaption><strong>圖 2</strong>：上半部為工作持續性與工作開放性的 2×2 矩陣（對照 <code>Figure 2</code>）；下半部為 Section 2.3.4 提出的四級執行狀態階梯，界定工具執行從發出到可信交付的狀態邊界。</figcaption>
+        </figure>
+
+        <h3>五種工作形態與依賴網擴張（Section 3、Table 3）</h3>
+        <p>Section 3 依委派範圍將數位工作劃分為五層（見 <code>Table 3</code>），本質上是 Harness 必須接管的「依賴網（web of dependencies）」不斷擴張的過程：</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>工作形態</th>
+                <th>交付標的</th>
+                <th>Harness 核心工程難題</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Conversation Level</strong></td>
+                <td>資訊型回答、分析、計畫或規格書</td>
+                <td>唯讀環境；重點在跨段落、表格、圖表與註腳的多跳證據整合與約束檢查。</td>
+              </tr>
+              <tr>
+                <td><strong>2. Atomic Action Level</strong></td>
+                <td>單一物件的局部修改（公式、排版、欄位）</td>
+                <td>精準定位目標並確認落盤，同時<strong>保留未被要求改動的既有屬性</strong>。</td>
+              </tr>
+              <tr>
+                <td><strong>3. Multi-step Level</strong></td>
+                <td>透過相依步驟完成單一完整目標</td>
+                <td>維護中間結果、處理前置狀態解鎖，並依執行回饋動態調整後續動作。</td>
+              </tr>
+              <tr>
+                <td><strong>4. Workflow Level</strong></td>
+                <td>推進帶有階段、規則與他人參與的營運流程</td>
+                <td>控管階段交接（Handoffs）、流程合規閘門，以及等待外部審核的暫停／續跑。</td>
+              </tr>
+              <tr>
+                <td><strong>5. Workspace Level</strong></td>
+                <td>跨多個未知檔案、紀錄與系統的開放目標</td>
+                <td>主動發掘相關物件、對齊術語/單位/版本，維護跨物件一致性與來源血緣（Source Lineage）。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-accent">
+          <div class="callout-title">兩個極易混淆的邊界釐清</div>
+          <ul>
+            <li><strong>Atomic Action Level 看「目標範圍」，而非底層步數</strong>：即使修改一個投影片元件需要十幾次滑鼠與鍵盤操作，只要委派的是局部修改，仍屬 Atomic Action Level。且論文特別引用 <em>LLMs Corrupt Your Documents When You Delegate</em> 提醒：委派編輯時極易誤傷非目標區域。</li>
+            <li><strong>Agent 內部拆階段 ≠ Workflow Level</strong>：例如 Anthropic Research 系統內部雖拆為「搜尋子代理階段」與「附加引用階段」，但因使用者僅要求「一份有來源的研究報告」，這仍屬 Multi-step Level 的執行組織。真正的 Workflow Level 是<strong>流程本身屬於委派驗收條件</strong>——如 CXBench 在受監管客服場景將最終結果與流程合規分開計分，若改對資料卻漏掉法規揭露或使用者同意，即判為<strong>假通過（false pass）</strong>。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           CHAPTER 3: 底層 Harness 工程實作轉譯（推論）
+           ================================================================= -->
+      <section id="sec-3" class="chapter">
+        <h2>3. 底層 Harness 工程實作轉譯（推論）</h2>
+        <p><span class="tag-label tag-unspec">原文未說明</span>原論文屬於系統級綜述，並未規定底層的程式碼架構、資料表 Schema 或訊息協議。<span class="tag-label tag-infer">推論</span>若將上述抽象概念轉譯為可落地的企業級 Harness 工程藍圖，核心原則是<strong>將「狀態、依賴、權限、驗收」從脆弱的對話視窗 <code>messages[]</code> 中抽離，變成 Harness 內可持久化、可確定性檢查的軟體物件</strong>。</p>
+
+        <h3>五大基本骨架模組（推論）</h3>
+        <ol>
+          <li><strong>Structured State Store（外部狀態儲存）</strong>：對應 Shared Work Context 與論文提及的 InfiAgent（將計畫、產物與進度存於獨立 task directory）。以 JSON / SQLite / Redis 持久化維護四個區塊：<code>requirements</code>（驗收清單與權限邊界）、<code>object_registry</code>（已讀物件與版本號／ETag，用來偵測 stale evidence）、<code>dependency_graph</code>（產出與來源的血緣關係）、<code>pending_wait</code>（卡住的外部審核或待回覆對象）。</li>
+          <li><strong>Context Assembler（上下文組裝器）</strong>：每輪呼叫 LLM 前，不再無腦傾倒完整歷史，而是從 State Store 撈出「有效需求＋相關物件摘要＋近期觀測」動態拼裝 Prompt。</li>
+          <li><strong>Tool Middleware（工具執行中介層）</strong>：攔截模型提出的 Tool Call，統一執行前置檢查（權限、版本比對）、錯誤翻譯（將髒亂 Stack Trace 轉為結構化恢復提示）與輸出過濾。</li>
+          <li><strong>Action Ledger（動作帳本）</strong>：借鏡分散式系統的 Idempotency 與 Transaction Log，為每個具副作用的工具呼叫記錄 <code>attempted → accepted → committed → verified</code> 四級狀態；崩潰重啟時凡見 <code>attempted/accepted</code> 一律先查現況，禁止盲目重送。</li>
+          <li><strong>Verifier Hook（驗證掛鉤）</strong>：在關鍵寫入或交付前觸發外部程式斷言、試算表重算或獨立檢查器；未通過時將失敗條件寫回 State Store，觸發局部修復。</li>
+        </ol>
+
+        <h3>四大進階防呆機制（推論）</h3>
+        <div class="compare-grid">
+          <div class="compare-card">
+            <h4>1. Suspend / Resume &amp; Event Router</h4>
+            <p>仿照 Temporal（Durable Execution）非同步狀態機。遇 <code>pending_wait</code> 時將 State Store 與 Action Ledger 序列化存盤並釋放運算資源；同時向 Event Router 註冊<strong>被動 Webhook</strong>（Slack／簽核回呼）與<strong>主動 Cron 輪詢</strong>（偵測無通知的環境變動），事件到達時再 Re-hydrate 喚醒續跑。</p>
+          </div>
+          <div class="compare-card">
+            <h4>2. Reactive Invalidation DAG</h4>
+            <p>借鏡 Makefile / Bazel 與 Data Interpreter 的依賴圖。每個決策與產出節點皆掛載 <code>depends_on</code>（含來源版本號）。一旦上游檔案從 <code>@v3</code> 變為 <code>@v4</code>，Harness 直接透過<strong>確定性圖遍歷</strong>將受影響下游標記為 <code>STALE</code> 並僅局部重算，不靠 LLM 猜測。</p>
+          </div>
+          <div class="compare-card">
+            <h4>3. State-Machine Gated Tooling (Policy Gate)</h4>
+            <p>不把合規要求只寫在 System Prompt 祈禱模型遵守。在 Tool Middleware 實作條件式工具鎖：高風險寫入（如 <code>update_db</code>）綁定 State Store 旗標（如 <code>user_consent_recorded == true</code>），未達前置條件即硬攔截並回傳 <code>PRECONDITION_FAILED</code>，杜絕 CXBench 式的假通過。</p>
+          </div>
+          <div class="compare-card">
+            <h4>4. Pre-Write Snapshot &amp; Blast-Radius Diff</h4>
+            <p>針對檔案與紀錄寫入建立影子副本（Shadow Copy），Commit 前跑輕量級 Structural Diff 檢查<strong>影響半徑（Blast Radius）</strong>。<span class="tag-label tag-example">示意範例</span>若任務僅授權修改「Q3 營收」分頁，Diff 卻偵測到「Q1 總表」遭刪行，直接阻斷提交並退回 Diff 摘要要求修正。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           CHAPTER 4: Harness 三層優化實務 (Section 4.3, Table 6)
+           ================================================================= -->
+      <section id="sec-4" class="chapter">
+        <h2>4. Harness 三層優化實務（Section 4.3、Table 6）</h2>
+        <p>即使底層模型強大，證據不可見、工具介面粗糙或經驗治理失當仍會導致任務失敗。Section 4.3（<code>Table 6</code>）將 Harness 的可優化面拆解為三大層級。</p>
+
+        <h3>4.3.1 觀測與行動介面（Observation &amp; Action Interfaces）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>代表方法</th>
+                <th>可編輯對象與核心機制</th>
+                <th>實證效果與 Harness 設計啟發</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>SWE-agent</strong></td>
+                <td>專為 Agent 設計的檔案搜尋、固定視窗檢視與內建語法檢查之編輯介面（ACI）。</td>
+                <td>避免 <code>cat</code>/<code>grep</code> 傾倒數千行雜訊；編輯前語法檢查可當場擋下壞狀態寫入。</td>
+              </tr>
+              <tr>
+                <td><strong>TACO</strong></td>
+                <td>在終端機與模型間插入 Adapter，維護跨任務 <strong>Global Rule Pool</strong> 動態演化輸出過濾規則。</td>
+                <td>在 6 個基準上端對端總 Token 消耗下降 <strong>12%–27%</strong>（規則演化佔不到 2%），成功率反升 <strong>0.36–6.02 個百分點</strong>。</td>
+              </tr>
+              <tr>
+                <td><strong>Trace-Free+</strong></td>
+                <td>漸進遷移訓練工具描述生成器，從看 Trace 改寫過渡到<strong>冷啟動無 Trace</strong> 也能重寫新工具 Schema。</td>
+                <td>解決企業新接 API／MCP 工具無歷史軌跡的痛點，可泛化至 100 個以上候選工具。</td>
+              </tr>
+              <tr>
+                <td><strong>JTPRO</strong></td>
+                <td>拿執行回饋<strong>同步反思優化</strong>全域指令（Global Instructions）與單一工具 Schema。</td>
+                <td>把跨工具共通慣例（時區、日期、ID 格式）拉高至 Global Prompt 降冗餘，將工具專屬消歧義規則留於 Local Schema。</td>
+              </tr>
+              <tr>
+                <td><strong>PRISM</strong></td>
+                <td>將失敗軌跡分群，把工具邊界可確定性檢查的錯誤路由至<strong>可執行 Middleware</strong>，策略問題才改 Prompt；並用 <code>RelLift 95</code> 防過擬合。</td>
+                <td>畫出清晰界線：凡能在工具邊界靠程式碼正規化或檢查前置條件的（如寫入前版本樂觀鎖），一律寫進 Middleware，別浪費 Prompt 空間。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>單變因隔離紀律</strong>：論文引述 Mercor/SkyRL 的實務經驗——務必在<strong>固定同一個模型與任務集</strong>下評估介面改動。在還沒動到模型權重前，先把工具行為與觀測處理修對即可顯著拉高基準，且後續模型訓練的收益也能轉移到其他程式碼型 Harness。</p>
+
+        <h3>4.3.2 工作流與執行控制（Workflows &amp; Execution Control）</h3>
+        <p>控制力光譜由弱到強依序為：<strong>Prompt 層（GEPA）</strong> → <strong>工作流圖層（AFlow）</strong> → <strong>外殼程式碼層（Meta-Harness）</strong>。其中兩個架構模式極具參考價值：</p>
+        <ul>
+          <li><strong>AutoDesign（雙層分離）</strong>：將「用渲染與 Critic 回饋修正當前單一海報」與「分析跨任務重複瑕疵以升級設計 Harness 本身」徹底分開。</li>
+          <li><strong>JIT-Agent（動態組裝）</strong>：訓練獨立的 Designer 模型，依據凍結執行器的獎勵、延遲與成本，為當前任務即時生成專屬 Harness 流程。</li>
+        </ul>
+
+        <div class="callout">
+          <div class="callout-title"><span class="tag-label tag-infer">推論</span>線上 Runtime Harness vs. 離線 Feedback / Enhancement 的架構切分</div>
+          <p>論文在 Section 4.3.2 指出「重複檢視、重試與人工介入」是優化流程的最直接訊號。在底層工程上，這些衍生指標<strong>不應塞在線上 Harness 計算</strong>，而應明確分工（亦呼應 <code>Figure 5</code> 與 <code>Figure 10</code>）：</p>
+          <ul>
+            <li><strong>線上 Runtime Harness</strong>：保持極輕量，只負責 (1) <strong>結構化埋點（Structured Telemetry）</strong>（打上 <code>target_object_id</code>、<code>version_hash</code>、<code>tool_error_code</code>、<code>actor_type</code>）；(2) <strong>硬性熔斷（Online Circuit Breaker）</strong>（如連續失敗 3 次即止血跳出或轉人工）。</li>
+            <li><strong>離線 Feedback / Enhancement 管線</strong>：收回 Trajectory 後批次計算 <code>redundant_read_count</code>（重複讀取未變動檔案）、<code>retry_loop_trigger</code>（高頻重試工具）、<code>human_takeover_step</code>（人工接管點）並跨軌跡聚類，作為修改 Middleware 或流程圖的客觀依據。</li>
+          </ul>
+        </div>
+
+        <h3>4.3.3 長上下文、記憶與技能（Long Context, Memory &amp; Skills）</h3>
+        <p>單純放大 Context Window 無法解決工具輸出過長、重複觀測與資訊過期問題。論文拆解出三層治理策略：</p>
+        <ul>
+          <li><strong>活躍上下文釘選（Active Context）</strong>：如 MemGPT 管理活躍區與外部儲存搬移。做 Context 壓縮時，必須將「當前有效需求、相關物件版本號、未決依賴」設為<strong>釘選區塊（Pinned State Block）</strong><span class="tag-label tag-infer">推論</span>，絕不參與截斷。</li>
+          <li><strong>跨任務經驗記憶（Memory）</strong>：不能只存成功 SOP。<strong>ReasoningBank</strong> 同時從成功與失敗軌跡抽取策略（對應底層的 <code>positive_patterns</code> 與 <code>anti_patterns</code><span class="tag-label tag-infer">推論</span>）；<strong>ACE</strong> 透過「生成 → 反思 → 策展（Curation）」持續維護與瘦身 Playbook。</li>
+          <li><strong>Tool 與 Skill 的邊界（SkillSmith）與驗證式編輯（SkillOpt、CodeSkill）</strong>：<strong>穩定的確定性操作下沉封裝成可執行 Tool；告訴模型何時用、怎麼組合與變通的程序性指導才寫成 Skill</strong>。<span class="tag-label tag-infer">推論</span>底層可為每個 Skill 建立類似 <code>package.json</code> 的 <strong>Skill Manifest</strong>（宣告 <code>requires_tools</code>、<code>requires_skills</code>、<code>conflicts_with</code> 與 Token 預算），並嚴格區分更新節奏：<strong>Task Record（當前任務狀態）即時更新；Skill Library（全域技能庫）則走 CI 驗證閘道</strong>，經多任務回歸測試確認無退步才合併。</li>
+        </ul>
+      </section>
+
+      <!-- =================================================================
+           CHAPTER 5: Model-Harness 聯合適應與失敗診斷 (Section 4.4)
+           ================================================================= -->
+      <section id="sec-5" class="chapter">
+        <h2>5. Model–Harness 聯合適應與失敗診斷（Section 4.4、Figure 7、Table 7–8）</h2>
+
+        <h3>隱性耦合與外殼減法審查</h3>
+        <p>Model 與 Harness 並非獨立黑盒，而是互相塑造的（見 <code>Figure 7</code>、<code>Table 7</code>）：</p>
+        <ul>
+          <li><strong>Harness-Aware Policy Training</strong>：如 Spreadsheet-RL、UI-Copilot、Agent Lightning 直接在真實外殼內訓練策略，讓模型學會與外殼配合（例如習慣觀測壓縮的模型會主動呼叫檢索工具撈回資訊）。因此部署外殼必須與訓練外殼介面相容。</li>
+          <li><strong>Joint Adaptation（聯合適應）</strong>：如 Co-Harness、Fast-Slow Training、VERA 交替更新權重與外殼／Skill。關鍵洞察在於：<strong>當初為了幫弱模型兜底而寫死的繁瑣防呆步驟（拐杖），在模型升級後反而會變成束縛效能與燒 Token 的腳鐐</strong>。</li>
+        </ul>
+        <p><span class="tag-label tag-infer">推論</span>工程上每次模型換代，應執行論文建議的 <strong>2×2 控制變因矩陣</strong>——在相同任務與相容介面下比較 \((M_0, H_0)\)、\((M_1, H_0)\)、\((M_0, H_1)\)、\((M_1, H_1)\)（針對持續性任務，更應從同一工作區快照喚醒並注入相同外部變動進行對比），並同步做 <strong>Scaffold Pruning（外殼減法審查）</strong>，測驗關掉舊防呆步驟後新模型是否更快更穩。</p>
+
+        <h3>經驗歸屬邊界：什麼進權重？什麼留外殼？</h3>
+        <p>論文引述 <strong>Component Routing</strong> 的實驗結論給出清晰切分：<strong>高頻重複的底層感知與通用行為模式（如 GUI 元件定位規律）適合進 Model Weights；依賴當下狀態的程序、變動事實、進行中的任務承諾與企業業務規則，則應留在 Harness / Context / External Records</strong>。這直接提醒企業團隊：切勿拿微調（SFT / RL）去硬記隨時會改的公司流程與政策。</p>
+
+        <h3>自我演進的兩大實證鐵律（Section 4.4.3、Table 7）</h3>
+        <div class="callout callout-danger">
+          <div class="callout-title">實證警告：沒有可執行驗證的自動演化會災難性退步</div>
+          <ul>
+            <li><strong>VERSE（優化器遞迴自我改進 RSI 對照實驗）</strong>：在固定模型權重下演化執行外殼 \(h\) 與優化器 \(G\)。測試準確率：基準線 <strong>39.20%</strong>；僅加可執行驗證 <strong>39.81%</strong>；驗證與自我演化並用達 <strong>41.05%</strong>；但<strong>若拿掉可執行驗證只開自我演化，準確率直接暴跌至 31.79%</strong>。</li>
+            <li><strong>WorkRover（先修環境，再怪模型）</strong>：透過因子相容性重播（Factorial Compatibility Replay）找出最小環境修復集合，相較於粗暴套用全部修復，將<strong>跨任務回歸率從 7.0% 壓低至 0.7%</strong>（標準化模型 Token 成本為 <strong>1.00 vs. 0.59</strong>）。</li>
+          </ul>
+        </div>
+
+        <h3>失敗證據診斷表（對照原論文 Table 8）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>離線軌跡觀察到的失敗證據</th>
+                <th>論文建議改動目標</th>
+                <th>論文建議驗證方式</th>
+                <th>底層 Harness / 系統對應動作（推論）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>必要證據已清楚呈現，但模型反覆犯同樣的錯</td>
+                <td>訓練模型的理解或行動模式（動 Model）</td>
+                <td>固定同 Harness，以未見過物件與請求測試該決策</td>
+                <td>升級模型、補 Few-shot，或進入資料收集與微調</td>
+              </tr>
+              <tr>
+                <td>證據缺失、被截斷，或難以檢索</td>
+                <td>修改觀測介面與檢索機制（動 Interface）</td>
+                <td>固定同 Model，比較證據找回率、成功率與 Context 成本</td>
+                <td>調校 Post-call Filter、Context Assembler 釘選規則或檢索工具</td>
+              </tr>
+              <tr>
+                <td>中斷恢復或來源資料更新後，依賴關係遺失</td>
+                <td>修改工作流與外部狀態儲存（動 State / Workflow）</td>
+                <td>從存檔狀態喚醒重跑，檢查未決依賴與受影響產物</td>
+                <td>修補 State Store Schema、Reactive Invalidation DAG 或 Suspend/Resume</td>
+              </tr>
+              <tr>
+                <td>系統自認完成，但過不了獨立需求檢查</td>
+                <td>修改需求擷取與驗證機制（動 Verification）</td>
+                <td>用獨立檢查器測漏抓率、誤殺率與評估成本</td>
+                <td>強化 Verifier Hook、於 Tool Middleware 補上 Policy Gate</td>
+              </tr>
+              <tr>
+                <td>重播診斷出 Context、任務、外殼或驗證器不相容</td>
+                <td>修復訓練／測試環境本身（動 Environment）</td>
+                <td>確認修復後可執行、保留原需求且支持跨環境遷移</td>
+                <td>先修 Eval 沙盒、Mock API 或過時評測腳本，暫緩改動 Agent</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           CHAPTER 6: 結果導向評估、Harness Tax 與 Agentic ROI (Section 5)
+           ================================================================= -->
+      <section id="sec-6" class="chapter">
+        <h2>6. 結果導向評估、Harness Tax 與 Agentic ROI（Section 5、Table 10–12）</h2>
+        <p>基準分數從來不只是模型的分數，而是 <code>Model + Harness + Tool Config + Budget</code> 的聯合表現。Section 5（<code>Table 10</code>–<code>Table 12</code>）從驗收標的、裁判機制、指標陷阱一路延伸到真實經濟回報。</p>
+
+        <h3>四層評估標的與副作用盲區（Section 5.2.1）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>評估標的層級</th>
+                <th>驗收對象</th>
+                <th>常見盲區與代表基準設計</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Answer-level</strong></td>
+                <td>文字、數字、結構化回答</td>
+                <td>答案矇對但背後查詢錯誤（CRMArena 僅評最終答案）。</td>
+              </tr>
+              <tr>
+                <td><strong>Artifact-level</strong></td>
+                <td>程式碼、Excel、簡報、文件</td>
+                <td>OmegaUse-OfficeVal 要求檔案必須<strong>可開啟、可編輯</strong>，且對破壞非目標區域直接扣分。</td>
+              </tr>
+              <tr>
+                <td><strong>Environment-state-level</strong></td>
+                <td>資料庫、網頁、系統最終狀態</td>
+                <td>WorkBench 與 AutomationBench 皆會檢查「<strong>不該被改動的資料表／欄位</strong>」以防副作用。</td>
+              </tr>
+              <tr>
+                <td><strong>Workflow-level</strong></td>
+                <td>跨系統、多檔案與合規流程</td>
+                <td>ToolSandbox 同時定義必經 <strong>Milestones</strong> 與禁踩 <strong>Minefields</strong>——踩雷即歸零。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>三種裁判機制與三層漏斗 Eval Pipeline</h3>
+        <p>自動化裁判分為 <strong>Rule-based</strong>（程式斷言，可重現零幻覺）、<strong>LLM-as-a-Judge</strong>（適合語意與專業 Rubric，如 Finance Agent v2 三模型評審團、CI-Work 逐條查機密外洩）與 <strong>Agent-as-a-Judge</strong>（評審自帶工具開檔查公式，如 Workspace-Bench、BankerToolBench）。實務上多採混搭（如 WildClawBench 結合程式副作用稽核與 LLM/VLM Judge）；且 <strong>StartupBench</strong> 發現「<strong>每個 Rubric 條目開一個獨立 Judge Session</strong>」與領域專家的對齊度顯著高於單一整體評審。</p>
+        <p><span class="tag-label tag-infer">推論</span>企業內部 Eval Pipeline 建議做成<strong>三層漏斗</strong>：(1) 第一層確定性閘道（檔案可開、非目標欄位無汙染、未踩 Minefields，沒過直接 0 分省錢）；(2) 第二層隔離式 Rubric Judge（拆成原子條目平行送審）；(3) 第三層可控 Agent Judge（僅需跨檔重算時啟用並限制步數）。</p>
+
+        <h3>指標陷阱與 Harness 解耦（Section 5.3–5.4）</h3>
+        <ul>
+          <li><strong>重複穩定度（\(pass@k\) vs. \(pass^k\)）</strong>：\(pass@k\) 只要 \(k\) 次中對 1 次即過關；由 \(\tau\)-bench 提出、APEX-Agents 採用的 <strong>\(pass^k\)</strong> 則要求<strong>連續 \(k\) 次全數成功</strong>，更能反映企業自動化可靠度。</li>
+          <li><strong>一票否決與負權重</strong>：為防平均分掩蓋致命錯誤，Finance Agent v2 設有 <strong>Dealbreaker</strong> 條目，PRBench 則對標準給予 <strong>\(-10\) 到 \(+10\)</strong> 的整數權重，踩到不當內容直接倒扣。</li>
+          <li><strong>解耦 Agent Harness 與 Eval Harness</strong>：論文明確區分執行期外殼（OpenHands、SWE-agent、Codex、Claude Code）與評測外殼（BrowserGym、Harbor、Inspect AI）。HAL 與 Harness-Bench 證明同模型配不同外殼落差極大，因此 Eval Harness 應只認初始狀態 \(E_0\)、終態 \(E_t\)、產出 \(O_t\) 與標準化軌跡，確保跨架構可比。</li>
+        </ul>
+
+        <h3>從準確率到真實商業價值：Harness Tax、READY 與 Agentic ROI（Section 5.5）</h3>
+        <ul>
+          <li><strong>效能－成本前緣與 HarnessTax</strong>：HAL 以 <strong>Pareto Frontier</strong> 同時比較分數與成本；<strong>HarnessTax</strong> 實證「同一個模型換不同 Harness，成功率相近時 API 成本卻可能天差地遠」；<em>Better Harnesses, Smaller Models</em> 則證明透過自動適配外殼，小模型也能壓低高達 90% 成本達到高性價比。</li>
+          <li><strong>工作價值加權</strong>：SWE-Lancer 對應真實市場報酬、OmegaUse-OfficeVal 以人類工時與價格加權，避免在低價值玩具任務過度優化。</li>
+          <li><strong>Agentic ROI 與 READY</strong>：<strong>Agentic ROI</strong> 點出真正阻礙部署的不是模型分數，而是「交付品質＋省下人力時間 −（API 成本＋人類描述需求、檢查與修正的隱形成本）」；<strong>READY</strong> 進一步實證：兩個自主準確率相近的 Agent，在相同可靠度門檻下所需的<strong>人類審核成本（Human Oversight）</strong>可能截然不同。</li>
+        </ul>
+        <div class="callout callout-accent">
+          <div class="callout-title"><span class="tag-label tag-infer">推論</span>提升 Agentic ROI 的底層交付介面設計（Auditability）</div>
+          <p>若 Agent 只吐出最終結果卻無證據鏈，人類為了揪出那 10% 的錯誤得從頭重算，ROI 瞬間轉負。Harness 交卷時應直接從 State Store 輸出結構化的<strong>來源血緣（Source Lineage）、關鍵決策依據與變更前後 Diff 摘要</strong>，把人類驗收時間從 20 分鐘壓縮至 2 分鐘。</p>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           CHAPTER 7: 持續委派的雙迴圈架構與實戰 Checklist (Section 6)
+           ================================================================= -->
+      <section id="sec-7" class="chapter">
+        <h2>7. 持續委派的雙迴圈架構與實戰 Checklist（Section 6、Figure 10–11）</h2>
+
+        <h3>雙迴圈耦合與線上更新策略閘道（Section 6.3、Figure 10）</h3>
+        <p>長期運行的 Work Agent 由兩個互相咬合的迴圈組成（<code>Figure 10</code>）：<strong>工作執行迴圈（Work Execution Loop）</strong>依賴持久化工作紀錄推進跨 Session 責任；<strong>能力改進迴圈（Capability Improvement Loop）</strong>從執行歷史與下游回饋診斷瓶頸、提出升級並在獨立測試環境驗證。</p>
+        <p>當新能力通過離線測試準備上線時，不能盲目熱更新——若新預測演算法改變了其他團隊已在使用的預算口徑，將直接打壞既有承諾。論文要求先對照「進行中工作（Current Work）」評估影響半徑與<strong>淨效益（Net Benefit：扣掉重算、重驗與跨團隊重新協調成本後是否划算）</strong>，再決定三種更新策略之一：<strong>Apply（直接套用）</strong>、<strong>Migrate（遷移並重算受影響的進行中工作）</strong>，或 <strong>Retain（進行中任務鎖定舊流程，新週期再切換）</strong>。</p>
+
+        <!-- Pure Vector Conceptual Diagram 3 (Desktop + Mobile Pair) -->
+        <figure class="diagram-figure">
+          <svg class="svg-desktop" viewBox="0 0 920 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圖 3：持續委派的雙迴圈架構與線上更新策略閘道（桌機版）">
+            <defs>
+              <marker id="d3-arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#076876" />
+              </marker>
+              <marker id="d3-arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#B57F1F" />
+              </marker>
+            </defs>
+
+            <!-- Top Loop: Work Execution Loop -->
+            <rect x="16" y="16" width="604" height="126" rx="10" fill="#E8F4F6" stroke="#076876" stroke-width="1.8" />
+            <text x="32" y="40" font-size="14" font-weight="700" fill="#076876">工作執行迴圈 (Work Execution Loop) — 線上持久化推進</text>
+            <rect x="32" y="54" width="168" height="68" rx="8" fill="#FFFFFF" stroke="#076876" />
+            <text x="44" y="80" font-size="13.5" font-weight="700" fill="#0A2229">觀測與決策</text>
+            <text x="44" y="102" font-size="13" fill="#374F57">檢查來源版本與現況</text>
+            <line x1="200" y1="88" x2="226" y2="88" stroke="#076876" stroke-width="2" marker-end="url(#d3-arr-p)" />
+
+            <rect x="230" y="54" width="168" height="68" rx="8" fill="#FFFFFF" stroke="#076876" />
+            <text x="242" y="80" font-size="13.5" font-weight="700" fill="#0A2229">執行與驗證</text>
+            <text x="242" y="102" font-size="13" fill="#374F57">落盤動作並查核結果</text>
+            <line x1="398" y1="88" x2="424" y2="88" stroke="#076876" stroke-width="2" marker-end="url(#d3-arr-p)" />
+
+            <rect x="428" y="54" width="176" height="68" rx="8" fill="#FFFFFF" stroke="#076876" />
+            <text x="440" y="80" font-size="13.5" font-weight="700" fill="#0A2229">更新 Work Record</text>
+            <text x="440" y="102" font-size="13" fill="#374F57">保留已確認與未決項</text>
+
+            <!-- Bottom Loop: Capability Improvement Loop -->
+            <rect x="16" y="198" width="604" height="126" rx="10" fill="#FDF6E7" stroke="#B57F1F" stroke-width="1.8" />
+            <text x="32" y="222" font-size="14" font-weight="700" fill="#B57F1F">能力改進迴圈 (Capability Improvement Loop) — 離線診斷與驗證</text>
+            <rect x="32" y="236" width="168" height="68" rx="8" fill="#FFFFFF" stroke="#B57F1F" />
+            <text x="44" y="262" font-size="13.5" font-weight="700" fill="#0A2229">從軌跡診斷</text>
+            <text x="44" y="284" font-size="13" fill="#374F57">聚類瓶頸與使用回饋</text>
+            <line x1="200" y1="270" x2="226" y2="270" stroke="#B57F1F" stroke-width="2" marker-end="url(#d3-arr-a)" />
+
+            <rect x="230" y="236" width="168" height="68" rx="8" fill="#FFFFFF" stroke="#B57F1F" />
+            <text x="242" y="262" font-size="13.5" font-weight="700" fill="#0A2229">提出定向升級</text>
+            <text x="242" y="284" font-size="13" fill="#374F57">修 Skill / 外殼 / 權重</text>
+            <line x1="398" y1="270" x2="424" y2="270" stroke="#B57F1F" stroke-width="2" marker-end="url(#d3-arr-a)" />
+
+            <rect x="428" y="236" width="176" height="68" rx="8" fill="#FFFFFF" stroke="#B57F1F" />
+            <text x="440" y="262" font-size="13.5" font-weight="700" fill="#0A2229">獨立環境測試</text>
+            <text x="440" y="284" font-size="13" fill="#374F57">可執行驗證確認增益</text>
+
+            <!-- Vertical Feed: Execution History -> Diagnose -->
+            <line x1="116" y1="142" x2="116" y2="194" stroke="#374F57" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#d3-arr-a)" />
+            <text x="126" y="174" font-size="13" font-weight="700" fill="#374F57">執行歷史與下游回饋</text>
+
+            <!-- Right Gate: Scope & Timing -->
+            <rect x="656" y="16" width="248" height="308" rx="10" fill="#FFFFFF" stroke="#0A2229" stroke-width="2" />
+            <text x="672" y="42" font-size="14" font-weight="700" fill="#0A2229">更新範圍與時機閘道</text>
+            <text x="672" y="64" font-size="13" fill="#5F747B">比對進行中工作與淨效益</text>
+
+            <rect x="672" y="82" width="216" height="64" rx="8" fill="#E8F4F6" stroke="#076876" stroke-width="1.6" />
+            <text x="684" y="106" font-size="13.5" font-weight="700" fill="#076876">1. Apply 直接套用</text>
+            <text x="684" y="128" font-size="13" fill="#0A2229">不影響既有承諾即上線</text>
+
+            <rect x="672" y="160" width="216" height="68" rx="8" fill="#FDF6E7" stroke="#B57F1F" stroke-width="1.6" />
+            <text x="684" y="184" font-size="13.5" font-weight="700" fill="#B57F1F">2. Migrate 遷移重算</text>
+            <text x="684" y="206" font-size="13" fill="#0A2229">沿依賴圖重驗並重啟交接</text>
+
+            <rect x="672" y="242" width="216" height="66" rx="8" fill="#FAF8F4" stroke="#5F747B" stroke-width="1.6" />
+            <text x="684" y="266" font-size="13.5" font-weight="700" fill="#0A2229">3. Retain 鎖定舊版</text>
+            <text x="684" y="288" font-size="13" fill="#374F57">舊任務跑完、新週期切換</text>
+
+            <!-- Connectors to Right Gate -->
+            <line x1="620" y1="88" x2="652" y2="88" stroke="#076876" stroke-width="2" marker-end="url(#d3-arr-p)" />
+            <line x1="620" y1="270" x2="652" y2="270" stroke="#B57F1F" stroke-width="2" marker-end="url(#d3-arr-a)" />
+            <path d="M 656 170 L 636 170 L 636 118 L 624 118" fill="none" stroke="#076876" stroke-width="2" marker-end="url(#d3-arr-p)" />
+          </svg>
+
+          <svg class="svg-mobile" viewBox="0 0 420 530" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圖 3：雙迴圈架構與更新策略閘道（手機版）">
+            <rect x="14" y="12" width="392" height="122" rx="10" fill="#E8F4F6" stroke="#076876" stroke-width="1.8" />
+            <text x="28" y="38" font-size="14" font-weight="700" fill="#076876">1. 工作執行迴圈 (Work Execution Loop)</text>
+            <text x="28" y="64" font-size="13" fill="#0A2229">觀測與決策 → 執行與驗證 → 更新 Work Record</text>
+            <text x="28" y="88" font-size="13" fill="#374F57">維持跨 Session 狀態、版本與未決依賴</text>
+            <text x="28" y="112" font-size="13" font-weight="700" fill="#076876">↓ 輸出執行歷史與下游使用回饋</text>
+
+            <rect x="14" y="152" width="392" height="122" rx="10" fill="#FDF6E7" stroke="#B57F1F" stroke-width="1.8" />
+            <text x="28" y="178" font-size="14" font-weight="700" fill="#B57F1F">2. 能力改進迴圈 (Capability Improvement)</text>
+            <text x="28" y="204" font-size="13" fill="#0A2229">軌跡診斷 → 提出定向升級 → 獨立環境驗證</text>
+            <text x="28" y="228" font-size="13" fill="#374F57">修補 Skill、Harness 或模型權重</text>
+            <text x="28" y="252" font-size="13" font-weight="700" fill="#B57F1F">↓ 進入上線前影響半徑與淨效益評估</text>
+
+            <rect x="14" y="292" width="392" height="224" rx="10" fill="#FFFFFF" stroke="#0A2229" stroke-width="2" />
+            <text x="28" y="318" font-size="14" font-weight="700" fill="#0A2229">3. 更新範圍與時機閘道（對照進行中工作）</text>
+            <rect x="28" y="332" width="364" height="50" rx="6" fill="#E8F4F6" stroke="#076876" />
+            <text x="40" y="362" font-size="13.5" font-weight="700" fill="#076876">Apply 直接套用：不影響既有承諾即上線</text>
+            <rect x="28" y="392" width="364" height="50" rx="6" fill="#FDF6E7" stroke="#B57F1F" />
+            <text x="40" y="422" font-size="13.5" font-weight="700" fill="#B57F1F">Migrate 遷移重算：沿依賴圖重驗並重啟交接</text>
+            <rect x="28" y="452" width="364" height="50" rx="6" fill="#FAF8F4" stroke="#5F747B" />
+            <text x="40" y="482" font-size="13.5" font-weight="700" fill="#0A2229">Retain 鎖定舊版：舊任務跑完、新週期再切換</text>
+          </svg>
+          <figcaption><strong>圖 3</strong>：對照原論文 <code>Figure 10</code> 的雙迴圈持續委派架構。線上執行與離線改進透過「更新範圍與時機閘道」銜接，避免升級過程打壞進行中的工作承諾。</figcaption>
+        </figure>
+
+        <h3>底層工程對應（推論）與三個企業前瞻細節</h3>
+        <ul>
+          <li><strong>底層雙迴圈實作三件套</strong><span class="tag-label tag-infer">推論</span>：(1) <strong>In-Flight Version Pinning</strong>（飛行中任務於 State Store 釘死 <code>harness_version</code>、<code>skill_bundle_hash</code>、<code>model_id</code>，預設採 Drain-and-Switch）；(2) <strong>非原子失敗與補償操作</strong>（借鏡論文引用的 <strong>SagaLLM</strong> 與 <strong>Atomix</strong>，高副作用工具配對實作 <code>execute()</code> / <code>inspect()</code> / <code>compensate()</code>）；(3) <strong>有效性依賴圖</strong>（借鏡 <strong>StateGuard</strong> 的 Validity Graph，串起限制條件、版本變數與結論以精準算出重工成本）。</li>
+          <li><strong>Memory 按權責與效期四層切分（Section 6.2.2）</strong>：不可把所有記憶混成單一向量表，必須嚴格區分 <strong>Preference（風格偏好）</strong>、<strong>Judgment（專家權衡準則）</strong>、<strong>Commitment（已生效承諾）</strong> 與 <strong>Authorization（授權邊界）</strong>，並綁定角色、來源與有效期間（搭配 <strong>Zep</strong> 時序知識圖譜與 <strong>ChronoMem</strong> 記憶版控回滾）。</li>
+          <li><strong>防範多代理交接「邊界中繼資料蒸發」（Section 6.1.2）</strong>：論文引用 <em>Facts without rules: Boundary metadata collapse in multi-agent LLM handoffs</em>，指出純文字交接常讓結論數字傳過去、但前提假設與授權範圍蒸發。<span class="tag-label tag-infer">推論</span>底層應強制結構化 <strong>Handoff Envelope</strong>：<code>{ payload, assumptions[], constraints[], source_refs[], delegated_scope }</code>。</li>
+          <li><strong>警惕自動化反諷與三角價值指標（Section 6.2.3 &amp; 6.4、Figure 11）</strong>：Change.org 引入 AI 輔助後請願書文字變好但平台成效未升；且依經典 <em>Ironies of Automation</em>，當執行加速，瓶頸將轉移至人類審核與整合。最終衡量須看 <code>Figure 11</code> 的三角平衡：<strong>Accepted work（符合驗收）× Value in use（真實決策價值）÷ Total effort（人類規格＋監督＋除錯＋算力總成本）</strong>。</li>
+        </ul>
+
+        <h3>全篇總結：企業 Agent Harness Design 五層實戰 Checklist</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>架構層級</th>
+                <th>關鍵設計問題（對照論文核心）</th>
+                <th>底層 Harness 具體落地動作（推論）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. 狀態與持久性</strong></td>
+                <td>跨 Session 暫停、重啟或外部變動時，狀態會不會亂？</td>
+                <td>抽離 <code>messages[]</code> 建 Structured State Store；實作 Suspend/Resume；有副作用動作走 4 級狀態帳本與重試前 <code>inspect()</code>。</td>
+              </tr>
+              <tr>
+                <td><strong>2. 介面與防呆</strong></td>
+                <td>工具回傳太髒、模型老填錯參數，或改檔誤傷別處？</td>
+                <td>Tool Middleware 實作前置樂觀鎖／合規 Policy Gate、Pre-Write Diff 控管影響半徑、回傳端掛載可演化 Post-call Filter。</td>
+              </tr>
+              <tr>
+                <td><strong>3. 記憶與技能治理</strong></td>
+                <td>Context 爆掉、Skill 互打，或誤把業務規則拿去微調？</td>
+                <td>釘選需求/版本/依賴不參與壓縮；確定性流程下沉成 Tool、決策指導留作 Skill；Skill 變更走 CI 閘道；Memory 按權責與效期分層。</td>
+              </tr>
+              <tr>
+                <td><strong>4. 評測與 ROI</strong></td>
+                <td>分數好看但上線常抽風，或人類檢查比自己做還累？</td>
+                <td>解耦 Agent Harness 與 Eval Harness；必看 \(pass^k\) 與 Dealbreaker；交付介面內建來源血緣與 Diff 摘要，拉正 Agentic ROI。</td>
+              </tr>
+              <tr>
+                <td><strong>5. 雙迴圈演化</strong></td>
+                <td>離線優化怎麼避免越改越爛、或打壞進行中任務？</td>
+                <td>線上只做輕量結構化埋點＋熔斷，離線分析強制綁定可執行驗證（避開 VERSE 陷阱）；升級前判 Apply/Migrate/Retain 並做飛行中版本鎖定。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- INTERACTIVE_IDEAS
+  1. 四級執行狀態與中斷重啟模擬器 (4-Level Execution State & Crash Recovery Simulator)：
+     讓工程師點擊模擬「寄送外部通知」或「更新報表資料庫」在不同階段（Attempted / Accepted / Committed / Verified）發生網路逾時或 Process 當機，視覺化展示 Naive 重試如何引發重複副作用，以及加入 Action Ledger + Inspect() 後如何安全恢復。
+  2. 失敗證據診斷與 2×2 Model-Harness 控制變因互動面板 (Failure Diagnosis & 2×2 Matrix Explorer)：
+     讓使用者勾選離線軌跡看到的症狀（如重複讀取、假通過、來源變更未重算），自動高亮對應 Table 8 應該修改的層級（Model / Interface / State / Verification / Environment），並提供 (M0, H0) 至 (M1, H1) 的假設性成本與成功率對比試算。
+  -->
+</body>
+</html>

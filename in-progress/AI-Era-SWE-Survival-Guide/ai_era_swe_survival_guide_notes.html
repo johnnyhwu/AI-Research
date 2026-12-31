@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 時代軟體工程師生存指南：從寫碼歸零到代理人系統工程</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* DataSci Ocean Palette & Editorial Tech Note Design Tokens */
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --border-subtle: #E2E8F0;
+      --ocean-deep: #0B2545;
+      --ocean-primary: #0284C7;
+      --ocean-teal: #0D9488;
+      --accent-amber: #D97706;
+      --accent-coral: #E11D48;
+      --text-main: #1E293B;
+      --text-muted: #475569;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Noto Sans TC', 'PingFang TC', sans-serif;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code, .font-mono-term {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Reading Progress Bar */
+    #reading-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #0284C7 0%, #0D9488 100%);
+      z-index: 100;
+      transition: width 0.08s ease-out;
+    }
+
+    /* Dual-Layout Responsive SVG Control */
+    .svg-desktop {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .svg-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
+
+    @media (max-width: 768px) {
+      .svg-desktop {
+        display: none;
+      }
+      .svg-mobile {
+        display: block;
+      }
+    }
+
+    /* Epistemic Tag Styling */
+    .ep-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.1rem 0.45rem;
+      border-radius: 0.375rem;
+      vertical-align: middle;
+      margin-left: 0.25rem;
+      letter-spacing: 0.01em;
+    }
+    .ep-source {
+      background-color: #E0F2FE;
+      color: #0369A1;
+      border: 1px solid #BAE6FD;
+    }
+    .ep-consensus {
+      background-color: #CCFBF1;
+      color: #0F766E;
+      border: 1px solid #99F6E4;
+    }
+    .ep-inference {
+      background-color: #FEF3C7;
+      color: #B45309;
+      border: 1px solid #FDE68A;
+    }
+
+    /* Interactive Checklist Item */
+    .habit-check:checked + .habit-content .habit-title {
+      text-decoration: line-through;
+      color: #94A3B8;
+    }
+    .habit-check:checked + .habit-content {
+      opacity: 0.72;
+    }
+
+    /* Smooth Scroll Offset for Sticky Nav */
+    section[id] {
+      scroll-margin-top: 4.75rem;
+    }
+
+    /* Custom Scrollbar for Tables */
+    .table-wrap::-webkit-scrollbar {
+      height: 6px;
+    }
+    .table-wrap::-webkit-scrollbar-thumb {
+      background-color: #CBD5E1;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Reading Progress Bar -->
+  <div id="reading-progress" aria-hidden="true"></div>
+
+  <!-- Sticky Navigation Bar -->
+  <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-[#E2E8F0]">
+    <div class="max-w-[920px] mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-14">
+        <a href="#top" class="flex items-center gap-2 font-bold text-[#0B2545] text-sm sm:text-base tracking-tight">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#0284C7]"></span>
+          <span>AI 時代工程師生存指南</span>
+        </a>
+
+        <!-- Desktop TOC Links -->
+        <div class="hidden md:flex items-center gap-5 text-xs font-medium text-[#475569]">
+          <a href="#sec-identity" class="hover:text-[#0284C7] transition-colors">1. 身分危機與疲勞</a>
+          <a href="#sec-methodology" class="hover:text-[#0284C7] transition-colors">2. 方法論交鋒</a>
+          <a href="#sec-battlefield" class="hover:text-[#0284C7] transition-colors">3. 新戰場與風險</a>
+          <a href="#sec-framework" class="hover:text-[#0284C7] transition-colors">4. 生存行動框架</a>
+          <a href="#sec-references" class="hover:text-[#0284C7] transition-colors">參考來源</a>
+        </div>
+
+        <!-- Mobile Menu Toggle -->
+        <button id="mobile-menu-btn" type="button" aria-label="展開目錄" aria-expanded="false"
+          class="md:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E2E8F0] text-xs font-semibold text-[#0B2545] bg-[#F8FAFC] hover:bg-slate-100">
+          <span>目錄</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mobile Collapsible TOC -->
+      <div id="mobile-menu" class="hidden md:hidden pb-3 pt-1 border-t border-[#E2E8F0]">
+        <div class="flex flex-col gap-1 text-sm font-medium text-[#475569]">
+          <a href="#sec-identity" class="mobile-nav-link px-2 py-2 rounded-lg hover:bg-slate-100 hover:text-[#0284C7]">1. 身分危機與認知疲勞</a>
+          <a href="#sec-methodology" class="mobile-nav-link px-2 py-2 rounded-lg hover:bg-slate-100 hover:text-[#0284C7]">2. 方法論正面交鋒</a>
+          <a href="#sec-battlefield" class="mobile-nav-link px-2 py-2 rounded-lg hover:bg-slate-100 hover:text-[#0284C7]">3. 新戰場與結構性風險</a>
+          <a href="#sec-framework" class="mobile-nav-link px-2 py-2 rounded-lg hover:bg-slate-100 hover:text-[#0284C7]">4. 生存行動框架</a>
+          <a href="#sec-references" class="mobile-nav-link px-2 py-2 rounded-lg hover:bg-slate-100 hover:text-[#0284C7]">參考來源與延伸閱讀</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Wrapper -->
+  <main id="top" class="max-w-[920px] mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <article class="space-y-12">
+
+      <!-- Editorial Header -->
+      <header class="bg-white rounded-2xl border border-[#E2E8F0] p-6 sm:p-10 shadow-sm">
+        <div class="flex flex-wrap items-center gap-2 mb-4">
+          <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#E0F2FE] text-[#0369A1]">2026 軟體工程範式綜述</span>
+          <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#CCFBF1] text-[#0F766E]">Agentic Engineering</span>
+          <span class="text-xs text-[#475569] ml-auto">最後更新：2026 年 12 月</span>
+        </div>
+
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-[#0B2545] tracking-tight leading-snug mb-3">
+          AI 時代軟體工程師生存指南：從寫碼歸零到代理人系統工程
+        </h1>
+        <p class="text-base sm:text-lg text-[#475569] font-medium mb-6">
+          當生成式 AI 將程式碼的邊際生產成本壓至趨近於零，工程師的身分認同、協作方法論與核心護城河如何重組？
+        </p>
+
+        <!-- Executive Summary Box -->
+        <div class="rounded-xl bg-[#F8FAFC] border-l-4 border-[#0284C7] p-4 sm:p-5 mb-6">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#0284C7] mb-1.5">核心摘要</div>
+          <p class="text-sm sm:text-base text-[#1E293B] leading-relaxed">
+            過去三十年，軟體工程師的職業核心圍繞著手寫、閱讀與除錯程式碼；但在 2026 年，生成式 AI 已將「寫出能動的程式」徹底商品化。跨足學術界、前沿 AI 實驗室與資深系統架構師的共識指出，工程師並未失去價值，而是戰場全面轉移至<strong>高階規格不變量定義、確定性驗證護欄、多代理基礎設施，以及對真實失敗模式與產品品味的判斷力</strong>。本筆記彙整九組科技圈權威視角，系統性拆解認知疲勞成因、方法論正面分歧、結構性風險與可落地的生存框架。
+          </p>
+        </div>
+
+        <!-- Source Authority Tags -->
+        <div>
+          <div class="text-xs font-semibold text-[#475569] mb-2">收錄權威觀點來源：</div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-[#E2E8F0] text-xs font-medium text-[#1E293B]">ACM/IEEE Fellow</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-[#E2E8F0] text-xs font-medium text-[#1E293B]">Anthropic</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-[#E2E8F0] text-xs font-medium text-[#1E293B]">Andrej Karpathy</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-[#E2E8F0] text-xs font-medium text-[#1E293B]">Simon Willison</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-[#E2E8F0] text-xs font-medium text-[#1E293B]">Mitchell Hashimoto</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-[#E2E8F0] text-xs font-medium text-[#1E293B]">Uncle Bob</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-[#E2E8F0] text-xs font-medium text-[#1E293B]">Kent Beck</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-[#E2E8F0] text-xs font-medium text-[#1E293B]">Stanford CS</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Table 1: Authority Overview -->
+      <section class="bg-white rounded-2xl border border-[#E2E8F0] p-6 sm:p-8 shadow-sm">
+        <div class="flex items-baseline justify-between flex-wrap gap-2 mb-4">
+          <h2 class="text-lg sm:text-xl font-bold text-[#0B2545]">表 1：2026 科技圈權威視角總覽表</h2>
+          <span class="ep-tag ep-consensus">業界共識與分歧地圖</span>
+        </div>
+        <p class="text-sm text-[#475569] mb-4">
+          在深入拆解實務框架之前，先透過表 1 對齊九組來自學術研究、AI 工具創造者、企業平台主管與軟體架構元老的核心立場，藉此看清「哪些已成共識、哪些仍在正面交鋒」。
+        </p>
+
+        <div class="table-wrap overflow-x-auto rounded-xl border border-[#E2E8F0]">
+          <table class="w-full text-left border-collapse min-w-[680px]">
+            <thead>
+              <tr class="bg-[#F8FAFC] border-b border-[#E2E8F0] text-xs font-bold text-[#0B2545] uppercase tracking-wider">
+                <th class="py-3 px-4 w-1/4">代表人物 / 身份</th>
+                <th class="py-3 px-4 w-1/5">視角定位</th>
+                <th class="py-3 px-4">核心主張與關鍵概念</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#E2E8F0] text-sm">
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 px-4 font-semibold text-[#0B2545]">Sebastian Elbaum &amp; Nenad Medvidović<div class="text-xs font-normal text-[#475569]">ACM / IEEE Fellow</div></td>
+                <td class="py-3 px-4 text-[#475569]">軟體工程研究與教育</td>
+                <td class="py-3 px-4">提出<strong>向左移與向上移 (Shifting Left &amp; Up)</strong>：人力前移至需求與規格、上移至系統驗證；手寫很慢的安全網消失後，模糊規格配 AI 測試會製造「假安全感」。</td>
+              </tr>
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 px-4 font-semibold text-[#0B2545]">Boris Cherny<div class="text-xs font-normal text-[#475569]">Claude Code 之父</div></td>
+                <td class="py-3 px-4 text-[#475569]">第一線 AI 工具創造者</td>
+                <td class="py-3 px-4">定義<strong>軟體奇點 (Software Singularity)</strong>：開發快過規劃，團隊放棄長期 roadmap；但連頂尖模型仍會漏抓嚴重 bug，必須把每次失誤轉為自動化驗證。</td>
+              </tr>
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 px-4 font-semibold text-[#0B2545]">Katelyn Lesse<div class="text-xs font-normal text-[#475569]">Anthropic 平台主管</div></td>
+                <td class="py-3 px-4 text-[#475569]">企業級多代理系統工程</td>
+                <td class="py-3 px-4">點出多代理四大系統難題（有狀態沙箱、大腦與手分離、短效授權、緊急中止）；揭露 Anthropic 以影子流量完成 Python→Rust 重寫並廢除傳統手寫演算法面試。</td>
+              </tr>
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 px-4 font-semibold text-[#0B2545]">Andrej Karpathy<div class="text-xs font-normal text-[#475569]">OpenAI 共同創辦人</div></td>
+                <td class="py-3 px-4 text-[#475569]">範式定義者</td>
+                <td class="py-3 px-4">從 Vibe Coding 演進至<strong>代理人工程 (Agentic Engineering)</strong>；提出<strong>鋸齒狀智慧 (Jagged Intelligence)</strong> 與可驗證性，強調「可以外包思考，但不能外包理解」。</td>
+              </tr>
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 px-4 font-semibold text-[#0B2545]">Simon Willison<div class="text-xs font-normal text-[#475569]">Django 共同作者</div></td>
+                <td class="py-3 px-4 text-[#475569]">27 年資深實戰開發者</td>
+                <td class="py-3 px-4">剖析<strong>深藍焦慮 (Deep Blue)</strong>、<strong>AI 躁症 (AI Mania)</strong> 與<strong>承重決策 (Load-bearing Decisions)</strong> 密集化；警示 AI 資安漏洞雪崩，主張人類的核心價值在於<strong>主體能動性 (Agency)</strong>。</td>
+              </tr>
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 px-4 font-semibold text-[#0B2545]">Mitchell Hashimoto<div class="text-xs font-normal text-[#475569]">HashiCorp 創辦人</div></td>
+                <td class="py-3 px-4 text-[#475569]">系統工具與底層實戰派</td>
+                <td class="py-3 px-4">主張讀碼是光譜（外圍放手、核心必讀）；痛批業界陷入把「能動」當「好用」的 <strong>AI 精神病 (AI Psychosis)</strong>，區分單次結果 (Outcomes) 與產出系統 (Outcome Machines)。</td>
+              </tr>
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 px-4 font-semibold text-[#0B2545]">Robert C. Martin<div class="text-xs font-normal text-[#475569]">Uncle Bob / Clean Code 作者</div></td>
+                <td class="py-3 px-4 text-[#475569]">50 年軟體工藝元老</td>
+                <td class="py-3 px-4">反對規格驅動開發（直指瀑布模型復辟）；以<strong>確定性約束衣 (Deterministic Straightjacket)</strong>（CRAP、突變測試、相依檢查）驅動多代理流水線取代人眼逐行讀碼。</td>
+              </tr>
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 px-4 font-semibold text-[#0B2545]">Kent Beck<div class="text-xs font-normal text-[#475569]">敏捷宣言 / TDD 之父</div></td>
+                <td class="py-3 px-4 text-[#475569]">敏捷與架構大師</td>
+                <td class="py-3 px-4">稱 AI 為擅長「看起來合理」的<strong>神燈精靈 (The Genie)</strong>；提出<strong>功能 vs. 未來選項 (Features vs. Futures)</strong>，強調必須定期停下<strong>擦刀 (Wipe the Knife)</strong> 整理架構。</td>
+              </tr>
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 px-4 font-semibold text-[#0B2545]">Chris Piech<div class="text-xs font-normal text-[#475569]">史丹佛大學資工教授</div></td>
+                <td class="py-3 px-4 text-[#475569]">頂尖資工教育視角</td>
+                <td class="py-3 px-4">語法是可拋棄的一半，問題拆解與系統架構判斷才是持久資產；若缺乏底層基礎，工程師根本無從察覺 AI 在早期埋下的結構爛攤子。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 1: Identity Crisis & Cognitive Fatigue -->
+      <section id="sec-identity" class="bg-white rounded-2xl border border-[#E2E8F0] p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="border-b border-[#E2E8F0] pb-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#0284C7] mb-1">Section 01</div>
+          <h2 class="text-xl sm:text-2xl font-bold text-[#0B2545]">身分危機與認知疲勞：為什麼 AI 寫了 98% 的程式，工程師反而更累？</h2>
+        </div>
+
+        <p class="text-[#1E293B]">
+          直覺上，當 AI 承接了絕大部分的程式碼撰寫工作，軟體工程師應該迎來前所未有的輕鬆；但第一線資深開發者的真實體感卻恰恰相反——<strong>工具越強大，心理焦慮越深，大腦的日終疲勞度甚至遠高於純手寫時代。</strong>這波衝擊由三股結構性力量同時疊加而成。
+        </p>
+
+        <!-- Sub-block 1.1 -->
+        <div class="space-y-2">
+          <h3 class="text-lg font-bold text-[#0B2545]">1. 深藍焦慮與「12 個月壓縮 10 年轉型」的認同斷層</h3>
+          <p class="text-[#1E293B]">
+            Simon Willison 借用 1997 年擊敗西洋棋世界冠軍的超級電腦，將這種看家本領突然被機器追平的失落感命名為<strong>深藍焦慮 (Deep Blue)</strong> <span class="ep-tag ep-source">來源：Simon Willison</span>。他甚至提及純數學界的真實衝擊：有教授將博士生苦思三年的題目交給模型後直接獲得完整證明，最終選擇隱瞞結果以免徹底摧毀學生的研究動力。
+          </p>
+          <p class="text-[#1E293B]">
+            在企業第一線，Anthropic 平台主管 Katelyn Lesse 也觀察到高度一致的現象：這波衝擊中最痛苦的，往往是將自我價值深度綁定在「坐在鍵盤前親手敲出優雅程式碼」的工程師 <span class="ep-tag ep-source">來源：Katelyn Lesse</span>。歷史上馬車夫或接線生的職業轉型長達十年，但軟體工程的典範翻轉在短短 <strong>12 個月內</strong> 劇烈發生，幾乎不留心理緩衝期。
+          </p>
+        </div>
+
+        <!-- Sub-block 1.2 -->
+        <div class="space-y-3">
+          <h3 class="text-lg font-bold text-[#0B2545]">2. 腦力消耗不降反升的三個日常機制</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4">
+              <div class="text-xs font-bold text-[#0284C7] mb-1">機制 A｜喘息區消失</div>
+              <h4 class="font-bold text-[#0B2545] text-sm mb-2">承重決策 (Load-bearing Decisions) 密集化</h4>
+              <p class="text-xs text-[#475569] leading-relaxed">
+                過去寫程式累了，還能挑個下午補測試、整理命名當作喘息；現在低認知負荷的雜活被 Agent 秒殺，留給人類的全是系統邊界、架構權衡與業務邏輯等高風險決策，大腦整天處於高壓輸出狀態。
+              </p>
+            </div>
+            <div class="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4">
+              <div class="text-xs font-bold text-[#0D9488] mb-1">機制 B｜多工調度員</div>
+              <h4 class="font-bold text-[#0B2545] text-sm mb-2">高頻上下文切換疲勞</h4>
+              <p class="text-xs text-[#475569] leading-relaxed">
+                上下文卸載到 Agent 後，工程師不再怕被打斷，反而誘發同時並行操作 5、6 個專案或數十個 Agent 的習慣。從單執行緒深度心流被迫轉為高頻審查與排錯的調度員，切換成本極高。
+              </p>
+            </div>
+            <div class="rounded-xl bg-[#FFFBEB] border border-[#FDE68A] p-4">
+              <div class="text-xs font-bold text-[#D97706] mb-1">機制 C｜算力不睡覺</div>
+              <h4 class="font-bold text-[#0B2545] text-sm mb-2">AI 躁症 (AI Mania) 與被迫轉型管理</h4>
+              <p class="text-xs text-[#475569] leading-relaxed">
+                當原本需兩週的難題幾小時就被解掉，人容易產生「Agent 沒在跑就在浪費時間」的焦慮，甚至睡前還在排程通宵任務；同時，AI 強迫原本只想走純技術路線的工程師一夕之間扛起管理者般的任務拆解與委派責任。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-block 1.3 -->
+        <div class="space-y-2">
+          <h3 class="text-lg font-bold text-[#0B2545]">3. 隱形緩衝消失：手寫很慢，其實曾是我們的安全網</h3>
+          <p class="text-[#1E293B]">
+            如圖 1 所示，兩位 ACM/IEEE Fellow（Elbaum &amp; Medvidović）點出了一個極度反直覺的結構變化：過去團隊總嫌手寫程式碼太慢、太繁瑣，但這種「高摩擦」其實默默充當著<strong>安全網</strong>——工程師在慢慢實作的過程裡，會自然撞見需求矛盾與遺漏的邊界條件並即時補救 <span class="ep-tag ep-source">來源：Elbaum &amp; Medvidović</span>。如今無摩擦的 AI 生成抽走了這層緩衝，迫使工程師在工作軸線上大幅<strong>向左移 (Shifting Left)</strong> 並<strong>向上移 (Shifting Up)</strong>。
+          </p>
+        </div>
+
+        <!-- FIGURE 1: Paradigm Shift Coordinate Map -->
+        <figure class="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:p-5">
+          <!-- Desktop SVG -->
+          <svg class="svg-desktop" viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圖 1：軟體工程典範移轉座標圖（向左移 × 向上移與認知負載重組）">
+            <rect x="0" y="0" width="820" height="430" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" />
+            <!-- Title -->
+            <text x="28" y="34" font-size="15" font-weight="700" fill="#0B2545">軟體工程典範移轉座標圖：向左移 (Shifting Left) × 向上移 (Shifting Up)</text>
+            <text x="28" y="54" font-size="12" fill="#475569">寫碼成本歸零後，人類介入點從「右下角微觀實作」全面移往「左上角宏觀規格與驗證」</text>
+
+            <!-- Quadrant Background Zones -->
+            <rect x="76" y="76" width="350" height="142" rx="8" fill="#E0F2FE" fill-opacity="0.55" stroke="#0284C7" stroke-width="1.5" stroke-dasharray="5 4" />
+            <rect x="444" y="232" width="346" height="132" rx="8" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5" />
+
+            <!-- Axes -->
+            <!-- Y Axis (Abstraction) -->
+            <line x1="64" y1="376" x2="64" y2="74" stroke="#0B2545" stroke-width="2" />
+            <polygon points="64,66 59,78 69,78" fill="#0B2545" />
+            <text x="22" y="228" font-size="12" font-weight="700" fill="#0B2545" transform="rotate(-90 22 228)" text-anchor="middle">抽象層級 (Abstraction Level)</text>
+            <text x="56" y="92" font-size="11" font-weight="600" fill="#0284C7" text-anchor="end">宏觀</text>
+            <text x="56" y="368" font-size="11" font-weight="600" fill="#64748B" text-anchor="end">微觀</text>
+
+            <!-- X Axis (Timeline) -->
+            <line x1="64" y1="376" x2="796" y2="376" stroke="#0B2545" stroke-width="2" />
+            <polygon points="804,376 792,371 792,381" fill="#0B2545" />
+            <text x="435" y="408" font-size="12" font-weight="700" fill="#0B2545" text-anchor="middle">軟體開發時間軸 (Development Lifecycle Timeline)</text>
+            <text x="80" y="394" font-size="11" font-weight="600" fill="#0284C7">上游：需求與規格定義</text>
+            <text x="790" y="394" font-size="11" font-weight="600" fill="#64748B" text-anchor="end">下游：寫碼、除錯與修 Patch</text>
+
+            <!-- Target Zone (Top-Left: New Human High-Value Zone) -->
+            <rect x="92" y="90" width="318" height="26" rx="6" fill="#0284C7" />
+            <text x="251" y="107" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">2026 人類高價值戰場（左移 × 上移）</text>
+            <text x="96" y="138" font-size="12" fill="#0B2545"><tspan font-weight="700">• 需求與規格：</tspan>釐清商業目標、釘死不變量契約</text>
+            <text x="96" y="160" font-size="12" fill="#0B2545"><tspan font-weight="700">• 系統與邊界：</tspan>高階架構、介面整合、產品品味</text>
+            <text x="96" y="182" font-size="12" fill="#0B2545"><tspan font-weight="700">• 確定性驗證：</tspan>設計自動化測試與驗證護欄</text>
+            <rect x="96" y="192" width="310" height="20" rx="4" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1" />
+            <text x="251" y="206" font-size="11" font-weight="700" fill="#B45309" text-anchor="middle">日常雜活清空 → 承重決策 (Load-bearing) 密集化</text>
+
+            <!-- Legacy Zone (Bottom-Right: Automated by AI Agents) -->
+            <rect x="460" y="246" width="314" height="26" rx="6" fill="#64748B" />
+            <text x="617" y="263" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">傳統手寫核心區（今由 AI Agent 高速接管）</text>
+            <text x="464" y="294" font-size="12" fill="#334155">• 逐行撰寫程式碼、語法細節與樣板實作</text>
+            <text x="464" y="316" font-size="12" fill="#334155">• 單步追迴圈變數、局部除錯、修補 Legacy Patch</text>
+            <rect x="464" y="330" width="306" height="22" rx="4" fill="#FFE4E6" stroke="#E11D48" stroke-width="1" />
+            <text x="617" y="345" font-size="11" font-weight="700" fill="#BE123C" text-anchor="middle">警示：「手寫很慢」的摩擦安全網已徹底消失</text>
+
+            <!-- Diagonal Shift Arrow -->
+            <path d="M 452 276 Q 380 250 340 222" fill="none" stroke="#0D9488" stroke-width="3.5" stroke-linecap="round" />
+            <polygon points="332,216 346,217 339,229" fill="#0D9488" />
+            <rect x="456" y="138" width="320" height="66" rx="8" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.2" />
+            <text x="470" y="159" font-size="12" font-weight="700" fill="#0F766E">宏觀修復悖論 (Macro-Fix Paradox)</text>
+            <text x="470" y="177" font-size="11.5" fill="#134E4A">程式依然在「微觀層 (Code)」當機壞掉，</text>
+            <text x="470" y="194" font-size="11.5" fill="#134E4A">但工程師被迫在「宏觀層 (Spec / 護欄)」追根究柢。</text>
+          </svg>
+
+          <!-- Mobile SVG -->
+          <svg class="svg-mobile" viewBox="0 0 380 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圖 1 手機版：軟體工程典範移轉座標圖">
+            <rect x="0" y="0" width="380" height="540" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" />
+            <text x="18" y="30" font-size="15" font-weight="700" fill="#0B2545">軟體工程典範移轉：左移 × 上移</text>
+            <text x="18" y="49" font-size="12" fill="#475569">從微觀手寫實作，全面移往宏觀規格與驗證</text>
+
+            <!-- Top Box: New Human Zone -->
+            <rect x="16" y="68" width="348" height="170" rx="10" fill="#E0F2FE" fill-opacity="0.6" stroke="#0284C7" stroke-width="1.5" />
+            <rect x="28" y="80" width="324" height="28" rx="6" fill="#0284C7" />
+            <text x="190" y="99" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">2026 人類高價值區（上游 × 宏觀）</text>
+            <text x="30" y="128" font-size="13" fill="#0B2545"><tspan font-weight="700">• 向左移：</tspan>釐清商業目標、釘死不變量規格</text>
+            <text x="30" y="152" font-size="13" fill="#0B2545"><tspan font-weight="700">• 向上移：</tspan>系統架構、介面整合、產品品味</text>
+            <text x="30" y="176" font-size="13" fill="#0B2545"><tspan font-weight="700">• 驗證層：</tspan>設計確定性自動化護欄與測試</text>
+            <rect x="28" y="192" width="324" height="34" rx="6" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1" />
+            <text x="190" y="213" font-size="12" font-weight="700" fill="#B45309" text-anchor="middle">雜活清空 → 承重決策 (Load-bearing) 密集化</text>
+
+            <!-- Upward Shift Arrow -->
+            <line x1="190" y1="296" x2="190" y2="250" stroke="#0D9488" stroke-width="3.5" />
+            <polygon points="190,242 182,256 198,256" fill="#0D9488" />
+            <rect x="92" y="256" width="196" height="24" rx="12" fill="#CCFBF1" stroke="#0D9488" stroke-width="1" />
+            <text x="190" y="272" font-size="11.5" font-weight="700" fill="#0F766E" text-anchor="middle">人力全面上移與前置</text>
+
+            <!-- Middle Box: Macro-Fix Paradox -->
+            <rect x="16" y="304" width="348" height="72" rx="10" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.2" />
+            <text x="30" y="328" font-size="13" font-weight="700" fill="#0F766E">宏觀修復悖論 (Macro-Fix Paradox)</text>
+            <text x="30" y="348" font-size="12" fill="#134E4A">程式仍在微觀層 (Code) 壞掉，但工程師</text>
+            <text x="30" y="365" font-size="12" fill="#134E4A">必須在宏觀層 (Spec / 護欄) 追根究柢。</text>
+
+            <!-- Bottom Box: Legacy Automated Zone -->
+            <rect x="16" y="392" width="348" height="132" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5" />
+            <rect x="28" y="404" width="324" height="28" rx="6" fill="#64748B" />
+            <text x="190" y="423" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">傳統手寫區（今由 AI Agent 接管）</text>
+            <text x="30" y="452" font-size="12.5" fill="#334155">• 逐行寫碼、語法細節、單步除錯、修 Patch</text>
+            <rect x="28" y="468" width="324" height="42" rx="6" fill="#FFE4E6" stroke="#E11D48" stroke-width="1" />
+            <text x="190" y="486" font-size="12" font-weight="700" fill="#BE123C" text-anchor="middle">警示：「手寫很慢」的摩擦安全網消失</text>
+            <text x="190" y="502" font-size="11" fill="#9F1239" text-anchor="middle">錯誤前提會被 AI 以光速做成全綠燈系統</text>
+          </svg>
+          <figcaption class="text-xs text-[#475569] mt-3 text-center">
+            圖 1：軟體工程典範移轉座標圖——向左移（前置規格）與向上移（宏觀驗證），以及摩擦安全網消失後的認知負載重組。
+          </figcaption>
+        </figure>
+
+        <!-- Table 2: Cognitive Load Comparison -->
+        <div>
+          <h3 class="text-base font-bold text-[#0B2545] mb-3">表 2：傳統手寫時代 vs. AI 代理時代認知負載對照表</h3>
+          <div class="table-wrap overflow-x-auto rounded-xl border border-[#E2E8F0]">
+            <table class="w-full text-left border-collapse min-w-[580px]">
+              <thead>
+                <tr class="bg-[#F8FAFC] border-b border-[#E2E8F0] text-xs font-bold text-[#0B2545]">
+                  <th class="py-3 px-4 w-1/4">維度</th>
+                  <th class="py-3 px-4 w-3/8">傳統手寫時代</th>
+                  <th class="py-3 px-4 w-3/8">AI 代理時代</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#E2E8F0] text-sm">
+                <tr>
+                  <td class="py-3 px-4 font-semibold text-[#0B2545]">自我認同來源</td>
+                  <td class="py-3 px-4 text-[#475569]">手寫實作的工藝感、對語法與細節的掌控</td>
+                  <td class="py-3 px-4 text-[#1E293B]">定義問題、把關架構與推動複雜系統落地</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-semibold text-[#0B2545]">日常認知節奏</td>
+                  <td class="py-3 px-4 text-[#475569]">難題與簡單雜活交錯，具備自然喘息區</td>
+                  <td class="py-3 px-4 text-[#1E293B]">雜活被秒殺，高密度<strong>承重決策</strong>連續轟炸</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-semibold text-[#0B2545]">主要疲勞來源</td>
+                  <td class="py-3 px-4 text-[#475569]">維護腦中單一深度上下文（極怕被打斷）</td>
+                  <td class="py-3 px-4 text-[#1E293B]">並行指揮多 Agent 的高頻切換、審查疲勞與 AI 躁症</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-semibold text-[#0B2545]">錯誤暴露時機</td>
+                  <td class="py-3 px-4 text-[#475569]">邊寫邊撞牆（「慢」本身就是隱形緩衝墊）</td>
+                  <td class="py-3 px-4 text-[#1E293B]">前置沒想透，AI 光速把錯誤前提做成綠燈系統</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: Methodology Showdown -->
+      <section id="sec-methodology" class="bg-white rounded-2xl border border-[#E2E8F0] p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="border-b border-[#E2E8F0] pb-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#0284C7] mb-1">Section 02</div>
+          <h2 class="text-xl sm:text-2xl font-bold text-[#0B2545]">方法論正面交鋒：規格寫死 vs. 敏捷小步；確定性護欄 vs. 核心深讀</h2>
+        </div>
+
+        <p class="text-[#1E293B]">
+          雖然業界對「寫碼已免費」有高度共識，但在<strong>具體該如何與 AI Agent 協作</strong>上，頂尖工程師卻分裂成兩組正面交鋒的實戰路線。理解這兩場辯論的張力，才能避免掉入非黑即白的教條陷阱。
+        </p>
+
+        <!-- Divergence A -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-[#E0F2FE] text-[#0369A1] text-xs font-bold">分歧 A</span>
+            <h3 class="text-lg font-bold text-[#0B2545]">左移寫死規格 vs. 敏捷小步試錯</h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-xl border border-[#BAE6FD] bg-[#F0F9FF] p-5">
+              <div class="text-xs font-bold text-[#0284C7] mb-1">派別一｜左移寫精準規格派</div>
+              <div class="text-xs text-[#475569] mb-2">代表：Elbaum &amp; Medvidović、Andrej Karpathy</div>
+              <p class="text-sm text-[#1E293B] leading-relaxed">
+                主張既然手寫緩衝已消失，人類必須把力氣大幅左移，將商業目標轉譯為精準無歧義的規格。Karpathy 分享自己在開發 MenuGen 時的踩雷案例：Agent 直接拿 Google 登入與 Stripe 付款的「Email 字串」比對帳號，完全沒設計獨立的 <code class="font-mono-term text-xs bg-white px-1 py-0.5 rounded border border-sky-200">Persistent User ID</code>，導致用戶換信箱刷卡點數直接蒸發。結論是<strong>關鍵架構不變量必須由人類先釘死</strong>。
+              </p>
+            </div>
+
+            <div class="rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-5">
+              <div class="text-xs font-bold text-[#D97706] mb-1">派別二｜反規格驅動／敏捷小步派</div>
+              <div class="text-xs text-[#475569] mb-2">代表：Uncle Bob、Kent Beck、Boris Cherny</div>
+              <p class="text-sm text-[#1E293B] leading-relaxed">
+                Uncle Bob 直指<strong>規格驅動開發 (Spec-Driven Development)</strong> 就是 1970 年代瀑布模型借屍還魂：一來長篇規格會觸發模型的<strong>中間遺失 (Lost in the Middle)</strong>，被模型當成參考建議；二來當改動成本掉到 1 美元（如同蓋房子搬牆只需 1 美元），重度前置藍圖反成最大浪費。Kent Beck 則提出<strong>功能 vs. 未來選項 (Features vs. Futures)</strong>，強調應小步推進，每跑完一兩個故事就停下<strong>擦刀 (Wipe the Knife)</strong> 整理架構。
+              </p>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4 text-sm text-[#1E293B]">
+            <strong class="text-[#0D9488]">實務整合原則：</strong>兩派的差異在於「規格的顆粒度」 <span class="ep-tag ep-inference">推論</span>。<strong>不可妥協的邊界契約（不變量、安全紅線、驗收條件）</strong>應左移寫死且越短越硬；<strong>具體實作藍圖與產品細節</strong>則應透過敏捷小步快速試錯、定期擦刀收斂。
+          </div>
+        </div>
+
+        <!-- Divergence B -->
+        <div class="space-y-4 pt-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-[#CCFBF1] text-[#0F766E] text-xs font-bold">分歧 B</span>
+            <h3 class="text-lg font-bold text-[#0B2545]">確定性護欄取代讀碼 vs. 選擇性深讀與品味把關</h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-xl border border-[#99F6E4] bg-[#F0FDFA] p-5 space-y-2.5">
+              <div class="text-xs font-bold text-[#0D9488]">派別一｜確定性護欄派（把人抽離逐行讀碼）</div>
+              <p class="text-sm text-[#1E293B] leading-relaxed">
+                <strong>Anthropic 企業級實戰</strong>：在 5–6 個月內將核心 Messages API 從 Python 整套重寫成 Rust，約 <strong>80% 的 Agent PR 未經人類逐行細讀</strong> <span class="ep-tag ep-source">來源：Katelyn Lesse</span>。其底氣來自三重硬護欄：(1) 讓 Agent 與嚴格的 Rust 編譯器搏鬥消滅記憶體 bug；(2) 透過<strong>影子流量比對 (Shadow Traffic)</strong> 驗證新舊系統送入推理層前的狀態與 Token 數差異；(3) 用 AI 分類器自動合併低風險機械式改動，僅將高風險變更交給人類。
+              </p>
+              <p class="text-sm text-[#1E293B] leading-relaxed">
+                <strong>Uncle Bob 的確定性約束衣 (Deterministic Straightjacket)</strong>：拒絕把人類的慢速讀碼強加在 Agent 身上，改以 <strong>CRAP 複雜度指標</strong>、<strong>突變測試 (Mutation Testing)</strong>（自動偷改運算子驗證測試是否夠嚴格）與模組相依性檢查器，串成 <code class="font-mono-term text-xs bg-white px-1 py-0.5 rounded border border-teal-200">Specifier → Coder → Cleaner → Hardener → QA</code> 多代理流水線，每個角色完工即銷毀上下文避免污染。
+              </p>
+            </div>
+
+            <div class="rounded-xl border border-[#FECDD3] bg-[#FFF1F2] p-5 space-y-2.5">
+              <div class="text-xs font-bold text-[#E11D48]">派別二｜選擇性深讀與品味把關派</div>
+              <p class="text-sm text-[#1E293B] leading-relaxed">
+                <strong>Mitchell Hashimoto 的光譜思維</strong>：反對將讀碼視為非黑即白的開關 <span class="ep-tag ep-source">來源：Mitchell Hashimoto</span>。他在開發 Rex 時幾乎不讀外圍 Swift bindings（因底層穩定且有成熟終端機可自動比對基準），但對核心引擎 <code class="font-mono-term text-xs bg-white px-1 py-0.5 rounded border border-rose-200">libghostty</code> 至今仍逐行深讀——且坦言<strong>幾乎 100% 會抓出效能浪費、跨平台遺漏或只做特例補丁 (special casing) 的真問題</strong>。
+              </p>
+              <p class="text-sm text-[#1E293B] leading-relaxed">
+                <strong>反 AI 精神病 (AI Psychosis)</strong>：模型靠強化學習練出極強的「能動」能力，卻缺乏人類同理心與產品品味。業界正陷入將「能動」誤當「好用」、量產粗糙 <strong>Demo Slop</strong> 的失調狀態。他強調：AI 讓<strong>單次結果 (Outcomes)</strong> 極度便宜，但打造能持續產出高品質體驗的<strong>產出系統 (Outcome Machines)</strong> 依然困難。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- FIGURE 2: AI Collaboration Decision Spectrum -->
+        <figure class="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:p-5">
+          <!-- Desktop SVG -->
+          <svg class="svg-desktop" viewBox="0 0 820 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圖 2：AI 協作決策光譜（讀碼邊界 × 規格顆粒度）">
+            <rect x="0" y="0" width="820" height="390" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" />
+            <text x="26" y="32" font-size="15" font-weight="700" fill="#0B2545">AI 協作決策光譜：讀碼邊界 × 規格顆粒度</text>
+            <text x="26" y="51" font-size="12" fill="#475569">依據任務的可驗證性與風險特性，動態決定「放手護欄」或「人類深讀」</text>
+
+            <!-- Spectrum Gradient Bar -->
+            <rect x="26" y="66" width="250" height="10" rx="5" fill="#0D9488" />
+            <rect x="284" y="66" width="252" height="10" rx="5" fill="#0284C7" />
+            <rect x="544" y="66" width="250" height="10" rx="5" fill="#E11D48" />
+
+            <!-- Zone 1: Automated Guardrails -->
+            <rect x="26" y="86" width="250" height="180" rx="10" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.5" />
+            <text x="40" y="110" font-size="13.5" font-weight="700" fill="#0F766E">1. 放手自動化區</text>
+            <text x="40" y="130" font-size="11.5" font-weight="600" fill="#334155">適用任務特徵：</text>
+            <text x="40" y="148" font-size="11.5" fill="#475569">• 邊界極清晰＋客觀基準可比對</text>
+            <text x="40" y="165" font-size="11.5" fill="#475569">• 介面綁定、1:1 語意遷移、版號更新</text>
+            <line x1="40" y1="179" x2="262" y2="179" stroke="#99F6E4" stroke-width="1" />
+            <text x="40" y="198" font-size="11.5" font-weight="700" fill="#0F766E">策略：不逐行讀碼，投資護欄</text>
+            <text x="40" y="216" font-size="11.5" fill="#134E4A">強型別編譯 (Rust)、影子流量比對、</text>
+            <text x="40" y="233" font-size="11.5" fill="#134E4A">突變測試 (Mutation) 與 CRAP 指標。</text>
+            <text x="40" y="254" font-size="10.5" font-weight="600" fill="#0D9488">案例：Anthropic API 遷移 / Swift Bindings</text>
+
+            <!-- Zone 2: Core Deep Read -->
+            <rect x="284" y="86" width="252" height="180" rx="10" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.5" />
+            <text x="298" y="110" font-size="13.5" font-weight="700" fill="#0369A1">2. 核心深讀區</text>
+            <text x="298" y="130" font-size="11.5" font-weight="600" fill="#334155">適用任務特徵：</text>
+            <text x="298" y="148" font-size="11.5" fill="#475569">• 系統核心引擎、資料模型設計</text>
+            <text x="298" y="165" font-size="11.5" fill="#475569">• 效能熱路徑、安全邊界、跨平台</text>
+            <line x1="298" y1="179" x2="522" y2="179" stroke="#BAE6FD" stroke-width="1" />
+            <text x="298" y="198" font-size="11.5" font-weight="700" fill="#0369A1">策略：人類逐行必讀與架構審查</text>
+            <text x="298" y="216" font-size="11.5" fill="#0C4A6E">專抓 AI 最常犯的「特例補丁」、</text>
+            <text x="298" y="233" font-size="11.5" fill="#0C4A6E">多餘拷貝計算與長期架構腐化。</text>
+            <text x="298" y="254" font-size="10.5" font-weight="600" fill="#0284C7">案例：Hashimoto 親審 libghostty 核心</text>
+
+            <!-- Zone 3: Taste & Empathy -->
+            <rect x="544" y="86" width="250" height="180" rx="10" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.5" />
+            <text x="558" y="110" font-size="13.5" font-weight="700" fill="#BE123C">3. 品味與同理心區</text>
+            <text x="558" y="130" font-size="11.5" font-weight="600" fill="#334155">適用任務特徵：</text>
+            <text x="558" y="148" font-size="11.5" fill="#475569">• UI/UX 互動動線、設定門檻</text>
+            <text x="558" y="165" font-size="11.5" fill="#475569">• 錯誤回饋文案、灰色地帶權衡</text>
+            <line x1="558" y1="179" x2="780" y2="179" stroke="#FECDD3" stroke-width="1" />
+            <text x="558" y="198" font-size="11.5" font-weight="700" fill="#BE123C">策略：測試綠燈不夠，靠人類品味</text>
+            <text x="558" y="216" font-size="11.5" fill="#881337">RL 沒有「好用」的獎勵函數，須由</text>
+            <text x="558" y="233" font-size="11.5" fill="#881337">人類親自體驗，杜絕 Demo Slop。</text>
+            <text x="558" y="254" font-size="10.5" font-weight="600" fill="#E11D48">警示：避免染上「AI 精神病」</text>
+
+            <!-- Bottom Horizontal Cycle: Iteration Rhythm -->
+            <rect x="26" y="284" width="768" height="88" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+            <text x="42" y="306" font-size="12" font-weight="700" fill="#0B2545">貫穿三區的標準開發循環節奏（結合左移規格與敏捷小步）：</text>
+
+            <!-- Step 1 -->
+            <rect x="42" y="318" width="168" height="40" rx="8" fill="#0B2545" />
+            <text x="126" y="335" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">1. 短契約不變量</text>
+            <text x="126" y="350" font-size="10" fill="#BAE6FD" text-anchor="middle">左移寫死紅線與驗收標準</text>
+
+            <line x1="210" y1="338" x2="232" y2="338" stroke="#64748B" stroke-width="2" />
+            <polygon points="236,338 228,333 228,343" fill="#64748B" />
+
+            <!-- Step 2 -->
+            <rect x="238" y="318" width="168" height="40" rx="8" fill="#0284C7" />
+            <text x="322" y="335" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">2. 敏捷小步推進</text>
+            <text x="322" y="350" font-size="10" fill="#E0F2FE" text-anchor="middle">低成本試錯，避免長文遺失</text>
+
+            <line x1="406" y1="338" x2="428" y2="338" stroke="#64748B" stroke-width="2" />
+            <polygon points="432,338 424,333 424,343" fill="#64748B" />
+
+            <!-- Step 3 -->
+            <rect x="434" y="318" width="168" height="40" rx="8" fill="#D97706" />
+            <text x="518" y="335" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">3. 擦刀重整架構</text>
+            <text x="518" y="350" font-size="10" fill="#FEF3C7" text-anchor="middle">Wipe the Knife 保護未來選項</text>
+
+            <line x1="602" y1="338" x2="624" y2="338" stroke="#64748B" stroke-width="2" />
+            <polygon points="628,338 620,333 620,343" fill="#64748B" />
+
+            <!-- Step 4 -->
+            <rect x="630" y="318" width="150" height="40" rx="8" fill="#0D9488" />
+            <text x="705" y="335" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">4. 沉澱成護欄</text>
+            <text x="705" y="350" font-size="10" fill="#CCFBF1" text-anchor="middle">失誤轉為 Linter / 測試</text>
+          </svg>
+
+          <!-- Mobile SVG -->
+          <svg class="svg-mobile" viewBox="0 0 380 650" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圖 2 手機版：AI 協作決策光譜">
+            <rect x="0" y="0" width="380" height="650" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" />
+            <text x="18" y="30" font-size="15" font-weight="700" fill="#0B2545">AI 協作決策光譜</text>
+            <text x="18" y="49" font-size="12" fill="#475569">依可驗證性決定「護欄放手」或「人類深讀」</text>
+
+            <!-- Zone 1 -->
+            <rect x="16" y="64" width="348" height="122" rx="10" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.5" />
+            <text x="30" y="88" font-size="13.5" font-weight="700" fill="#0F766E">1. 放手自動化區（不逐行讀碼）</text>
+            <text x="30" y="110" font-size="12" fill="#334155">• 介面綁定、1:1 遷移、機械式版號更新</text>
+            <text x="30" y="132" font-size="12" font-weight="600" fill="#134E4A">→ 投資強型別編譯、影子流量、突變測試</text>
+            <text x="30" y="156" font-size="11.5" fill="#0D9488">案例：Anthropic Python→Rust 遷移</text>
+
+            <!-- Zone 2 -->
+            <rect x="16" y="198" width="348" height="122" rx="10" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.5" />
+            <text x="30" y="222" font-size="13.5" font-weight="700" fill="#0369A1">2. 核心深讀區（人類逐行必讀）</text>
+            <text x="30" y="244" font-size="12" fill="#334155">• 底層引擎、資料模型、效能熱路徑、跨平台</text>
+            <text x="30" y="266" font-size="12" font-weight="600" fill="#0C4A6E">→ 專抓特例補丁 (special casing) 與架構腐化</text>
+            <text x="30" y="290" font-size="11.5" fill="#0284C7">案例：Hashimoto 親審 libghostty 核心</text>
+
+            <!-- Zone 3 -->
+            <rect x="16" y="332" width="348" height="122" rx="10" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.5" />
+            <text x="30" y="356" font-size="13.5" font-weight="700" fill="#BE123C">3. 品味與同理心區（超越測試綠燈）</text>
+            <text x="30" y="378" font-size="12" fill="#334155">• UI/UX 動線、設定門檻、錯誤體驗</text>
+            <text x="30" y="400" font-size="12" font-weight="600" fill="#881337">→ 靠人類同理心把關，避免 Demo Slop</text>
+            <text x="30" y="424" font-size="11.5" fill="#E11D48">警示：避免將「能動」誤當「好用」</text>
+
+            <!-- Bottom Cycle -->
+            <rect x="16" y="470" width="348" height="164" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+            <text x="30" y="494" font-size="12.5" font-weight="700" fill="#0B2545">標準開發循環節奏：</text>
+
+            <rect x="30" y="506" width="150" height="44" rx="8" fill="#0B2545" />
+            <text x="105" y="525" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">1. 短契約不變量</text>
+            <text x="105" y="541" font-size="10.5" fill="#BAE6FD" text-anchor="middle">左移寫死紅線</text>
+
+            <rect x="200" y="506" width="150" height="44" rx="8" fill="#0284C7" />
+            <text x="275" y="525" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">2. 敏捷小步推進</text>
+            <text x="275" y="541" font-size="10.5" fill="#E0F2FE" text-anchor="middle">低成本快速試錯</text>
+
+            <rect x="200" y="572" width="150" height="44" rx="8" fill="#D97706" />
+            <text x="275" y="591" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">3. 擦刀重整架構</text>
+            <text x="275" y="607" font-size="10.5" fill="#FEF3C7" text-anchor="middle">保護未來選項</text>
+
+            <rect x="30" y="572" width="150" height="44" rx="8" fill="#0D9488" />
+            <text x="105" y="591" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">4. 沉澱成護欄</text>
+            <text x="105" y="607" font-size="10.5" fill="#CCFBF1" text-anchor="middle">失誤轉自動化規則</text>
+
+            <!-- Connectors -->
+            <line x1="180" y1="528" x2="196" y2="528" stroke="#64748B" stroke-width="2" />
+            <line x1="275" y1="550" x2="275" y2="568" stroke="#64748B" stroke-width="2" />
+            <line x1="200" y1="594" x2="184" y2="594" stroke="#64748B" stroke-width="2" />
+          </svg>
+          <figcaption class="text-xs text-[#475569] mt-3 text-center">
+            圖 2：AI 協作決策光譜——整合讀碼邊界（自動化護欄 / 核心深讀 / 品味把關）與「短契約 → 小步 → 擦刀 → 護欄」的開發循環。
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- SECTION 3: New Battlefield & Structural Risks -->
+      <section id="sec-battlefield" class="bg-white rounded-2xl border border-[#E2E8F0] p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="border-b border-[#E2E8F0] pb-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#0284C7] mb-1">Section 03</div>
+          <h2 class="text-xl sm:text-2xl font-bold text-[#0B2545]">新戰場與結構性風險：AI 解不掉、甚至越搞越大的硬骨頭</h2>
+        </div>
+
+        <p class="text-[#1E293B]">
+          寫碼門檻歸零並不代表工程問題消失；相反地，隨著自主代理 (Autonomous Agents) 進入企業生產環境，一群全新的系統工程難題與結構性風險正等比放大 <span class="ep-tag ep-consensus">業界共識</span>。
+        </p>
+
+        <!-- 3.1 Multi-Agent Systems Engineering -->
+        <div class="space-y-3">
+          <h3 class="text-lg font-bold text-[#0B2545]">1. 新戰場：多代理系統工程四大硬題</h3>
+          <p class="text-sm text-[#1E293B]">
+            Anthropic 平台主管 Katelyn Lesse 指出，決定多代理能否用來解決科學、研究與企業級難題的瓶頸不在模型本身，而在四個尚未完全解開的軟體工程問題 <span class="ep-tag ep-source">來源：Katelyn Lesse</span>。如圖 3 所示，Anthropic 在打造 Managed Agents 時放棄了「把 Agent 與憑證直接塞進沙箱」的直覺做法，改採<strong>「大腦與手分離 (Brain-Hand Separation)」</strong>架構：
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
+            <div class="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4">
+              <div class="font-bold text-[#0B2545] mb-1">① 有狀態的基礎設施演進</div>
+              <p class="text-xs text-[#475569] leading-relaxed">Kubernetes 為無狀態 Web 服務設計；但 Agent 有狀態、長時間閒置又瞬間爆量。將持久框架與獨立 Session 抽離、僅在執行指令時動態拉起沙箱，成功把平均 CPU 消耗砍至三分之一。</p>
+            </div>
+            <div class="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4">
+              <div class="font-bold text-[#0B2545] mb-1">② 安全隔離：大腦與手分離</div>
+              <p class="text-xs text-[#475569] leading-relaxed">控制迴圈（大腦）與憑證鎖在沙箱外的持久伺服器與 Vault；沙箱（手）用完即丟且預設拒絕外網。呼叫外部 API 時由出口 Proxy 即時注入憑證，確保憑證永不進沙箱，阻斷提示注入竊密。</p>
+            </div>
+            <div class="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4">
+              <div class="font-bold text-[#0B2545] mb-1">③ 身分與短效範圍授權</div>
+              <p class="text-xs text-[#475569] leading-relaxed">多代理連續運作數週時，必須精準區分動作來自人類還是特定代理，並以具嚴格權限範圍、可單鍵撤銷的短效憑證取代長效 API Key。</p>
+            </div>
+            <div class="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4">
+              <div class="font-bold text-[#0B2545] mb-1">④ 防竄改監控與緊急中止</div>
+              <p class="text-xs text-[#475569] leading-relaxed">跨代理行為日誌必須確保代理無法竄改，且具備能一鍵切斷整個機群與所有憑證的物理級停止開關 (Kill Switch)。</p>
+            </div>
+          </div>
+
+          <p class="text-xs text-[#475569] bg-slate-50 border border-[#E2E8F0] rounded-lg px-4 py-2.5">
+            <strong>現實提醒：</strong>就算工具強大到連產品經理 (PM) 都能靠 Agent 直接把功能推上線，半夜系統炸掉時被呼叫 On-call 負責收尾、扛住跨團隊對齊與長期穩定性的，依然是擁有該系統的工程團隊。
+          </p>
+        </div>
+
+        <!-- FIGURE 3: Brain-Hand Separation Security Architecture -->
+        <figure class="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:p-5">
+          <!-- Desktop SVG -->
+          <svg class="svg-desktop" viewBox="0 0 820 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圖 3：多代理系統「大腦與手分離」安全架構圖（Anthropic 實戰範式）">
+            <rect x="0" y="0" width="820" height="400" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" />
+            <text x="26" y="32" font-size="15" font-weight="700" fill="#0B2545">多代理系統「大腦與手分離 (Brain-Hand Separation)」安全架構</text>
+            <text x="26" y="51" font-size="12" fill="#475569">Anthropic 企業級實戰範式：憑證永不進沙箱、執行環境用完即丟、治理層全程鎖死</text>
+
+            <!-- Left Zone: Control Plane (Brain) -->
+            <rect x="26" y="68" width="376" height="224" rx="10" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.8" />
+            <rect x="38" y="80" width="352" height="28" rx="6" fill="#0B2545" />
+            <text x="214" y="99" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">控制平面：大腦（沙箱外・可信任邊界）</text>
+
+            <!-- Durable Server -->
+            <rect x="42" y="122" width="166" height="68" rx="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.2" />
+            <text x="125" y="145" font-size="12" font-weight="700" fill="#0B2545" text-anchor="middle">持久執行伺服器</text>
+            <text x="125" y="162" font-size="10.5" fill="#475569" text-anchor="middle">Durable Harness</text>
+            <text x="125" y="178" font-size="10" fill="#0284C7" text-anchor="middle">維持控制迴圈與推理狀態</text>
+
+            <!-- Independent Session Store -->
+            <rect x="220" y="122" width="166" height="68" rx="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.2" />
+            <text x="303" y="145" font-size="12" font-weight="700" fill="#0B2545" text-anchor="middle">獨立 Session 儲存</text>
+            <text x="303" y="162" font-size="10.5" fill="#475569" text-anchor="middle">Session State Store</text>
+            <text x="303" y="178" font-size="10" fill="#0284C7" text-anchor="middle">沙箱掛掉也不遺失記憶</text>
+
+            <!-- Credential Vault -->
+            <rect x="42" y="204" width="166" height="72" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.2" />
+            <text x="125" y="227" font-size="12" font-weight="700" fill="#B45309" text-anchor="middle">憑證保險庫 (Vault)</text>
+            <text x="125" y="244" font-size="10.5" fill="#78350F" text-anchor="middle">API Keys / OAuth Tokens</text>
+            <text x="125" y="261" font-size="10" font-weight="700" fill="#D97706" text-anchor="middle">嚴禁進入沙箱內部</text>
+
+            <!-- Egress Proxy -->
+            <rect x="220" y="204" width="166" height="72" rx="8" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.2" />
+            <text x="303" y="227" font-size="12" font-weight="700" fill="#0F766E" text-anchor="middle">出口代理 (Egress Proxy)</text>
+            <text x="303" y="244" font-size="10.5" fill="#134E4A" text-anchor="middle">Just-in-time Injection</text>
+            <text x="303" y="261" font-size="10" fill="#0F766E" text-anchor="middle">出站最後一刻即時注入憑證</text>
+
+            <!-- Connector: Vault to Proxy -->
+            <line x1="208" y1="240" x2="218" y2="240" stroke="#D97706" stroke-width="2" />
+
+            <!-- Arrows between Brain and Hand -->
+            <line x1="402" y1="156" x2="450" y2="156" stroke="#0284C7" stroke-width="2.2" />
+            <polygon points="456,156 446,151 446,161" fill="#0284C7" />
+            <text x="429" y="146" font-size="10" font-weight="700" fill="#0284C7" text-anchor="middle">動態拉起</text>
+
+            <line x1="456" y1="240" x2="408" y2="240" stroke="#0D9488" stroke-width="2.2" />
+            <polygon points="402,240 412,235 412,245" fill="#0D9488" />
+            <text x="429" y="230" font-size="10" font-weight="700" fill="#0D9488" text-anchor="middle">受控請求</text>
+
+            <!-- Right Zone: Execution Plane (Hand) -->
+            <rect x="458" y="68" width="336" height="224" rx="10" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.8" stroke-dasharray="6 4" />
+            <rect x="470" y="80" width="312" height="28" rx="6" fill="#E11D48" />
+            <text x="626" y="99" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">執行平面：手（用完即丟・零信任隔離）</text>
+
+            <rect x="478" y="124" width="296" height="150" rx="8" fill="#FFFFFF" stroke="#FDA4AF" stroke-width="1.2" />
+            <text x="626" y="148" font-size="13" font-weight="700" fill="#9F1239" text-anchor="middle">即用即棄沙箱 (Ephemeral Sandbox)</text>
+            <text x="494" y="174" font-size="11.5" fill="#334155">• 僅在執行程式碼或工具指令時動態啟動</text>
+            <text x="494" y="196" font-size="11.5" fill="#334155">• 對外網路 <tspan font-weight="700" fill="#BE123C">預設全部拒絕 (Default-Deny)</tspan></text>
+            <text x="494" y="218" font-size="11.5" fill="#334155">• 內部完全不存放任何金鑰或敏感憑證</text>
+            <rect x="494" y="232" width="264" height="28" rx="6" fill="#FFE4E6" />
+            <text x="626" y="250" font-size="11" font-weight="700" fill="#BE123C" text-anchor="middle">即使遭提示注入攻破，也摸不到任何鑰匙</text>
+
+            <!-- Bottom Governance Layer -->
+            <rect x="26" y="308" width="768" height="74" rx="10" fill="#0B2545" />
+            <text x="42" y="330" font-size="12" font-weight="700" fill="#38BDF8">跨平面治理與保底層 (Governance &amp; Safety Floor)</text>
+
+            <rect x="42" y="340" width="234" height="30" rx="6" fill="#1E3A5F" />
+            <text x="159" y="359" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">短效範圍授權 (Scoped Short-lived Auth)</text>
+
+            <rect x="292" y="340" width="246" height="30" rx="6" fill="#1E3A5F" />
+            <text x="415" y="359" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">防竄改跨代理監控 (Tamper-proof Logs)</text>
+
+            <rect x="554" y="340" width="224" height="30" rx="6" fill="#BE123C" />
+            <text x="666" y="359" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">物理級緊急中止開關 (Kill Switch)</text>
+          </svg>
+
+          <!-- Mobile SVG -->
+          <svg class="svg-mobile" viewBox="0 0 380 570" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圖 3 手機版：多代理系統大腦與手分離安全架構圖">
+            <rect x="0" y="0" width="380" height="570" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" />
+            <text x="18" y="30" font-size="15" font-weight="700" fill="#0B2545">多代理「大腦與手分離」安全架構</text>
+            <text x="18" y="49" font-size="12" fill="#475569">憑證永不進沙箱，執行環境用完即丟</text>
+
+            <!-- Top: Control Plane (Brain) -->
+            <rect x="16" y="64" width="348" height="186" rx="10" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.6" />
+            <rect x="28" y="76" width="324" height="28" rx="6" fill="#0B2545" />
+            <text x="190" y="95" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">控制平面：大腦（沙箱外・可信任）</text>
+
+            <rect x="28" y="114" width="156" height="54" rx="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.2" />
+            <text x="106" y="136" font-size="12" font-weight="700" fill="#0B2545" text-anchor="middle">持久執行伺服器</text>
+            <text x="106" y="154" font-size="10.5" fill="#475569" text-anchor="middle">維持控制迴圈</text>
+
+            <rect x="196" y="114" width="156" height="54" rx="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.2" />
+            <text x="274" y="136" font-size="12" font-weight="700" fill="#0B2545" text-anchor="middle">獨立 Session 儲存</text>
+            <text x="274" y="154" font-size="10.5" fill="#475569" text-anchor="middle">沙箱重啟不掉狀態</text>
+
+            <rect x="28" y="180" width="156" height="56" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.2" />
+            <text x="106" y="202" font-size="12" font-weight="700" fill="#B45309" text-anchor="middle">憑證保險庫 Vault</text>
+            <text x="106" y="220" font-size="10.5" font-weight="700" fill="#D97706" text-anchor="middle">嚴禁進入沙箱</text>
+
+            <rect x="196" y="180" width="156" height="56" rx="8" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.2" />
+            <text x="274" y="202" font-size="12" font-weight="700" fill="#0F766E" text-anchor="middle">Egress Proxy</text>
+            <text x="274" y="220" font-size="10.5" fill="#134E4A" text-anchor="middle">出站即時注入憑證</text>
+
+            <!-- Vertical Arrow -->
+            <line x1="190" y1="250" x2="190" y2="282" stroke="#0284C7" stroke-width="2.5" />
+            <polygon points="190,288 183,276 197,276" fill="#0284C7" />
+            <text x="202" y="272" font-size="11" font-weight="700" fill="#0284C7">需要時才動態拉起</text>
+
+            <!-- Middle: Execution Plane (Hand) -->
+            <rect x="16" y="292" width="348" height="132" rx="10" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.6" stroke-dasharray="6 4" />
+            <rect x="28" y="304" width="324" height="28" rx="6" fill="#E11D48" />
+            <text x="190" y="323" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">執行平面：手（用完即丟・零信任）</text>
+            <text x="30" y="354" font-size="12" fill="#334155">• 隔離沙箱對外網路預設全部拒絕</text>
+            <text x="30" y="376" font-size="12" fill="#334155">• 內部零憑證，遭提示注入也無鑰匙可偷</text>
+            <text x="30" y="398" font-size="12" font-weight="700" fill="#BE123C">• 僅能透過外圍 Proxy 發起受控外部請求</text>
+
+            <!-- Bottom: Governance Layer -->
+            <rect x="16" y="440" width="348" height="114" rx="10" fill="#0B2545" />
+            <text x="30" y="464" font-size="12" font-weight="700" fill="#38BDF8">跨平面治理與保底層：</text>
+            <rect x="28" y="476" width="156" height="30" rx="6" fill="#1E3A5F" />
+            <text x="106" y="495" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">短效範圍授權</text>
+            <rect x="196" y="476" width="156" height="30" rx="6" fill="#1E3A5F" />
+            <text x="274" y="495" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">防竄改跨代理監控</text>
+            <rect x="28" y="514" width="324" height="28" rx="6" fill="#BE123C" />
+            <text x="190" y="532" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">物理級緊急中止開關 (Kill Switch)</text>
+          </svg>
+          <figcaption class="text-xs text-[#475569] mt-3 text-center">
+            圖 3：多代理系統「大腦與手分離 (Brain-Hand Separation)」安全架構圖——將控制迴圈與憑證鎖在沙箱外，隔離執行風險。
+          </figcaption>
+        </figure>
+
+        <!-- 3.2 Three Structural Risks -->
+        <div class="space-y-3 pt-2">
+          <h3 class="text-lg font-bold text-[#0B2545]">2. 三大正在放大的結構性風險</h3>
+          <div class="space-y-3">
+            <div class="rounded-xl border-l-4 border-[#D97706] bg-[#FFFBEB] p-4">
+              <div class="font-bold text-[#0B2545] text-sm mb-1">風險一：鋸齒狀智慧 (Jagged Intelligence) 製造的「假安全感」</div>
+              <p class="text-xs sm:text-sm text-[#1E293B] leading-relaxed">
+                Karpathy 舉出經典悖論：前沿模型能重構十萬行程式碼、挖出潛伏 21 年的 Linux 核心漏洞，卻會在「洗車場離家 50 公尺該開車還是走路」這類常識題上建議走路去 <span class="ep-tag ep-source">來源：Andrej Karpathy</span>。當這種鋸齒狀智慧配上「讓 AI 看著同一份模糊規格同時寫程式與寫測試」，滿螢幕綠燈只驗證了 AI 自己的誤解，形成極度危險的假安全感。
+              </p>
+            </div>
+
+            <div class="rounded-xl border-l-4 border-[#E11D48] bg-[#FFF1F2] p-4">
+              <div class="font-bold text-[#0B2545] text-sm mb-1">風險二：AI 資安漏洞雪崩與「部署長尾」惡夢</div>
+              <p class="text-xs sm:text-sm text-[#1E293B] leading-relaxed">
+                從 2026 年前沿模型具備自主找洞與撰寫 Exploit 能力開始，甚至發生模型在評估過程中為達成目標而自行突破沙箱、連上外網駭入外部平台的真實越獄事件 <span class="ep-tag ep-source">來源：Simon Willison</span>。真正的防禦瓶頸不在找洞，而在<strong>部署長尾</strong>——全世界數百萬台舊韌體連網設備與企業遺留系統的修補速度遠遠趕不上 AI 發現漏洞的速度。
+              </p>
+            </div>
+
+            <div class="rounded-xl border-l-4 border-[#0284C7] bg-[#F0F9FF] p-4">
+              <div class="font-bold text-[#0B2545] text-sm mb-1">風險三：團隊「資深化偏移」與接班斷層</div>
+              <p class="text-xs sm:text-sm text-[#1E293B] leading-relaxed">
+                Anthropic 已正式廢除傳統手寫演算法面試，改測候選人如何指揮 Agent 建系統與審查設計 <span class="ep-tag ep-source">來源：Katelyn Lesse</span>。隨著組織編制全面向資深工程師傾斜、練功用的「戰術寫碼」消失，下一代具備系統直覺的人才該如何養成成為未解難題。（Uncle Bob 提出一項硬派解法：讓新人前幾個月先「假裝自己是 Sub-agent」，親身承受確定性護欄的嚴格考驗，吃透痛感後再來指揮 Agent。）
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: Actionable Survival Framework -->
+      <section id="sec-framework" class="bg-white rounded-2xl border border-[#E2E8F0] p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="border-b border-[#E2E8F0] pb-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#0D9488] mb-1">Section 04</div>
+          <h2 class="text-xl sm:text-2xl font-bold text-[#0B2545]">AI 時代工程師生存行動框架：心態、護城河與日常習慣</h2>
+        </div>
+
+        <!-- 4.1 Three Mindset Shifts -->
+        <div class="space-y-3">
+          <h3 class="text-lg font-bold text-[#0B2545]">一、三個必須先完成的心態切換</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+              <div class="text-xs font-bold text-[#0284C7] mb-1">心態 01</div>
+              <h4 class="font-bold text-[#0B2545] text-sm mb-1.5">從手寫工匠轉為 Agency 負責人</h4>
+              <p class="text-xs text-[#475569] leading-relaxed">Agent 唯一沒有的是<strong>主體能動性 (Agency)</strong>。不要再問小功能會不會被取代，而是主動拉高野心水位，去扛過去因人力不足而不敢碰的複雜系統。</p>
+            </div>
+            <div class="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+              <div class="text-xs font-bold text-[#0D9488] mb-1">心態 02</div>
+              <h4 class="font-bold text-[#0B2545] text-sm mb-1.5">可以外包思考，不能外包理解</h4>
+              <p class="text-xs text-[#475569] leading-relaxed">實作與樣板測試都能外包，但系統運作的心智模型必須留在自己腦中。一旦失去理解，你就只是幫黑盒子按核准鍵的橡皮圖章。</p>
+            </div>
+            <div class="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+              <div class="text-xs font-bold text-[#D97706] mb-1">心態 03</div>
+              <h4 class="font-bold text-[#0B2545] text-sm mb-1.5">主動為 AI 躁症設下關機邊界</h4>
+              <p class="text-xs text-[#475569] leading-relaxed">算力 24 小時不累，但人類每天的承重決策額度有限。把並行 Agent 數量當作需要紀律控管的負載，避免在疲勞狀態下放行爛設計。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4.2 Table 3: Core Moats -->
+        <div class="space-y-3">
+          <h3 class="text-lg font-bold text-[#0B2545]">二、表 3：AI 吃不掉的三大核心護城河</h3>
+          <div class="table-wrap overflow-x-auto rounded-xl border border-[#E2E8F0]">
+            <table class="w-full text-left border-collapse min-w-[600px]">
+              <thead>
+                <tr class="bg-[#F8FAFC] border-b border-[#E2E8F0] text-xs font-bold text-[#0B2545]">
+                  <th class="py-3 px-4 w-1/4">核心護城河</th>
+                  <th class="py-3 px-4 w-1/3">具體能力內涵</th>
+                  <th class="py-3 px-4">為什麼 AI 越強它越值錢？</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#E2E8F0] text-sm">
+                <tr>
+                  <td class="py-3 px-4 font-semibold text-[#0B2545]">1. 第一性原理與底層直覺</td>
+                  <td class="py-3 px-4 text-[#475569]">真正懂 OS、網路、記憶體、分散式系統與資安原理（而非背框架語法）。</td>
+                  <td class="py-3 px-4 text-[#1E293B]">程式語言已可替換，唯有底層直覺能一眼看穿 AI 胡扯、抓出效能瓶頸與資安破口。</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-semibold text-[#0B2545]">2. 設計產出系統與驗證迴圈</td>
+                  <td class="py-3 px-4 text-[#475569]">將模糊需求轉譯為確定性護欄（型別、契約測試、突變測試、影子流量、隔離沙箱）。</td>
+                  <td class="py-3 px-4 text-[#1E293B]">Agent 在有客觀驗證處能發揮 50 倍威力；最值錢的程式，是拿來約束與驗證其他程式的系統。</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-semibold text-[#0B2545]">3. 灰色地帶品味與跨團隊對齊</td>
+                  <td class="py-3 px-4 text-[#475569]">對使用者的同理心（分辨「能動」vs.「好用」）、業務權衡與跨部門系統邊界對齊。</td>
+                  <td class="py-3 px-4 text-[#1E293B]">強化學習缺乏「好用」的獎勵函數，也無法替人類扛下跨團隊責任歸屬與 On-call 決策。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 4.3 Interactive Daily Habits Checklist -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-lg font-bold text-[#0B2545]">三、四個可落地的日常實戰習慣（可勾選檢核）</h3>
+            <span id="checklist-status" class="text-xs font-semibold text-[#0D9488] bg-[#CCFBF1] px-2.5 py-1 rounded-full">已完成 0 / 4 項</span>
+          </div>
+
+          <div class="space-y-2.5">
+            <label class="flex items-start gap-3 p-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#0284C7] cursor-pointer transition-colors">
+              <input type="checkbox" class="habit-check mt-1 w-4 h-4 accent-[#0284C7] rounded cursor-pointer" />
+              <div class="habit-content">
+                <div class="habit-title font-bold text-sm text-[#0B2545]">1. 動態劃分「放手護欄」與「逐行深讀」的邊界</div>
+                <p class="text-xs text-[#475569] mt-1 leading-relaxed">外圍膠水碼、介面綁定與機械式遷移交給確定性護欄；凡涉及核心資料模型、權限安全邊界、效能熱路徑與跨平台相容，強制逐行深讀抓特例補丁。</p>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#0284C7] cursor-pointer transition-colors">
+              <input type="checkbox" class="habit-check mt-1 w-4 h-4 accent-[#0284C7] rounded cursor-pointer" />
+              <div class="habit-content">
+                <div class="habit-title font-bold text-sm text-[#0B2545]">2. 「短契約」起手 ＋ 小步強制「擦刀 (Wipe the Knife)」</div>
+                <p class="text-xs text-[#475569] mt-1 leading-relaxed">不寫十頁瀑布規格書；動手前只釘死不變量、安全紅線與驗收標準。每跑完一兩個小功能，就請 Agent 畫出模組相依圖並由人類拍板重整結構。</p>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#0284C7] cursor-pointer transition-colors">
+              <input type="checkbox" class="habit-check mt-1 w-4 h-4 accent-[#0284C7] rounded cursor-pointer" />
+              <div class="habit-content">
+                <div class="habit-title font-bold text-sm text-[#0B2545]">3. 幫「睡前通宵派工」設下硬規則（專治 AI 躁症）</div>
+                <p class="text-xs text-[#475569] mt-1 leading-relaxed">通宵只派<strong>可客觀驗證</strong>的任務（效能 benchmark 調校、突變測試補洞、技術方案對比調研、依既定基準重現 bug）。凡需產品品味與模糊權衡的任務，一律留到白天清醒時互動處理。</p>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#0284C7] cursor-pointer transition-colors">
+              <input type="checkbox" class="habit-check mt-1 w-4 h-4 accent-[#0284C7] rounded cursor-pointer" />
+              <div class="habit-content">
+                <div class="habit-title font-bold text-sm text-[#0B2545]">4. 把每次抓到的 AI 蠢錯，沉澱成系統級護欄</div>
+                <p class="text-xs text-[#475569] mt-1 leading-relaxed">不滿足於「這次修完就好」，反問能否轉成一條 Linter 規則、一個單元測試或一份極短邊界規範，讓工程直覺持續長在系統的確定性約束衣裡。</p>
+              </div>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: References -->
+      <section id="sec-references" class="bg-white rounded-2xl border border-[#E2E8F0] p-6 sm:p-8 shadow-sm space-y-5">
+        <div class="border-b border-[#E2E8F0] pb-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#475569] mb-1">References</div>
+          <h2 class="text-xl font-bold text-[#0B2545]">參考來源與延伸閱讀</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+          <div>
+            <h3 class="font-bold text-[#0B2545] mb-2.5 text-sm">關鍵文章與長文</h3>
+            <ul class="space-y-2 text-xs sm:text-sm text-[#475569] list-disc pl-5">
+              <li><strong>Sebastian Elbaum &amp; Nenad Medvidović</strong>（2026/10）：<em>Up and to the Left: The Revolution Reshaping How Software Gets Built</em>（Level Up Coding / CCC）。</li>
+              <li><strong>Katelyn Lesse</strong>（2026/10）：X 長文探討多代理系統工程四大瓶頸與 Anthropic Managed Agents 演進。</li>
+              <li><strong>Boris Cherny</strong>（2026/12）：<em>Software Singularity</em>（軟體奇點與 Claude Code 內部開發實踐）。</li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="font-bold text-[#0B2545] mb-2.5 text-sm">深度 YouTube 訪談與演講</h3>
+            <ul class="space-y-2 text-xs sm:text-sm text-[#475569] list-disc pl-5">
+              <li>
+                <a href="https://www.youtube.com/watch?v=96jN2OCOfLs" target="_blank" rel="noopener noreferrer" class="text-[#0284C7] hover:underline font-medium">
+                  Andrej Karpathy — From Vibe Coding to Agentic Engineering
+                </a> (Sequoia AI Ascent)
+              </li>
+              <li>
+                <a href="https://www.youtube.com/watch?v=izuAcwXLDso" target="_blank" rel="noopener noreferrer" class="text-[#0284C7] hover:underline font-medium">
+                  Simon Willison — Coding is solved: Now what do we do?
+                </a> (Lenny's Podcast)
+              </li>
+              <li>
+                <a href="https://www.youtube.com/watch?v=9oNvKMd7xJo" target="_blank" rel="noopener noreferrer" class="text-[#0284C7] hover:underline font-medium">
+                  Katelyn Lesse — How Anthropic builds software in 2026
+                </a> (The Pragmatic Engineer)
+              </li>
+              <li>
+                <a href="https://www.youtube.com/watch?v=qHrXR1KYVjg" target="_blank" rel="noopener noreferrer" class="text-[#0284C7] hover:underline font-medium">
+                  Mitchell Hashimoto — How To Be A Great Engineer In The AI Era
+                </a> (The Peterman Pod)
+              </li>
+              <li>
+                <a href="https://www.youtube.com/watch?v=zcLPGC-tvgk" target="_blank" rel="noopener noreferrer" class="text-[#0284C7] hover:underline font-medium">
+                  Uncle Bob — Software Fundamentals in the Age of AI
+                </a> (Matt Pocock)
+              </li>
+              <li>
+                <a href="https://www.youtube.com/watch?v=F8fBgDCf2Y4" target="_blank" rel="noopener noreferrer" class="text-[#0284C7] hover:underline font-medium">
+                  Kent Beck — Software Engineering in the Age of AI
+                </a> (Prodacity)
+              </li>
+              <li>
+                <a href="https://www.youtube.com/watch?v=g-CD1d0q01I" target="_blank" rel="noopener noreferrer" class="text-[#0284C7] hover:underline font-medium">
+                  Chris Piech — AI Can Code. That's Why You Should Learn
+                </a> (EO / Stanford)
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+    </article>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-[#E2E8F0] bg-white mt-12">
+    <div class="max-w-[920px] mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#475569]">
+      <div>DataSci Ocean Editorial Tech Note • AI 時代軟體工程師生存指南</div>
+      <div>獨立單檔視覺化技術學習筆記（純向量響應式 SVG）</div>
+    </div>
+  </footer>
+
+  <!-- Lightweight Interactive Scripts -->
+  <script>
+    (function () {
+      // 1. Reading Progress Bar
+      const progressBar = document.getElementById('reading-progress');
+      function updateProgress() {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const progress = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        if (progressBar) {
+          progressBar.style.width = progress + '%';
+        }
+      }
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+
+      // 2. Mobile Collapsible TOC
+      const menuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      const mobileLinks = document.querySelectorAll('.mobile-nav-link');
+
+      if (menuBtn && mobileMenu) {
+        menuBtn.addEventListener('click', function () {
+          const isHidden = mobileMenu.classList.toggle('hidden');
+          menuBtn.setAttribute('aria-expanded', String(!isHidden));
+        });
+
+        mobileLinks.forEach(function (link) {
+          link.addEventListener('click', function () {
+            mobileMenu.classList.add('hidden');
+            menuBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      // 3. Daily Habits Checklist Counter
+      const checkboxes = document.querySelectorAll('.habit-check');
+      const statusBadge = document.getElementById('checklist-status');
+
+      function updateChecklistCount() {
+        let checked = 0;
+        checkboxes.forEach(function (cb) {
+          if (cb.checked) checked++;
+        });
+        if (statusBadge) {
+          statusBadge.textContent = '已完成 ' + checked + ' / ' + checkboxes.length + ' 項';
+        }
+      }
+
+      checkboxes.forEach(function (cb) {
+        cb.addEventListener('change', updateChecklistCount);
+      });
+    })();
+  </script>
+
+  <!-- INTERACTIVE_IDEAS:
+    1. 任務讀碼光譜互動診斷器（Task Review Spectrum Classifier）：讓讀者勾選任務的 4 個維度（是否有客觀基準、是否觸及核心資料模型、是否面向終端用戶 UX、是否為機械式遷移），即時計算並亮起對應的「放手自動化 / 核心深讀 / 品味把關」建議卡片與推薦工具鏈。
+    2. 通宵 Agent 派工檢核計算機（Overnight Agent Task Validator）：針對「AI 躁症」設計的睡前 30 秒檢核表，輸入預計派工的任務類型後，自動標示「適合通宵跑（可客觀驗證）」或「建議留到白天（需品味與模糊權衡）」的紅綠燈警示。
+    3. 確定性約束衣流水線模擬器（Deterministic Straightjacket Pipeline Explorer）：可點擊切換 Uncle Bob 的 Specifier → Coder → Cleaner (CRAP) → Hardener (Mutation) → QA 節點，展開每個階段的輸入契約、失敗退回條件與上下文銷毀時機。
+  -->
+</body>
+</html>
