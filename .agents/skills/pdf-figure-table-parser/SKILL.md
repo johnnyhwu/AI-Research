@@ -278,4 +278,7 @@ beats a mangled cell. To push on one table by hand, lower `pdfplumber`'s
 - `scripts/build_manifest.py`: main driver; extracts and writes the manifest.
 - `scripts/verify_manifest.py`: standalone quality check.
 - `scripts/make_review_thumbs.py`: downscaled copies for the visual check.
-- `scripts/pdf_parser_lib.py`: shared logic.
+- `scripts/pdf_parser_lib.py`: shared logic. `caption_separator` decides which
+  marks after "Figure N" identify a real caption (":", ".", "|", and non-ASCII
+  dashes and symbols such as "⋃").
+- `tests/`: unit tests for the caption separators.
