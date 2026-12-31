@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 275" role="img" aria-label="從單一聊天機器人演進至代理人蜂群、組織轉向Evals與護欄、並驅動弱RSI循環">
+            <rect x="0" y="0" width="920" height="275" rx="8" fill="#FAF8F4" />
+            <!-- Stage 1 -->
+            <rect x="20" y="24" width="195" height="150" rx="8" fill="#FFFFFF" stroke="#E5DFD3" stroke-width="1.5" />
+            <text x="117" y="52" text-anchor="middle" fill="#647A82" font-size="13" font-weight="700">階段 1（過去 4 年）</text>
+            <text x="117" y="80" text-anchor="middle" fill="#0A2229" font-size="15.5" font-weight="700">實習生 → 同事</text>
+            <line x1="38" y1="96" x2="196" y2="96" stroke="#E5DFD3" stroke-width="1" />
+            <text x="36" y="120" fill="#425A62" font-size="13">• 單一對話／單一 Agent</text>
+            <text x="36" y="142" fill="#425A62" font-size="13">• 需人類手動編排協作</text>
+            <text x="36" y="164" fill="#425A62" font-size="13">• 傳統 Roadmap 管理</text>
+
+            <line x1="218" y1="99" x2="246" y2="99" stroke="#076876" stroke-width="2" />
+            <polygon points="246,94 256,99 246,104" fill="#076876" />
+
+            <!-- Stage 2 -->
+            <rect x="260" y="24" width="215" height="150" rx="8" fill="#EDF5F6" stroke="#076876" stroke-width="1.8" />
+            <text x="367" y="52" text-anchor="middle" fill="#076876" font-size="13" font-weight="700">階段 2（2027 主流）</text>
+            <text x="367" y="80" text-anchor="middle" fill="#054D58" font-size="15.5" font-weight="700">代理人蜂群 (Swarms)</text>
+            <line x1="278" y1="96" x2="456" y2="96" stroke="#C7E1E5" stroke-width="1" />
+            <text x="276" y="120" fill="#0A2229" font-size="13">• 隨開隨關的「虛擬部門」</text>
+            <text x="276" y="142" fill="#0A2229" font-size="13">• 10+ 蜂群時數成長 330x</text>
+            <text x="276" y="164" fill="#0A2229" font-size="13">• 實驗室總 Agent 時數 500x</text>
+
+            <line x1="478" y1="99" x2="506" y2="99" stroke="#076876" stroke-width="2" />
+            <polygon points="506,94 516,99 506,104" fill="#076876" />
+
+            <!-- Stage 3 -->
+            <rect x="520" y="24" width="185" height="150" rx="8" fill="#FFFFFF" stroke="#E5DFD3" stroke-width="1.5" />
+            <text x="612" y="52" text-anchor="middle" fill="#B57F1F" font-size="13" font-weight="700">企業重塑支柱</text>
+            <text x="612" y="80" text-anchor="middle" fill="#0A2229" font-size="15.5" font-weight="700">Evals + 內部護欄</text>
+            <line x1="536" y1="96" x2="688" y2="96" stroke="#E5DFD3" stroke-width="1" />
+            <text x="534" y="120" fill="#425A62" font-size="13">• 小團隊、多分片 (Shards)</text>
+            <text x="534" y="142" fill="#425A62" font-size="13">• Roadmap → Evals 驅動</text>
+            <text x="534" y="164" fill="#425A62" font-size="13">• Governance 成新資安賽道</text>
+
+            <line x1="708" y1="99" x2="736" y2="99" stroke="#B57F1F" stroke-width="2" />
+            <polygon points="736,94 746,99 736,104" fill="#B57F1F" />
+
+            <!-- Stage 4 -->
+            <rect x="750" y="24" width="150" height="150" rx="8" fill="#FBF6EC" stroke="#B57F1F" stroke-width="1.8" />
+            <text x="825" y="52" text-anchor="middle" fill="#8A5E12" font-size="13" font-weight="700">回饋飛輪</text>
+            <text x="825" y="80" text-anchor="middle" fill="#0A2229" font-size="15.5" font-weight="700">弱 RSI 加速</text>
+            <line x1="766" y1="96" x2="884" y2="96" stroke="#E5CFA2" stroke-width="1" />
+            <text x="764" y="120" fill="#0A2229" font-size="13">• 輔助研發下一代</text>
+            <text x="764" y="142" fill="#0A2229" font-size="13">• AECI 超越趨勢</text>
+            <text x="764" y="164" fill="#8A5E12" font-size="13" font-weight="700">  達 2.2x 以上</text>
+
+            <!-- Feedback loop arrow -->
+            <path d="M 825 174 L 825 224 L 367 224 L 367 182" fill="none" stroke="#B57F1F" stroke-width="2" stroke-dasharray="6,4" />
+            <polygon points="362,184 367,174 372,184" fill="#B57F1F" />
+            <rect x="465" y="207" width="265" height="32" rx="16" fill="#FFFFFF" stroke="#B57F1F" stroke-width="1.2" />
+            <text x="597" y="228" text-anchor="middle" fill="#8A5E12" font-size="13" font-weight="700">更強模型回頭驅動更強蜂群（弱 RSI 循環）</text>
+          </svg>

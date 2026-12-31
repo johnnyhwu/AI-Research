@@ -1,0 +1,45 @@
+<svg viewBox="0 0 380 570" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圖 2：晶片設計 Agent 三層架構與權力搶奪圖（行動版）">
+              <defs>
+                <marker id="arr-down-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#134074"/>
+                </marker>
+                <marker id="arr-loop-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0E7C7B"/>
+                </marker>
+              </defs>
+
+              <!-- Layer 1 -->
+              <rect x="14" y="12" width="352" height="96" rx="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6 4"/>
+              <text x="28" y="38" font-family="Inter, Noto Sans TC, sans-serif" font-size="14" font-weight="700" fill="#334155">上層｜可替換大腦（LLM）</text>
+              <text x="28" y="62" font-family="Inter, Noto Sans TC, sans-serif" font-size="13" font-weight="700" fill="#0B2545">GPT-Ada / Opus 5.6 / Nemotron</text>
+              <text x="28" y="86" font-family="Inter, Noto Sans TC, sans-serif" font-size="12" fill="#475569">領先期縮短至數月甚至數小時</text>
+
+              <line x1="190" y1="110" x2="190" y2="136" stroke="#134074" stroke-width="2.5" marker-end="url(#arr-down-m)"/>
+
+              <!-- Layer 2 -->
+              <rect x="14" y="142" width="352" height="148" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="2.5"/>
+              <rect x="14" y="142" width="352" height="34" rx="12" fill="#D97706"/>
+              <rect x="14" y="162" width="352" height="14" fill="#D97706"/>
+              <text x="190" y="164" text-anchor="middle" font-family="Inter, Noto Sans TC, sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">中層｜編排層（Agent Harness）</text>
+              <text x="28" y="198" font-family="Inter, Noto Sans TC, sans-serif" font-size="12.5" font-weight="700" fill="#92400E">三方混戰：EDA 廠 vs. 大型晶片廠 vs. 模型商</text>
+              <text x="28" y="222" font-family="Inter, Noto Sans TC, sans-serif" font-size="12.5" fill="#1E293B">• 任務拆解狀態機 &amp; Mental Model</text>
+              <text x="28" y="244" font-family="Inter, Noto Sans TC, sans-serif" font-size="12.5" fill="#1E293B">• MCP / Skills 跨工具調度</text>
+              <text x="28" y="266" font-family="Inter, Noto Sans TC, sans-serif" font-size="12.5" fill="#1E293B">• 巨量 Log 過濾與錯誤路由</text>
+
+              <line x1="190" y1="292" x2="190" y2="318" stroke="#134074" stroke-width="2.5" marker-end="url(#arr-down-m)"/>
+
+              <!-- Layer 3 -->
+              <rect x="14" y="324" width="352" height="170" rx="12" fill="#EFF6FF" stroke="#0B2545" stroke-width="2.5"/>
+              <rect x="14" y="324" width="352" height="34" rx="12" fill="#0B2545"/>
+              <rect x="14" y="344" width="352" height="14" fill="#0B2545"/>
+              <text x="190" y="346" text-anchor="middle" font-family="Inter, Noto Sans TC, sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">底層｜驗證器（確定性絕對裁判）</text>
+              <text x="28" y="380" font-family="Inter, Noto Sans TC, sans-serif" font-size="12.5" font-weight="700" fill="#0B2545">牢牢握在 EDA 廠＋晶圓廠手裡</text>
+              <text x="28" y="404" font-family="Inter, Noto Sans TC, sans-serif" font-size="12.5" fill="#1E293B">1. 語法與合成檢查　2. 功能邏輯模擬</text>
+              <text x="28" y="428" font-family="Inter, Noto Sans TC, sans-serif" font-size="12.5" fill="#1E293B">3. 形式驗證（數學證明防 AI 鑽漏洞）</text>
+              <text x="28" y="452" font-family="Inter, Noto Sans TC, sans-serif" font-size="12.5" font-weight="700" fill="#134074">4. 物理與多物理場簽核（最終大魔王）</text>
+              <text x="28" y="478" font-family="Inter, Noto Sans TC, sans-serif" font-size="11.5" fill="#475569">沒有裁判，模型永遠無法把文字變成實體晶片</text>
+
+              <!-- Loop Banner -->
+              <rect x="14" y="508" width="352" height="48" rx="10" fill="#F0FDFA" stroke="#0E7C7B" stroke-width="2"/>
+              <text x="190" y="537" text-anchor="middle" font-family="Inter, Noto Sans TC, sans-serif" font-size="13" font-weight="700" fill="#0E7C7B">↻ 驗證器回傳精準報錯至編排層，觸發閉環修復</text>
+            </svg>

@@ -1,0 +1,72 @@
+<svg viewBox="0 0 820 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圖 3：多代理系統「大腦與手分離」安全架構圖（Anthropic 實戰範式）">
+            <rect x="0" y="0" width="820" height="400" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" />
+            <text x="26" y="32" font-size="15" font-weight="700" fill="#0B2545">多代理系統「大腦與手分離 (Brain-Hand Separation)」安全架構</text>
+            <text x="26" y="51" font-size="12" fill="#475569">Anthropic 企業級實戰範式：憑證永不進沙箱、執行環境用完即丟、治理層全程鎖死</text>
+
+            <!-- Left Zone: Control Plane (Brain) -->
+            <rect x="26" y="68" width="376" height="224" rx="10" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.8" />
+            <rect x="38" y="80" width="352" height="28" rx="6" fill="#0B2545" />
+            <text x="214" y="99" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">控制平面：大腦（沙箱外・可信任邊界）</text>
+
+            <!-- Durable Server -->
+            <rect x="42" y="122" width="166" height="68" rx="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.2" />
+            <text x="125" y="145" font-size="12" font-weight="700" fill="#0B2545" text-anchor="middle">持久執行伺服器</text>
+            <text x="125" y="162" font-size="10.5" fill="#475569" text-anchor="middle">Durable Harness</text>
+            <text x="125" y="178" font-size="10" fill="#0284C7" text-anchor="middle">維持控制迴圈與推理狀態</text>
+
+            <!-- Independent Session Store -->
+            <rect x="220" y="122" width="166" height="68" rx="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.2" />
+            <text x="303" y="145" font-size="12" font-weight="700" fill="#0B2545" text-anchor="middle">獨立 Session 儲存</text>
+            <text x="303" y="162" font-size="10.5" fill="#475569" text-anchor="middle">Session State Store</text>
+            <text x="303" y="178" font-size="10" fill="#0284C7" text-anchor="middle">沙箱掛掉也不遺失記憶</text>
+
+            <!-- Credential Vault -->
+            <rect x="42" y="204" width="166" height="72" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.2" />
+            <text x="125" y="227" font-size="12" font-weight="700" fill="#B45309" text-anchor="middle">憑證保險庫 (Vault)</text>
+            <text x="125" y="244" font-size="10.5" fill="#78350F" text-anchor="middle">API Keys / OAuth Tokens</text>
+            <text x="125" y="261" font-size="10" font-weight="700" fill="#D97706" text-anchor="middle">嚴禁進入沙箱內部</text>
+
+            <!-- Egress Proxy -->
+            <rect x="220" y="204" width="166" height="72" rx="8" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.2" />
+            <text x="303" y="227" font-size="12" font-weight="700" fill="#0F766E" text-anchor="middle">出口代理 (Egress Proxy)</text>
+            <text x="303" y="244" font-size="10.5" fill="#134E4A" text-anchor="middle">Just-in-time Injection</text>
+            <text x="303" y="261" font-size="10" fill="#0F766E" text-anchor="middle">出站最後一刻即時注入憑證</text>
+
+            <!-- Connector: Vault to Proxy -->
+            <line x1="208" y1="240" x2="218" y2="240" stroke="#D97706" stroke-width="2" />
+
+            <!-- Arrows between Brain and Hand -->
+            <line x1="402" y1="156" x2="450" y2="156" stroke="#0284C7" stroke-width="2.2" />
+            <polygon points="456,156 446,151 446,161" fill="#0284C7" />
+            <text x="429" y="146" font-size="10" font-weight="700" fill="#0284C7" text-anchor="middle">動態拉起</text>
+
+            <line x1="456" y1="240" x2="408" y2="240" stroke="#0D9488" stroke-width="2.2" />
+            <polygon points="402,240 412,235 412,245" fill="#0D9488" />
+            <text x="429" y="230" font-size="10" font-weight="700" fill="#0D9488" text-anchor="middle">受控請求</text>
+
+            <!-- Right Zone: Execution Plane (Hand) -->
+            <rect x="458" y="68" width="336" height="224" rx="10" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.8" stroke-dasharray="6 4" />
+            <rect x="470" y="80" width="312" height="28" rx="6" fill="#E11D48" />
+            <text x="626" y="99" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">執行平面：手（用完即丟・零信任隔離）</text>
+
+            <rect x="478" y="124" width="296" height="150" rx="8" fill="#FFFFFF" stroke="#FDA4AF" stroke-width="1.2" />
+            <text x="626" y="148" font-size="13" font-weight="700" fill="#9F1239" text-anchor="middle">即用即棄沙箱 (Ephemeral Sandbox)</text>
+            <text x="494" y="174" font-size="11.5" fill="#334155">• 僅在執行程式碼或工具指令時動態啟動</text>
+            <text x="494" y="196" font-size="11.5" fill="#334155">• 對外網路 <tspan font-weight="700" fill="#BE123C">預設全部拒絕 (Default-Deny)</tspan></text>
+            <text x="494" y="218" font-size="11.5" fill="#334155">• 內部完全不存放任何金鑰或敏感憑證</text>
+            <rect x="494" y="232" width="264" height="28" rx="6" fill="#FFE4E6" />
+            <text x="626" y="250" font-size="11" font-weight="700" fill="#BE123C" text-anchor="middle">即使遭提示注入攻破，也摸不到任何鑰匙</text>
+
+            <!-- Bottom Governance Layer -->
+            <rect x="26" y="308" width="768" height="74" rx="10" fill="#0B2545" />
+            <text x="42" y="330" font-size="12" font-weight="700" fill="#38BDF8">跨平面治理與保底層 (Governance &amp; Safety Floor)</text>
+
+            <rect x="42" y="340" width="234" height="30" rx="6" fill="#1E3A5F" />
+            <text x="159" y="359" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">短效範圍授權 (Scoped Short-lived Auth)</text>
+
+            <rect x="292" y="340" width="246" height="30" rx="6" fill="#1E3A5F" />
+            <text x="415" y="359" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">防竄改跨代理監控 (Tamper-proof Logs)</text>
+
+            <rect x="554" y="340" width="224" height="30" rx="6" fill="#BE123C" />
+            <text x="666" y="359" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">物理級緊急中止開關 (Kill Switch)</text>
+          </svg>

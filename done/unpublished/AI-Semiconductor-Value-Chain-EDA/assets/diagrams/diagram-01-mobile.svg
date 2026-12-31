@@ -1,0 +1,48 @@
+<svg viewBox="0 0 380 650" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圖 1：晶片開發三階段與邏輯閘分界全圖（行動版）">
+              <defs>
+                <marker id="arrow-coral-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#C2410C"/>
+                </marker>
+              </defs>
+
+              <!-- Stage A -->
+              <rect x="12" y="12" width="356" height="176" rx="12" fill="#F0FDFA" stroke="#0E7C7B" stroke-width="2"/>
+              <rect x="12" y="12" width="356" height="36" rx="12" fill="#0E7C7B"/>
+              <rect x="12" y="34" width="356" height="14" fill="#0E7C7B"/>
+              <text x="190" y="35" text-anchor="middle" font-family="Inter, Noto Sans TC, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">階段 A（電腦裡）｜Gate-level 之前</text>
+              <text x="28" y="72" font-family="Inter, Noto Sans TC, sans-serif" font-size="13.5" font-weight="700" fill="#0B2545">架構探索 → 寫 RTL → 第 1～3 關驗證</text>
+              <text x="28" y="94" font-family="Inter, Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">語法合成 · 功能模擬 · 形式驗證</text>
+              <rect x="26" y="108" width="328" height="66" rx="8" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.5"/>
+              <text x="38" y="130" font-family="Inter, Noto Sans TC, sans-serif" font-size="13" font-weight="700" fill="#0E7C7B">AI 進步最快、話語權往大廠＋模型商移動</text>
+              <text x="38" y="154" font-family="Inter, Noto Sans TC, sans-serif" font-size="12" fill="#1E293B">大廠將 EDA 壓回背景當無頭引擎（Headless）</text>
+
+              <!-- Horizontal Gate-level Dashed Line -->
+              <line x1="16" y1="214" x2="364" y2="214" stroke="#D97706" stroke-width="3" stroke-dasharray="8 5"/>
+              <rect x="96" y="198" width="188" height="32" rx="16" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+              <text x="190" y="219" text-anchor="middle" font-family="Inter, Noto Sans TC, sans-serif" font-size="13" font-weight="700" fill="#B45309">邏輯閘（Gate-level）楚河漢界</text>
+
+              <!-- Stage B -->
+              <rect x="12" y="242" width="356" height="176" rx="12" fill="#EFF6FF" stroke="#134074" stroke-width="2"/>
+              <rect x="12" y="242" width="356" height="36" rx="12" fill="#134074"/>
+              <rect x="12" y="264" width="356" height="14" fill="#134074"/>
+              <text x="190" y="265" text-anchor="middle" font-family="Inter, Noto Sans TC, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">階段 B（電腦裡）｜Gate-level 之後</text>
+              <text x="28" y="302" font-family="Inter, Noto Sans TC, sans-serif" font-size="13.5" font-weight="700" fill="#0B2545">實體佈局繞線 → 時序收斂 → 第 4 關物理簽核</text>
+              <text x="28" y="324" font-family="Inter, Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">DRC · STA · Ansys 多物理場（熱 / 應力 / 電磁）</text>
+              <rect x="26" y="338" width="328" height="66" rx="8" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5"/>
+              <text x="38" y="360" font-family="Inter, Noto Sans TC, sans-serif" font-size="13" font-weight="700" fill="#134074">AI 僅任調參助手、物理保單鎖死 EDA＋晶圓廠</text>
+              <text x="38" y="384" font-family="Inter, Noto Sans TC, sans-serif" font-size="12" fill="#1E293B">連 OpenAI 自研晶片過此線仍交 Broadcom 扛</text>
+
+              <!-- Arrow Down -->
+              <line x1="190" y1="420" x2="190" y2="454" stroke="#C2410C" stroke-width="3" marker-end="url(#arrow-coral-m)"/>
+
+              <!-- Stage C -->
+              <rect x="12" y="462" width="356" height="176" rx="12" fill="#FFF7ED" stroke="#C2410C" stroke-width="2"/>
+              <rect x="12" y="462" width="356" height="36" rx="12" fill="#C2410C"/>
+              <rect x="12" y="484" width="356" height="14" fill="#C2410C"/>
+              <text x="190" y="485" text-anchor="middle" font-family="Inter, Noto Sans TC, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">階段 C（晶圓廠）｜實體製造 Tape-out</text>
+              <text x="28" y="522" font-family="Inter, Noto Sans TC, sans-serif" font-size="13.5" font-weight="700" fill="#0B2545">交付台積電開光罩製造與先進封裝</text>
+              <rect x="26" y="538" width="328" height="86" rx="8" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.5"/>
+              <text x="38" y="562" font-family="Inter, Noto Sans TC, sans-serif" font-size="13" font-weight="700" fill="#B91C1C">無 Hotfix、不能 Rollback</text>
+              <text x="38" y="586" font-family="Inter, Noto Sans TC, sans-serif" font-size="12.5" fill="#1E293B">單次失誤損失數千萬美元與數月窗口</text>
+              <text x="38" y="608" font-family="Inter, Noto Sans TC, sans-serif" font-size="12" fill="#7F1D1D">最終風險由 Design House 扛下</text>
+            </svg>

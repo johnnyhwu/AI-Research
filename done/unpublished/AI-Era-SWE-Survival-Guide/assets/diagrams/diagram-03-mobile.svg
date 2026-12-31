@@ -1,0 +1,49 @@
+<svg viewBox="0 0 380 570" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圖 3 手機版：多代理系統大腦與手分離安全架構圖">
+            <rect x="0" y="0" width="380" height="570" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" />
+            <text x="18" y="30" font-size="15" font-weight="700" fill="#0B2545">多代理「大腦與手分離」安全架構</text>
+            <text x="18" y="49" font-size="12" fill="#475569">憑證永不進沙箱，執行環境用完即丟</text>
+
+            <!-- Top: Control Plane (Brain) -->
+            <rect x="16" y="64" width="348" height="186" rx="10" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.6" />
+            <rect x="28" y="76" width="324" height="28" rx="6" fill="#0B2545" />
+            <text x="190" y="95" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">控制平面：大腦（沙箱外・可信任）</text>
+
+            <rect x="28" y="114" width="156" height="54" rx="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.2" />
+            <text x="106" y="136" font-size="12" font-weight="700" fill="#0B2545" text-anchor="middle">持久執行伺服器</text>
+            <text x="106" y="154" font-size="10.5" fill="#475569" text-anchor="middle">維持控制迴圈</text>
+
+            <rect x="196" y="114" width="156" height="54" rx="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.2" />
+            <text x="274" y="136" font-size="12" font-weight="700" fill="#0B2545" text-anchor="middle">獨立 Session 儲存</text>
+            <text x="274" y="154" font-size="10.5" fill="#475569" text-anchor="middle">沙箱重啟不掉狀態</text>
+
+            <rect x="28" y="180" width="156" height="56" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.2" />
+            <text x="106" y="202" font-size="12" font-weight="700" fill="#B45309" text-anchor="middle">憑證保險庫 Vault</text>
+            <text x="106" y="220" font-size="10.5" font-weight="700" fill="#D97706" text-anchor="middle">嚴禁進入沙箱</text>
+
+            <rect x="196" y="180" width="156" height="56" rx="8" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.2" />
+            <text x="274" y="202" font-size="12" font-weight="700" fill="#0F766E" text-anchor="middle">Egress Proxy</text>
+            <text x="274" y="220" font-size="10.5" fill="#134E4A" text-anchor="middle">出站即時注入憑證</text>
+
+            <!-- Vertical Arrow -->
+            <line x1="190" y1="250" x2="190" y2="282" stroke="#0284C7" stroke-width="2.5" />
+            <polygon points="190,288 183,276 197,276" fill="#0284C7" />
+            <text x="202" y="272" font-size="11" font-weight="700" fill="#0284C7">需要時才動態拉起</text>
+
+            <!-- Middle: Execution Plane (Hand) -->
+            <rect x="16" y="292" width="348" height="132" rx="10" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.6" stroke-dasharray="6 4" />
+            <rect x="28" y="304" width="324" height="28" rx="6" fill="#E11D48" />
+            <text x="190" y="323" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">執行平面：手（用完即丟・零信任）</text>
+            <text x="30" y="354" font-size="12" fill="#334155">• 隔離沙箱對外網路預設全部拒絕</text>
+            <text x="30" y="376" font-size="12" fill="#334155">• 內部零憑證，遭提示注入也無鑰匙可偷</text>
+            <text x="30" y="398" font-size="12" font-weight="700" fill="#BE123C">• 僅能透過外圍 Proxy 發起受控外部請求</text>
+
+            <!-- Bottom: Governance Layer -->
+            <rect x="16" y="440" width="348" height="114" rx="10" fill="#0B2545" />
+            <text x="30" y="464" font-size="12" font-weight="700" fill="#38BDF8">跨平面治理與保底層：</text>
+            <rect x="28" y="476" width="156" height="30" rx="6" fill="#1E3A5F" />
+            <text x="106" y="495" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">短效範圍授權</text>
+            <rect x="196" y="476" width="156" height="30" rx="6" fill="#1E3A5F" />
+            <text x="274" y="495" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">防竄改跨代理監控</text>
+            <rect x="28" y="514" width="324" height="28" rx="6" fill="#BE123C" />
+            <text x="190" y="532" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">物理級緊急中止開關 (Kill Switch)</text>
+          </svg>
