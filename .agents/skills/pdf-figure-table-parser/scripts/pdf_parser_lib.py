@@ -10,11 +10,37 @@ import statistics
 import hashlib
 import json
 import os
+import unicodedata
 from collections import Counter
 
 import pymupdf
 
 CAPTION_RE = re.compile(r"^(Figure|Fig\.?|Table)\s*(\d+)\b", re.IGNORECASE)
+
+# The usual marks between a caption's label and its description. ASCII "-", "<",
+# "=" etc. are deliberately absent: after a label they are ranges or prose math.
+CAPTION_SEPARATORS = frozenset(":.|")
+
+
+def caption_separator(rest):
+    """
+    The separator that opens `rest` (the text right after "Figure N"), or "".
+
+    Besides ":", "." and "|", any non-ASCII dash or symbol counts. Journal
+    styles use dashes, bullets and squares, and a decorative bar drawn with a
+    math font extracts as whatever that glyph maps to (U+22C3 in arXiv
+    2611.05306), so listing glyphs one paper at a time can't keep up. Prose
+    after a label continues with a word, a comma, a bracket or a quote, none of
+    which are in these categories.
+    """
+    ch = rest.lstrip()[:1]
+    if not ch:
+        return ""
+    if ch in CAPTION_SEPARATORS or ch in "\u00b7\u2022\uff1a":  # middle dot, bullet, full-width colon
+        return ch
+    if not ch.isascii() and unicodedata.category(ch) in ("Pd", "Sm", "So"):
+        return ch
+    return ""
 
 
 def norm(text):
@@ -116,12 +142,9 @@ def find_captions(doc, min_caption_width=400):
                 # ("Table 1 and Figure 3 reveal a cross-over ..."). That prose
                 # sentence is often the *longer* block, so the separator has to
                 # outrank length -- otherwise the cross-reference wins.
-                # A pipe or dash separator ("Figure 1 | Performance landscape
-                # ...") is the same signal in a different house style, and is
-                # common enough that leaving it out lets a cross-reference win
-                # the tie-break on length alone. The separator may or may not
-                # be preceded by a space, so look past one.
-                "separated": clean[m.end():].lstrip()[:1] in (":", ".", "|", "—", "–"),
+                # Which marks count is caption_separator's call; the separator
+                # may or may not be preceded by a space.
+                "separator": caption_separator(clean[m.end():]),
                 # A second, weaker signal for the same problem: some caption
                 # styles put the number on its own line ("Figure 2\nCross-domain
                 # transfer results.") with no ":"/"." right after it, so
@@ -133,7 +156,7 @@ def find_captions(doc, min_caption_width=400):
                 "title_like": (lambda w: bool(w) and w[0].isupper())(clean[m.end():].lstrip()),
             }
             entry["split"] = len(b) > 7
-            entry["separator"] = clean[m.end():].lstrip()[:1] if entry["separated"] else ""
+            entry["separated"] = bool(entry["separator"])
             entries.append(entry)
 
     # A paper uses one separator for all its captions. An appendix of notes per

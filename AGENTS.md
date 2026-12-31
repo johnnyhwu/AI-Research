@@ -145,7 +145,9 @@ Python version and dependencies live in `.python-version` and `pyproject.toml`;
 on `ModuleNotFoundError` run `uv sync`. The worktree's own `.venv`, which `uv`
 manages, is the only environment: never install globally or build another.
 
-This repo has no unit tests or CI. The gates are `verify_manifest.py` (Step 1,
+This repo has no CI. Unit tests cover only the parser's caption separators
+(`uv run python -m unittest discover -s .agents/skills/pdf-figure-table-parser/tests`);
+run them after changing `pdf_parser_lib.py`. The topic gates are `verify_manifest.py` (Step 1,
 in the parser skill's `scripts/`) and `verify_article.py` (Step 2, in
 `blog-writer`'s `scripts/`). When you change a script, also run both over the
 `done/` topics before and after the change and compare: every topic exits 0,
