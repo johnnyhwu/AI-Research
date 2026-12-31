@@ -1,0 +1,141 @@
+{
+  "source_pdf": "done/unpublished/AI-Generated-Language/2610.29162v1.pdf",
+  "generated_by": "pdf-figure-table-parser skill (pymupdf caption-anchored region render)",
+  "images": [
+    {
+      "id": "img-001",
+      "file": "done/unpublished/AI-Generated-Language/assets/images/picture-001.png",
+      "type": "figure",
+      "page": 1,
+      "caption": "Figure 1: Overview of models studied, data collection procedure, and linguistic features under analysis.",
+      "nearby_text": "We collect a corpus of AI-generated conversations (Figure 1) using a set of 14 frontier and non-frontier LLMs: Kimi K2.5, GLM 5, Claude (Sonnet 5, Opus 5, Opus 5.5, Fable 5), and GPT-5.6 (Luna, Terra, Sol), Olmo (Team Olmo et al., 2025) (Base, Instruct, Think), and Llama",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-002",
+      "file": "done/unpublished/AI-Generated-Language/assets/images/picture-002.png",
+      "type": "figure",
+      "page": 4,
+      "caption": "Figure 2: Change in linguistic features under round- trip translation (NLLB-200 via Japanese), by model, in standard deviations of the original values across models (Section B.4). Bars: 95% bootstrap intervals; a dash marks a setting in which the model was not run.",
+      "nearby_text": "models change least under round-trip translation (Figure 2) and are closest to the student essays on the n-gram and verb measures. Meanwhile, Olmo Think patterns with the frontier models. Notably, Claude Opus 5.5 is lower than its predecessor Opus 5 on nearly every diff",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-003",
+      "file": "done/unpublished/AI-Generated-Language/assets/images/picture-003.png",
+      "type": "figure",
+      "page": 5,
+      "caption": "Figure 3: Summary of changes to each linguistic feature across applicable models. (a) Changes across the chat, coding, and essay settings. (b) Comparison of round-trip translation vs. student essays as the reference.",
+      "nearby_text": "s, and relative to human text for inanimate subjects and low-frequency n-grams (Figure 3b).",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-004",
+      "file": "done/unpublished/AI-Generated-Language/assets/images/picture-004.png",
+      "type": "figure",
+      "page": 6,
+      "caption": "Figure 4: Summary of changes to each linguistic feature across applicable models across the following model families: base pre-frontier models, post-trained pre-frontier models, near-frontier open-weight models, GPT, and Claude. Each “cell” denotes a combination of model and setting (e.g. chat, coding, or essay). Not all models are compatible with all settings (e.g. base models only produced essays, not chat or coding results). Model preferences for objective relatives with and without a relativizer tend to point in opposite directions, suggesting a consistent preference for the no-relativizer alternative.",
+      "nearby_text": "Cs with the relativizer, sug- gesting a preference for skipping optional words (Figure 4). Similar patterns hold for stacked nouns and dependency length in chat and coding. In the essays, dependency length is unchanged or slightly longer after the round trip, and stacked nouns change significantly f",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-005",
+      "file": "done/unpublished/AI-Generated-Language/assets/images/picture-005.png",
+      "type": "figure",
+      "page": 6,
+      "caption": "Figure 5: Comparison of linguistic features across models and settings. Diamonds: each model’s pooled value; bars: 95% bootstrap intervals. Dashed lines: human baseline from OpenSubtitles (chat), StackExchange (coding), and PERSUADE 2.0 student essays (essays). Dotted lines: Wikipedia. Details and panels without a human baseline: Section B.4. Summary figures for by-model and by-feature comparison are provided in Figures 2 to 4",
+      "nearby_text": "Figure 5 compares the linguistic features of interest across the three settings of Chat, Code, and Essay, and 14 LLMs (12 in chat, 9 in coding, and all 14 in essays). Figure 6 compares the LLM-generated corpus to the par",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-006",
+      "file": "done/unpublished/AI-Generated-Language/assets/images/picture-006.png",
+      "type": "figure",
+      "page": 7,
+      "caption": "Figure 6: Comparison of linguistic features across models and settings, relative to a parallel corpus generated with round-trip translation via Japanese (NLLB-200). Stars: paired test of the difference (Section B.4). For most features and most models, responses over-use the feature relative to the round-trip translation.",
+      "nearby_text": ", Code, and Essay, and 14 LLMs (12 in chat, 9 in coding, and all 14 in essays). Figure 6 compares the LLM-generated corpus to the parallel corpus derived via round-trip translation. We highlight several results.",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-007",
+      "file": "done/unpublished/AI-Generated-Language/assets/images/picture-007.png",
+      "type": "figure",
+      "page": 8,
+      "caption": "Figure 7: Effect of length penalty during RL on linguistic preferences. (A) Example item. (B) Share of correct sampled outputs using the short variant, on unseen items. (C, D) Forced-choice probability of the short variant. Points: mean of three seeds (faint: single seeds); dashed: base model; orange: β = 0 (no KL); blue: β = 0.04.",
+      "nearby_text": "As can be seen in Figure 7, the probability of using the shorter construction increases as a function of the length penalty λ, both with and without the KL penalty β. For the setting without KL-regularization, preference for the short alt",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-008",
+      "file": "done/unpublished/AI-Generated-Language/assets/images/picture-008.png",
+      "type": "table",
+      "page": 16,
+      "caption": "Table 1: API cost of the frontier models’ runs in the dataset, by model and setting. Price: USD per million input and output tokens on Amazon Bedrock at the time of collection. Chat: ten conversations per model. Code: five sessions per model. Essay: 70 essays per model. Chat and code costs include the simulated user. GLM 5 and Kimi K2.5 have no prompt caching on Bedrock, so the full context of a code session is billed as new input on every call.",
+      "nearby_text": "on October 11th. The frontier models’ essays were collected on September 25th. Table 1 gives the cost by model and setting for the frontier models. The local mod- els incur no API cost for their own output; the sim- ulated user for their 30 chat conversations cost a further $1.92. The runs in the d",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-009",
+      "file": "done/unpublished/AI-Generated-Language/assets/images/picture-009.png",
+      "type": "table",
+      "page": 17,
+      "caption": "Table 2: Example sentences for each measure, by setting, quoted from model replies. Typewriter type is inline code.",
+      "nearby_text": "ure toward information density. Example sentences for each feature are given in Table 2. All features are iden- tified from spaCy dependency parses (Honnibal",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-010",
+      "file": "done/unpublished/AI-Generated-Language/assets/images/picture-010.png",
+      "type": "table",
+      "page": 19,
+      "caption": "Table 3: Alternations. Top: the four alternations in the training items. Bottom: the six held-out alternations, never targeted in training and used only to evaluate the trained models. Passive: 2 tokens for 132 of 150 items, 3 for 15, 1 for 3.",
+      "nearby_text": "ed alternations (genitive, quantifier, passive and purpose-clause alternations; Table 3), where a model could in theory choose to conserve tokens by choosing the shorter alternation, though this would indicate that the model has generalized to an information-dense preference in contexts unrelated to",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-011",
+      "file": "done/unpublished/AI-Generated-Language/assets/images/picture-011.png",
+      "type": "figure",
+      "page": 19,
+      "caption": "Figure 8: Full prompt for one dative evaluation item (verb held out of training). Only the highlighted Event: line changes between items.",
+      "nearby_text": "eference in contexts unrelated to the training data. See Section C for details (Figure 8; Table 4).",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-012",
+      "file": "done/unpublished/AI-Generated-Language/assets/images/picture-012.png",
+      "type": "table",
+      "page": 20,
+      "caption": "Table 4: Training configuration, identical for all 24 runs except λ, β and seed.",
+      "nearby_text": "n contexts unrelated to the training data. See Section C for details (Figure 8; Table 4).",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-013",
+      "file": "done/unpublished/AI-Generated-Language/assets/images/picture-013.png",
+      "type": "table",
+      "page": 21,
+      "caption": "Table 5: Stimuli for the chat and coding settings. (a) The ten chat topics, each with the first user message of the conversation, reproduced verbatim. Topics were drawn from public lists of conversation starters. (b) The five code repositories, all public on GitHub (github.com/repository), written in Python and MIT-licensed. LOC: lines of source code, excluding tests and vendored or generated files. Stars: GitHub stars when the repository was selected. Tests: tests passing offline at the pinned commit. Commit: first seven characters of the pinned commit hash.",
+      "nearby_text": "Procedure. The first user message is the topic’s fixed opening message (Table 5a). Every later user message is written by the simulated user, which sees the conversation with the roles swapped (the model’s replies arrive as its user messages) and is given a persona and topic for the conversa",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-014",
+      "file": "done/unpublished/AI-Generated-Language/assets/images/picture-014.png",
+      "type": "figure",
+      "page": 22,
+      "caption": "Figure 9: N-gram statistics of open-ended responses to 40 prompts unrelated to the training task, from the base model and the 24 fine-tuned models, scored against Wikipedia. Points: individual seeds; dashed line: base model.",
+      "nearby_text": "uned models also answered 40 open-ended prompts unrelated to the training task; Figure 9 gives n-gram statistics of their responses.",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-015",
+      "file": "done/unpublished/AI-Generated-Language/assets/images/picture-015.png",
+      "type": "figure",
+      "page": 23,
+      "caption": "Figure 10: Mean words per response: original and round trip. Rows: translation model and pivot language; the nine frontier models only. Response: all analyzed text of one reply or one essay (code blocks dropped). Word: a token that is not punctuation or an inline-code placeholder. Lines whose round trip is under half or over twice the source’s length are left out of both versions. Error bars: 95% cluster-bootstrap intervals; whole conversations resampled in chat (10 per model) and coding (5 per model), essays within their prompt (70 per model). * / †: the 95% interval of the mean paired difference (round trip minus original, per response) is above / below zero.",
+      "nearby_text": "ith TranslateGemma (4B; Finkelstein et al., 2026) for the nine frontier models. Figure 10 gives words per response for all four combinations of translator and pivot. Each sentence is translated on its own, and each transla- tion is paired with its source sentence; a translation occasionally comes ba",
+      "parser_confidence": "high"
+    }
+  ]
+}
