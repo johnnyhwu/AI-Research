@@ -1,0 +1,51 @@
+<svg viewBox="0 0 380 650" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圖 2 手機版：AI 協作決策光譜">
+            <rect x="0" y="0" width="380" height="650" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" />
+            <text x="18" y="30" font-size="15" font-weight="700" fill="#0B2545">AI 協作決策光譜</text>
+            <text x="18" y="49" font-size="12" fill="#475569">依可驗證性決定「護欄放手」或「人類深讀」</text>
+
+            <!-- Zone 1 -->
+            <rect x="16" y="64" width="348" height="122" rx="10" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.5" />
+            <text x="30" y="88" font-size="13.5" font-weight="700" fill="#0F766E">1. 放手自動化區（不逐行讀碼）</text>
+            <text x="30" y="110" font-size="12" fill="#334155">• 介面綁定、1:1 遷移、機械式版號更新</text>
+            <text x="30" y="132" font-size="12" font-weight="600" fill="#134E4A">→ 投資強型別編譯、影子流量、突變測試</text>
+            <text x="30" y="156" font-size="11.5" fill="#0D9488">案例：Anthropic Python→Rust 遷移</text>
+
+            <!-- Zone 2 -->
+            <rect x="16" y="198" width="348" height="122" rx="10" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.5" />
+            <text x="30" y="222" font-size="13.5" font-weight="700" fill="#0369A1">2. 核心深讀區（人類逐行必讀）</text>
+            <text x="30" y="244" font-size="12" fill="#334155">• 底層引擎、資料模型、效能熱路徑、跨平台</text>
+            <text x="30" y="266" font-size="12" font-weight="600" fill="#0C4A6E">→ 專抓特例補丁 (special casing) 與架構腐化</text>
+            <text x="30" y="290" font-size="11.5" fill="#0284C7">案例：Hashimoto 親審 libghostty 核心</text>
+
+            <!-- Zone 3 -->
+            <rect x="16" y="332" width="348" height="122" rx="10" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.5" />
+            <text x="30" y="356" font-size="13.5" font-weight="700" fill="#BE123C">3. 品味與同理心區（超越測試綠燈）</text>
+            <text x="30" y="378" font-size="12" fill="#334155">• UI/UX 動線、設定門檻、錯誤體驗</text>
+            <text x="30" y="400" font-size="12" font-weight="600" fill="#881337">→ 靠人類同理心把關，避免 Demo Slop</text>
+            <text x="30" y="424" font-size="11.5" fill="#E11D48">警示：避免將「能動」誤當「好用」</text>
+
+            <!-- Bottom Cycle -->
+            <rect x="16" y="470" width="348" height="164" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+            <text x="30" y="494" font-size="12.5" font-weight="700" fill="#0B2545">標準開發循環節奏：</text>
+
+            <rect x="30" y="506" width="150" height="44" rx="8" fill="#0B2545" />
+            <text x="105" y="525" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">1. 短契約不變量</text>
+            <text x="105" y="541" font-size="10.5" fill="#BAE6FD" text-anchor="middle">左移寫死紅線</text>
+
+            <rect x="200" y="506" width="150" height="44" rx="8" fill="#0284C7" />
+            <text x="275" y="525" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">2. 敏捷小步推進</text>
+            <text x="275" y="541" font-size="10.5" fill="#E0F2FE" text-anchor="middle">低成本快速試錯</text>
+
+            <rect x="200" y="572" width="150" height="44" rx="8" fill="#D97706" />
+            <text x="275" y="591" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">3. 擦刀重整架構</text>
+            <text x="275" y="607" font-size="10.5" fill="#FEF3C7" text-anchor="middle">保護未來選項</text>
+
+            <rect x="30" y="572" width="150" height="44" rx="8" fill="#0D9488" />
+            <text x="105" y="591" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">4. 沉澱成護欄</text>
+            <text x="105" y="607" font-size="10.5" fill="#CCFBF1" text-anchor="middle">失誤轉自動化規則</text>
+
+            <!-- Connectors -->
+            <line x1="180" y1="528" x2="196" y2="528" stroke="#64748B" stroke-width="2" />
+            <line x1="275" y1="550" x2="275" y2="568" stroke="#64748B" stroke-width="2" />
+            <line x1="200" y1="594" x2="184" y2="594" stroke="#64748B" stroke-width="2" />
+          </svg>

@@ -1,0 +1,79 @@
+<svg viewBox="0 0 820 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圖 2：AI 協作決策光譜（讀碼邊界 × 規格顆粒度）">
+            <rect x="0" y="0" width="820" height="390" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" />
+            <text x="26" y="32" font-size="15" font-weight="700" fill="#0B2545">AI 協作決策光譜：讀碼邊界 × 規格顆粒度</text>
+            <text x="26" y="51" font-size="12" fill="#475569">依據任務的可驗證性與風險特性，動態決定「放手護欄」或「人類深讀」</text>
+
+            <!-- Spectrum Gradient Bar -->
+            <rect x="26" y="66" width="250" height="10" rx="5" fill="#0D9488" />
+            <rect x="284" y="66" width="252" height="10" rx="5" fill="#0284C7" />
+            <rect x="544" y="66" width="250" height="10" rx="5" fill="#E11D48" />
+
+            <!-- Zone 1: Automated Guardrails -->
+            <rect x="26" y="86" width="250" height="180" rx="10" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.5" />
+            <text x="40" y="110" font-size="13.5" font-weight="700" fill="#0F766E">1. 放手自動化區</text>
+            <text x="40" y="130" font-size="11.5" font-weight="600" fill="#334155">適用任務特徵：</text>
+            <text x="40" y="148" font-size="11.5" fill="#475569">• 邊界極清晰＋客觀基準可比對</text>
+            <text x="40" y="165" font-size="11.5" fill="#475569">• 介面綁定、1:1 語意遷移、版號更新</text>
+            <line x1="40" y1="179" x2="262" y2="179" stroke="#99F6E4" stroke-width="1" />
+            <text x="40" y="198" font-size="11.5" font-weight="700" fill="#0F766E">策略：不逐行讀碼，投資護欄</text>
+            <text x="40" y="216" font-size="11.5" fill="#134E4A">強型別編譯 (Rust)、影子流量比對、</text>
+            <text x="40" y="233" font-size="11.5" fill="#134E4A">突變測試 (Mutation) 與 CRAP 指標。</text>
+            <text x="40" y="254" font-size="10.5" font-weight="600" fill="#0D9488">案例：Anthropic API 遷移 / Swift Bindings</text>
+
+            <!-- Zone 2: Core Deep Read -->
+            <rect x="284" y="86" width="252" height="180" rx="10" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.5" />
+            <text x="298" y="110" font-size="13.5" font-weight="700" fill="#0369A1">2. 核心深讀區</text>
+            <text x="298" y="130" font-size="11.5" font-weight="600" fill="#334155">適用任務特徵：</text>
+            <text x="298" y="148" font-size="11.5" fill="#475569">• 系統核心引擎、資料模型設計</text>
+            <text x="298" y="165" font-size="11.5" fill="#475569">• 效能熱路徑、安全邊界、跨平台</text>
+            <line x1="298" y1="179" x2="522" y2="179" stroke="#BAE6FD" stroke-width="1" />
+            <text x="298" y="198" font-size="11.5" font-weight="700" fill="#0369A1">策略：人類逐行必讀與架構審查</text>
+            <text x="298" y="216" font-size="11.5" fill="#0C4A6E">專抓 AI 最常犯的「特例補丁」、</text>
+            <text x="298" y="233" font-size="11.5" fill="#0C4A6E">多餘拷貝計算與長期架構腐化。</text>
+            <text x="298" y="254" font-size="10.5" font-weight="600" fill="#0284C7">案例：Hashimoto 親審 libghostty 核心</text>
+
+            <!-- Zone 3: Taste & Empathy -->
+            <rect x="544" y="86" width="250" height="180" rx="10" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.5" />
+            <text x="558" y="110" font-size="13.5" font-weight="700" fill="#BE123C">3. 品味與同理心區</text>
+            <text x="558" y="130" font-size="11.5" font-weight="600" fill="#334155">適用任務特徵：</text>
+            <text x="558" y="148" font-size="11.5" fill="#475569">• UI/UX 互動動線、設定門檻</text>
+            <text x="558" y="165" font-size="11.5" fill="#475569">• 錯誤回饋文案、灰色地帶權衡</text>
+            <line x1="558" y1="179" x2="780" y2="179" stroke="#FECDD3" stroke-width="1" />
+            <text x="558" y="198" font-size="11.5" font-weight="700" fill="#BE123C">策略：測試綠燈不夠，靠人類品味</text>
+            <text x="558" y="216" font-size="11.5" fill="#881337">RL 沒有「好用」的獎勵函數，須由</text>
+            <text x="558" y="233" font-size="11.5" fill="#881337">人類親自體驗，杜絕 Demo Slop。</text>
+            <text x="558" y="254" font-size="10.5" font-weight="600" fill="#E11D48">警示：避免染上「AI 精神病」</text>
+
+            <!-- Bottom Horizontal Cycle: Iteration Rhythm -->
+            <rect x="26" y="284" width="768" height="88" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+            <text x="42" y="306" font-size="12" font-weight="700" fill="#0B2545">貫穿三區的標準開發循環節奏（結合左移規格與敏捷小步）：</text>
+
+            <!-- Step 1 -->
+            <rect x="42" y="318" width="168" height="40" rx="8" fill="#0B2545" />
+            <text x="126" y="335" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">1. 短契約不變量</text>
+            <text x="126" y="350" font-size="10" fill="#BAE6FD" text-anchor="middle">左移寫死紅線與驗收標準</text>
+
+            <line x1="210" y1="338" x2="232" y2="338" stroke="#64748B" stroke-width="2" />
+            <polygon points="236,338 228,333 228,343" fill="#64748B" />
+
+            <!-- Step 2 -->
+            <rect x="238" y="318" width="168" height="40" rx="8" fill="#0284C7" />
+            <text x="322" y="335" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">2. 敏捷小步推進</text>
+            <text x="322" y="350" font-size="10" fill="#E0F2FE" text-anchor="middle">低成本試錯，避免長文遺失</text>
+
+            <line x1="406" y1="338" x2="428" y2="338" stroke="#64748B" stroke-width="2" />
+            <polygon points="432,338 424,333 424,343" fill="#64748B" />
+
+            <!-- Step 3 -->
+            <rect x="434" y="318" width="168" height="40" rx="8" fill="#D97706" />
+            <text x="518" y="335" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">3. 擦刀重整架構</text>
+            <text x="518" y="350" font-size="10" fill="#FEF3C7" text-anchor="middle">Wipe the Knife 保護未來選項</text>
+
+            <line x1="602" y1="338" x2="624" y2="338" stroke="#64748B" stroke-width="2" />
+            <polygon points="628,338 620,333 620,343" fill="#64748B" />
+
+            <!-- Step 4 -->
+            <rect x="630" y="318" width="150" height="40" rx="8" fill="#0D9488" />
+            <text x="705" y="335" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">4. 沉澱成護欄</text>
+            <text x="705" y="350" font-size="10" fill="#CCFBF1" text-anchor="middle">失誤轉為 Linter / 測試</text>
+          </svg>
