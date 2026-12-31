@@ -1,0 +1,492 @@
+{
+  "source_pdf": "done/unpublished/JevAgentHarness/2610.21412v1.pdf",
+  "generated_by": "pdf-figure-table-parser skill (pymupdf caption-anchored region render)",
+  "images": [
+    {
+      "id": "img-001",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-001.png",
+      "type": "figure",
+      "page": 1,
+      "caption": "Figure 1: Intuition of JEVAGENTHARNESS. Most of an agent’s LLM calls end in a multiple-choice decision, and a small decision model can make the routine ones in a fraction of the time and price. The LLM makes the choices the decision model is unsure of.",
+      "nearby_text": "al., 2026). Most of these calls, however, end in a multiple-choice decision. In Figure 1, a customer-service agent must either look up an order, cancel it or ask the customer.",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-002",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-002.png",
+      "type": "figure",
+      "page": 2,
+      "caption": "Figure 2: Overview of our pipeline. Stage 1 tests each kind of choice alone, and Stage 2 tests the passing delegations together on new tasks. These were the tool and argument cascades and a reflection trigger.",
+      "nearby_text": "the agent itself reaches. We build one part for each of these three conditions (Figure 2). AGENTDECISIONBENCH tests decision models at three levels, each closer to real use: on isolated questions with no agent around, at each step of recorded agent runs, where answers are scored but not carried out",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-003",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-003.png",
+      "type": "figure",
+      "page": 3,
+      "caption": "Figure 3: A decision model can act at eight points of the agent loop, in five modes. In (a), filled boxes choose the agent’s action, outlined boxes control the loop, and markers show the modes we implement at each point.",
+      "nearby_text": "how the decision model’s answer is combined with the LLM’s. We define the task (Figure 3) and derive a rule for what to delegate (§2.1). The setup applies to any harness that can list its options at a step.",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-004",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-004.png",
+      "type": "figure",
+      "page": 6,
+      "caption": "Figure 4: Isolated scores do not rank decision models for agents. In (a), the cost is per 1,000 decisions, each open model is at its cheapest deployment, and the cost– accuracy frontier is dashed. In (b), the models run on shifted DECISIONGYM tasks. Details: App. G.5.",
+      "nearby_text": "SIONGYM tasks, so Table 1 reports harder settings. Table 1, Figure 4 and the shifted tasks come from experiments added after Stage 1.",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-005",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-005.png",
+      "type": "table",
+      "page": 7,
+      "caption": "Table 1: Delegating choices to a decision model in harder settings. Task success (%) of the LLM alone (ref.) and with the delegation on the same n tasks, the change ∆(points), the share of cost saved (×: cost as a multiple of the reference’s) and the mean seconds per task. Bold marks the better result and savings that kept success, red a loss of 3 points or more or a higher cost. All rows come from experiments added after Stage 1. Row notes: App. G.5.",
+      "nearby_text": "SIONGYM tasks, so Table 1 reports harder settings. Table 1, Figure 4 and the shifted tasks come from experiments added after Stage 1.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-006",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-006.png",
+      "type": "table",
+      "page": 7,
+      "caption": "Table 2: What each part of JEVAGENTHARNESS contributes. Each row compares the agent without and with one part: the change in success (points) and the cost and time saved (%) vs. the LLM alone. Bold green marks savings that kept success, red a loss or an added cost. †Added after Stage 1. Row notes: App. G.5.",
+      "nearby_text": "ion to the decision model (AUROC 0.74 for tool choice and 0.89 for argu- ments, Table 2). A check by Flash cost 0.58 (tools) and 0.47 (arguments) times the price of the call it was meant to save, so the net saving was negative. Asking a second question below the threshold was the only check that rai",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-007",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-007.png",
+      "type": "figure",
+      "page": 7,
+      "caption": "Figure 5: Delegating tool and argument choices in a cascade saved cost without losing success. Each cell: change in task success against the LLM alone (points) | cost saved (%, negative when costlier), with JEV and Gemini 3.5 Flash. Full map: App. G.2.",
+      "nearby_text": "Stage 1 tested each delegation alone (Figure 5). The cascade, which uses an answer only above its threshold, saved cost at tool and argument choices. With Flash as the agent LLM, JEV made 27.2% of",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-008",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-008.png",
+      "type": "table",
+      "page": 8,
+      "caption": "Table 3: Training on the agent’s own states made a 4B model accurate, even on shifted tasks. Accuracy on isolated questions (L1), step-level accuracy (all states and must-ask states) and task-level success on shifted tasks (L2, L3), and the cost saved when the model is de- ployed. †Added after Stage 1. Column notes: App. G.5.",
+      "nearby_text": "’s own states raised step-level accuracy on shifted states from 52.9% to 98.4% (Table 3), while isolated accuracy rose by only 7 points. Most of the gain comes from SFT. It took 2.2 GPU-hours. GRPO added 4.5 GPU-hours and $26.53 of LLM calls without a measurable",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-009",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-009.png",
+      "type": "table",
+      "page": 16,
+      "caption": "Table 4: Implemented pairs of decision point and mode. ✓: a Stage-1 configuration. ◦: added later as an ex- ploratory row (App. G.2). CASCADE with τ = 0 is REPLACE, and LLM-only is ASSIST with k = |Ad| or GUARD with τ = 0.",
+      "nearby_text": "Modes (Table 4): REPLACE CASCADE ASSIST GUARD TRIGGER",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-010",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-010.png",
+      "type": "table",
+      "page": 17,
+      "caption": "Table 5: Suites (size × attempts, L1 without devel- opment items). Sizes are registered except for the hard tasks. ‡149 tested (15 airline tasks refit ˆτ ⋆). §Exploratory: 15 of 37 Terminal-Bench-Science tasks qualified under a registered rule. ALFWorld and Terminal-Bench 2.0 (budget) were registered but not run. ALFWorld later ran as exploratory rows (App. G.2).",
+      "nearby_text": "ls on public data and on DECISIONGYM, with every call priced and timed (App. F, Table 5).",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-011",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-011.png",
+      "type": "figure",
+      "page": 17,
+      "caption": "Figure 6: In one recorded trajectory on a new DECISIONGYM task, the decision model answered only when it was confident. At step 3, JEV’s confidence was below the fitted threshold τ, so the LLM chose the tool; at step 4 it reached τ, and the tool ran without an LLM call. Bars: JEV’s probabilities for the top two of the 69 offered tools (JEV reports its confidence separately).",
+      "nearby_text": "aking example. Consider a customer-service agent asked to cancel an order (App. Figure 6). At each step, the harness asks which of 69 tools to call. At step 3, JEV split its vote between asking the customer (0.63) and cancelling (0.37), so the LLM decided and asked. At step 4, JEV was confident abou",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-012",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-012.png",
+      "type": "table",
+      "page": 19,
+      "caption": "Table 6: Two tasks generated at development seeds with the evaluation settings. “Answer key” lists the acceptable next steps at one state. Detours are allowed but cost a step.",
+      "nearby_text": "Table 6 shows two tasks generated at development seeds, which no evaluation uses, with the evalua- tion settings. The answer key accepts every open plan step that makes progress and uses only val- ues the agent has seen.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-013",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-013.png",
+      "type": "figure",
+      "page": 19,
+      "caption": "Figure 7: Each harness branch over a computable option set becomes a typed question to a fast decision model, whose answer decides when and how the LLM is called. (a) The eight decision points in harness order (WHERE) and the modes implemented at each (HOW). (b) Two CASCADE decisions (illustrative distributions; Eq. 4 sets τ): System-1 is sure of the tool but not of the copied order_id; in this factorised path the accepted tool skips tool generation and only the deferred argument needs an LLM call. ∼: indicative (JEV: vendor-reported; measured ratios vary with state length, backend and reads).",
+      "nearby_text": "Figure 7 places the eight decision points in the har- ness loop. App. B.4 gives the question asked at each point, the state text and every prompt. An LLM decider read through log-probabilities sums the probabilities of t",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-014",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-014.png",
+      "type": "table",
+      "page": 25,
+      "caption": "Table 7: Error rates of the JEV guards on DECISIONGYM probes labelled by the answer key (Stage-1 measurement arms at τ = 0.5, task-clustered bootstrap intervals, descriptive). FAR: share of wrong proposals accepted. FRR: share of right proposals rejected. Model-generated wrong finishes pool the LLM’s own, forced-premature and transplanted ones. Flash made no wrong finish of its own (–).",
+      "nearby_text": "stop guard accepted 40.7% of the LLM’s own wrong attempts to end the task (App. Table 7), so a decision-model guard should never be the only control on an irreversible action. If an adapter fails, the step runs without it (§4). Adapters therefore control only cost and speed and should not be used as",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-015",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-015.png",
+      "type": "figure",
+      "page": 25,
+      "caption": "Figure 8: Architecture of JEVAGENTHARNESS. A typed question from the reference loop, or from a hook of an existing harness, goes to the point’s entry in the combination (mode, threshold, System-1 backend), whose mode executes, narrows, vets or defers System- 1’s answer. One ledger meters every call.",
+      "nearby_text": "t enough. Otherwise the LLM decides as usual. The harness has three parts (App. Figure 8).",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-016",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-016.png",
+      "type": "table",
+      "page": 25,
+      "caption": "Table 8: Tool-choice accuracy (task-weighted %) on the common states and on subsets defined by a rule after the main study (post hoc) but before any accuracy on them was computed. Hard: after an off-plan step, or the next tool is ask_user. Flash states: the LLM-only trajecto- ries. aIts own choice on its own trajectories. bOver the eight models of Figure 4. ∗Trained on DECISIONGYM’s generator. ‡Exploratory.",
+      "nearby_text": "Using stored answers only, Table 8 shows which models find DECISIONGYM hard. Acting alone, Flash solved 99.4% of the 500 fresh Stage-2 tasks, so a decision model can lower cost but has little success to add. The seven off-the-shelf decision models",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-017",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-017.png",
+      "type": "table",
+      "page": 25,
+      "caption": "Table 9: Modes each harness can express without fork- ing. DSH: DeepSeek Harness, also serving Claude Code. –: not expressible. n/a: mini-SWE-agent’s action is one bash command. Status: I = implemented and unit-tested, S = smoke-tested end to end, E = evaluated.",
+      "nearby_text": ". If an adapter or the decision model fails, the har- ness runs as before (App. Table 9).",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-018",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-018.png",
+      "type": "table",
+      "page": 26,
+      "caption": "Table 11: Step routing by JEV in mini-SWE-agent on the same 100 fresh SWE-bench Verified instances (ex- ploratory, one run per instance). Res.: resolved. W/L: resolved only by the arm / only by the strong LLM alone. $/inst.: API cost per instance, JEV included. Fast: share of LLM calls to the fast LLM. Limit: stopped by the step or cost limit. ∗First 50 instances only, compared with the strong LLM on the same ones.",
+      "nearby_text": "registered exploratory runs, JEV routes steps in an unmodified mini-SWE-agent (Table 11). Before each step JEV is asked whether the step needs careful reasoning, planning, debugging or error recovery. The strong LLM takes the step if JEV says yes with probability at least τ = 0.50 or gives no answe",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-019",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-019.png",
+      "type": "table",
+      "page": 26,
+      "caption": "Table 10: The final harness against LLM-only on 200 fresh DECISIONGYM tasks on one A10G, with the GPU shared or dedicated (exploratory). Success in %, its difference in points. Time: mean (median) s per episode, with the difference of means.",
+      "nearby_text": "Table 10 compares the final harness (§7.3) with LLM-only on the same 200 fresh tasks, with the",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-020",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-020.png",
+      "type": "table",
+      "page": 26,
+      "caption": "Table 12: Step routing in pi and SWE-agent (exploratory, one attempt per task, the same tasks in every arm). ∆: success difference to the strong LLM alone with a 95 % task-bootstrap interval. NI: non-inferior at a margin of 3 points. Cost (%) and Time (%): change of the mean against the strong LLM alone. Time (s): mean / median agent seconds per task. Fast: share of LLM requests sent to the fast LLM. Infrastructure failures count as failures. For pi the table reports the second routed run, after a fix for Gemini’s signed reasoning traces.",
+      "nearby_text": "emini 3.5 Flash as the strong and Flash-Lite as the fast LLM and nothing tuned (Table 12). In both harnesses most requests stayed with the strong LLM, so routing saved little cost and no time. It kept success in pi. In SWE-agent the routed agent needed more steps per instance (33.4 against 29.3).",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-021",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-021.png",
+      "type": "figure",
+      "page": 27,
+      "caption": "Figure 9: Post-training AGENTDECISION-4B V1: SFT followed by GRPO. Data v1: decisions at states the harness visits, labelled by JEV and gold. SFT, then GRPO on call-count-penalised success (M: rollouts in the harness, training seeds). On-policy distillation (OPD) from JEV at the states the student reaches was tested and not kept by its development gate (grey). Each stage is kept only if it passes development gates.",
+      "nearby_text": "Figure 9 shows the chain, which uses development and training seeds only.",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-022",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-022.png",
+      "type": "table",
+      "page": 28,
+      "caption": "Table 13: Roles a decision model can play in a harness, and our evidence for each. Live, registered: a pre-registered task-level test, whatever its outcome. Live, exploratory: task-level runs outside the registered tests. Offline: re-scored stored answers or trajectories. Implemented: code and tests, evaluated at most in smoke tests or pilots.",
+      "nearby_text": null,
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-023",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-023.png",
+      "type": "table",
+      "page": 28,
+      "caption": "Table 14: Development diagnostic (small samples, no test): tool-selection accuracy on isolated items (210 gate-set decisions, 85 BFCL dev items) and on a 10-task DECISIONGYM development slice with Flash. Shadow: the states LLM-only visits. REPLACE: the states the decision model reaches itself.",
+      "nearby_text": "tes. We train on visited states because of the development-only measurements in Table 14. Intern-Decision-4B is close to JEV on isolated items, falls behind on the states that the LLM-only agent visits, and falls further behind on the states that its own choices lead to. Our SFT model trained on rec",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-024",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-024.png",
+      "type": "table",
+      "page": 29,
+      "caption": "Table 15: Ways to obtain a decision model: training cost (GPU-hours, and $ for the LLM calls that collect data or run GRPO episodes), isolated accuracy (L1, all items of Figure 4a) and accuracy and success on the shifted tasks (Table 3). GPU types differ across rows (App. F).",
+      "nearby_text": "del, which solved 11.5% of shifted tasks after GRPO and 13.5% before (App. D.4, Table 15). With JEV, the chosen combination lost 2.2 points and failed the non-inferiority test. With AGENTDECISION-4B in place of JEV, it",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-025",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-025.png",
+      "type": "table",
+      "page": 30,
+      "caption": "Table 16: What each training stage used and bought (%). GPU h: host hours on one L40S. API $: building data v1, or rollouts, teacher and development evaluations. v1 dev and common states (Stage 2, descriptive): accuracy on all states and after an off-plan step, and ECE (raw on v1 dev). Dev: tool REPLACE success on the 50-task development slice. ¶Success on track 2’s 200-task stress slice (JEV 49.0%, Intern-Decision-4B 11.5%). §Served by the vendor’s server. –: not measured.",
+      "nearby_text": "hosts with one NVIDIA L40S, A10G or L4 GPU. Table 16 gives the GPU hours of each training stage. Training used PyTorch, Hugging Face Transform-",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-026",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-026.png",
+      "type": "table",
+      "page": 30,
+      "caption": "Table 17: SFT ablation (exploratory, one seed per arm). C: tool-choice accuracy on the common states of the fresh tasks. Dev.: held-out development decisions. Off- plan: after an off-plan step. SFT minutes on one A10G. Smaller arms also get fewer optimizer steps.",
+      "nearby_text": "changed at a time (Qwen3-4B with LoRA, one seed per arm, Table 17). On the common states a tenth of the training tasks stayed within 1.3 points of SFT on all of them, and gold labels alone matched the mixed labels. The model trained without off- plan states lost 1.9 points on",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-027",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-027.png",
+      "type": "table",
+      "page": 30,
+      "caption": "Table 19: DECISIONGYM-Hard on fresh tasks (ex- ploratory). The two Stage-2 bands and the retrained band have 200 tasks, the bands with refitted thresholds 100. The agent LLM is Flash unless named, and dollar figures compare only within a band. Took and Acc.: share of the cancel-or-ship decisions the decision model took, and its accuracy on those. Wrong write: episodes ended by a wrong state-changing call. ∗Trained on ran- dom order rules, compared with the same LLM-only arm.",
+      "nearby_text": "ustomer’s tier and the order amount whether each order is cancelled or shipped (Table 19). With Stage 2’s combination JEV kept success at a small saving but was slower, and AGENTDECISION-4B V1, which had never seen the tier rule, took nearly every cancel-or-ship decision, was often wrong and lost mo",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-028",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-028.png",
+      "type": "table",
+      "page": 30,
+      "caption": "Table 18: A 0.8B decision model with a scoring head (exploratory, one seed per arm). Isolated: all 3,991 iso- lated decisions and their BFCL tool choices. Common states: all, after an off-plan step, and must-ask. Closed loop: success when the model picks every tool on 200 fresh DECISIONGYM tasks. Serving: median ms per request and GPU memory, each model alone on one A10G.",
+      "nearby_text": "), or on both (arm AG). Arm A matched AGENTDECISION-4B V1 on the common states (Table 18). Arm G matched arm A on BFCL’s tool choices but scored 75.3 points lower on the common states. Arm A’s confidences sat close to 1, and the registered fit placed both thresholds within 10−9 of 1. In the final ha",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-029",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-029.png",
+      "type": "table",
+      "page": 31,
+      "caption": "Table 21: The recipe on τ 2-bench’s test tasks (ex- ploratory). n test tasks, each run 4 times per arm, suc- cess averaged per task. ∆: paired, with a task-bootstrap interval. NI p: certified test at the 5-point margin on each task’s majority outcome. LLM-free: agent turns the decision model completed without the LLM. Saved: cost saving with the GPU charged. Time: s per episode (LLM alone / with the model). Retail’s natural-language checks were judged by Gemini 3.5 Flash instead of τ 2- bench’s gpt-4.1.",
+      "nearby_text": "feriority was not shown, and at a threshold of 0.5 it saved more and lost less (Table 21). The result rests on one training run.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-030",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-030.png",
+      "type": "table",
+      "page": 31,
+      "caption": "Table 20: Agent-state accuracy (%) on the states of Flash alone (game means). L2 ALFWorld: correct when ALFWorld’s expert takes the action or it shortens the expert’s path. Expert action: agreement with the ex- pert’s single next action (a lower bound). L2 τ 2: share of states where the model chooses the reference write action that is due (task means). Live alone: success when the model takes every action (for Flash, the agent alone). –: not run.",
+      "nearby_text": "ll 3,355 states of 274 games, and every model answered the same states offline (Table 20).",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-031",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-031.png",
+      "type": "table",
+      "page": 32,
+      "caption": "Table 22: Template baselines and decision models on the common states, as task-weighted accuracy (%), post hoc and descriptive. The baselines are fitted on the training rows only: (a) the most frequent label, (b) the most frequent label for the key (task family and tools executed so far), (c) the same keyed on the last executed tool, (b+) (b), then (c), then (a). Seen key: the key occurs in the training rows. aA bound that picks one tool per key on the common states themselves. ∗Trained on these rows. 0.8B head: App. D.5.",
+      "nearby_text": "fit- ted lookups on the 4,493 tool-choice rows of the supervised training data (Table 22). One tool per key would get almost every common state right, at the must-ask states too, so on most common states the trained models’ lead over off-the-shelf models reflects the generator’s conventions. The tra",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-032",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-032.png",
+      "type": "table",
+      "page": 34,
+      "caption": "Table 23: Licences and terms of the artefacts used.",
+      "nearby_text": "Licences and release. Table 23 lists the licences or terms of the artefacts we use. We release the benchmark code and configurations, JEVAGEN-",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-033",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-033.png",
+      "type": "figure",
+      "page": 34,
+      "caption": "Figure 10: The module map of Figure 5 with ev- ery mark. Each cell shows the change in task success against the LLM alone (points) | cost saved (%), with JEV and Gemini 3.5 Flash.",
+      "nearby_text": "Figure 10 repeats Figure 5 with every mark. A cell is green if success fell by at most 1 point, cost fell, and the decision model changed the har- ness’s choice at 5% or more of the steps where it could. It is pink if su",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-034",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-034.png",
+      "type": "table",
+      "page": 35,
+      "caption": "Table 24: Every registered test. Success difference: setup minus reference in points (reflection trigger: utility in $ per task, AGENTDECISION-4B V1 on the same states: accuracy against Intern-Decision, speed: seconds saved per episode). Adjusted p: Holm-corrected within the group, and a claim holds at p ≤0.05. Non-inferior: at most 3 points (5 on τ 2) below the reference. For the cascade with Flash, an exact bound puts the share of tasks JEV’s cascade turned into failures below 0.6%.",
+      "nearby_text": "ive versions). Stage 2 was registered before any Stage-1 output was opened, and Table 24 lists every registered test with its result. Holm’s method keeps the family-wise error of the eleven Stage-1 tests at 5% (Holm, 1979), and the four Stage-2 tests form a second family. A regis- tered claim holds",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-035",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-035.png",
+      "type": "table",
+      "page": 35,
+      "caption": "Table 25: DECISIONGYM primaries per decision-model family. ∆: success minus LLM-only (points). p: the family’s non-inferiority p, and pmax the p that enters Holm. Cov.: tool-decision coverage (%). Sav.: net savings. Split: one family passes. ∥NI with Intern-Decision at zero coverage.",
+      "nearby_text": "ld for both JEV and Intern-Decision, so their decisive p is max(pJEV, pIntern) (Table 25). Superiority pri- maries use the exact conditional test on discor- dant pairs and, for the reflection trigger, the one- sided paired t-test of the per-task utility differ- ence. Sign-flip tests and the paired t",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-036",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-036.png",
+      "type": "table",
+      "page": 36,
+      "caption": "Table 26: L1 results: accuracy (%), ECE, AUROC, p50 latency and $ per 1k decisions. Argument Acc credits OTHER (defer) only when no candidate is right, and Acccand covers slots whose gold value is a candidate.",
+      "nearby_text": "Stage 1. Table 26 gives the isolated deci- sions. Only 58.9% of the 2091 argument slots have their gold value among the candidates, hence the in-candidate column. The Stage-1 τ 2 arms are in results/tau2/ and the Intern- Decision",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-037",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-037.png",
+      "type": "table",
+      "page": 36,
+      "caption": "Table 27: Each Stage-2 condition with its estimate and 95% interval, null boundary, raw one-sided p and reading. Secondary tests are below the line. The rows with AGENTDECISION-4B V1 and StartLux-4B include a GPU price per episode ($0.00196 and $0.00217). At JEV’s API price the StartLux-4B combination would save −1.3%, and 3.8% at a zero GPU price.",
+      "nearby_text": "te delegation qualified. A Stage-2 test rejects when all its conditions reject (Table 27), and the six sec- ondary rows are Holm-adjusted within their table. The common states of the accuracy test are the tool- selection questions four frozen policies met on the first 200 new seeds.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-038",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-038.png",
+      "type": "table",
+      "page": 37,
+      "caption": "Table 28: Stage-2 secondary tests and descriptive rows. Effect: success difference to LLM-only Flash unless noted (points). By model: share of tool decisions the decision model took. aModel-call seconds per episode, negative when slower. b4 instead of 8 parallel episodes. cAgainst V4-Pro alone (33.80 s). d5-point margin. eRegistered optional row, against GPT-6.1-Sol alone (99.0%, 19.16 s).",
+      "nearby_text": "Stage 2. Table 27 splits each Stage-2 test into its conditions, and Table 28 gives the secondary tests and descriptive rows (score cards in results/ stage2/stage2.md). With JEV, the reflection trig- ger fired in all 14 failures of the combination.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-039",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-039.png",
+      "type": "table",
+      "page": 37,
+      "caption": "Table 29: Near the ceiling, delegation cut cost, and whether success held depended on the decision model. Registered Stage-2 tests on DECISIONGYM tasks the LLM alone nearly always solved. ∆: to LLM-only unless the row names another reference. By model: share of tool decisions the decision model took. A claim that did not hold was not established, which does not show a loss beyond the margin. a4 instead of 8 parallel episodes.",
+      "nearby_text": "Table 29 holds the registered Stage-2 rows on tasks the LLM alone nearly always solved. For the harder settings of the main text, Table 30 gives the paired counts, the 95% score interval of the success difference (Tango,",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-040",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-040.png",
+      "type": "table",
+      "page": 37,
+      "caption": "Table 30: Paired tests for the rows of Table 1. Wins: tasks only the delegated arm solved. Losses: tasks only the reference solved. p: one-sided non-inferiority test with a 3-point margin (5 points on τ 2-bench), non- inferior when p ≤0.05. 100 + 200 new: the instances of the first routing run pooled with those of its extension (App. C.2).",
+      "nearby_text": "n, but the paired test did not establish non-inferiority at the 3-point margin (Table 30). As registered, its last 120 tasks were added after the first 80 had been read.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-041",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-041.png",
+      "type": "table",
+      "page": 38,
+      "caption": "Table 31: Evaluation levels (descriptive except the registered common-state test). Tool-choice accuracy (%) on 1,114 isolated BFCL questions, on the 5,314 common states of 200 new tasks and on each model’s own states. Task level: the model picks every tool on 200 new tasks (API cost, GPU not charged). ‡Exploratory size ladder (App. G.6). ∗Trained on DECISIONGYM’s generator. §Task level on the first 100 tasks.",
+      "nearby_text": "Table 31 holds the numbers behind Figure 4. Over the five pre-specified models the isolated and task- level rankings disagree (Kendall rank correlation −0.200).",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-042",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-042.png",
+      "type": "table",
+      "page": 38,
+      "caption": "Table 32: Isolated scores do not rank the new deci- sion models either. L1: accuracy and US$ per 1,000 decisions on the 3,991 isolated questions, then accuracy on their BFCL tool choices. L2: accuracy and calibra- tion error on the common states. L3: task success when the model picks every tool on the first 200 fresh tasks with Flash, run for the API and the two open models best on the common states. The reference models are in Table 31. Clef’s 27B answered the isolated questions only. The Decisions API’s 10 refusals count as wrong.",
+      "nearby_text": "ployment (App. G.7), APIs and LLMs at list price. Models below 70 % are in App. Table 32. (b) Shifted DE-",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-043",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-043.png",
+      "type": "table",
+      "page": 39,
+      "caption": "Table 33: Open decision models served by vLLM on one GPU, on the 3,991 isolated questions of Figure 4a. Precision: the cheaper of BF16 and FP8 within 1 point of the figure’s accuracy. Latency: one question at a time. ∗4-bit file on llama.cpp. §Scoring head, own server. ‡Own server on one NVIDIA L40S 48 GB GPU ($1.861 per hour).",
+      "nearby_text": "n model served the cheapest way. We served every open model the same cheap way (Table 33): vLLM with prefix caching and a full queue on one NVIDIA L4 24 GB GPU at $0.8048 per hour, one forward pass per question, and 8-bit weights unless they lost more than 1 point of accuracy. The cost of 1,000 deci",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-044",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-044.png",
+      "type": "table",
+      "page": 39,
+      "caption": "Table 35: Voting does not replace training. Held-out halves. Delegated: share of common-state decisions the gate, or the model at its fitted threshold, takes. Errors: accepted wrong tool choices of the gate, then of its strongest member at the same coverage. aAccuracy of the delegated decisions. bAccepted errors on must-ask states. Pred. L3: the offline score of App. G.7.",
+      "nearby_text": "V1 (Table 35). The models make the same mistakes, and every off-the-shelf model fails 39% of the must- ask occurrences. In a registered follow-up, fitted thresholds made the OpenAI Decisions API, alone or gated with JEV, def",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-045",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-045.png",
+      "type": "table",
+      "page": 39,
+      "caption": "Table 34: The task-level loss comes from a few irre- versible tool choices, and unfamiliar states explain little of it. Models picking every tool on the same 200 fresh tasks (%): task-level success, common-state accu- racy, own-episode accuracy on corpus and novel states, novel share, tasks whose first wrong choice was irre- versible, tasks with a must-ask state and the accuracy there, and wrong and right choices with confidence be- low 0.9. aFirst 100 tasks. –: not defined.",
+      "nearby_text": "ashed like the common states, which tells whether it is in the corpus or novel (Table 34).",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-046",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-046.png",
+      "type": "table",
+      "page": 39,
+      "caption": "Table 36: Two trained open models at the three levels (exploratory). Isolated: the 3,991 decisions and their three parts. Step level: common states. Task level: the model picks every tool on 200 fresh tasks. ∗Best open model we did not train: StartLux-27B (Q8_0) (isolated, step level) and StartLux-9B (task level).",
+      "nearby_text": "rm closed the isolated gap to StartLux-27B, and When2Call stayed the weak part (Table 36). Both",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-047",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-047.png",
+      "type": "table",
+      "page": 40,
+      "caption": "Table 39: Decision models on the shifted split† beside their in-domain numbers. Common states: accuracy on all, must-ask and renamed-tool states. Live: success when the model picks every tool on 200 shifted tasks (StartLux-27B: the first 164). The in-domain live num- bers of the untrained model and of + SFT cover the first 100 tasks. Top: trained on the generator. Second block: 0.8B models trained with renamed tools (App. G.9). Third block: off-the-shelf models. –: not run.",
+      "nearby_text": "tor lost lit- tle and stayed ahead of every off-the-shelf model at both levels (Table 39). The 0.8B head did not carry over. With the old names and wording re- stored it answered 95.1% of the same states, so it had learned the generator’s names more than the decisions.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-048",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-048.png",
+      "type": "table",
+      "page": 40,
+      "caption": "Table 37: One backbone, two read-outs. Held-out rows: SFT v1’s development file. Common states: accuracy, all and after an off-plan step. Calibration states: share of AGENTDECISION-4B V1’s calibration decisions taken at each fitted threshold, and the wrong ones. Serving: median ms per request at one and four concurrent re- quests on one A10G.",
+      "nearby_text": "on letters from the same backbone and 14,787 records. Accuracy stayed the same (Table 37). Under the registered criterion, the one-token read-out covers more of these near-ceiling states. Its threshold, however, accepted 66 wrong tool choices on the common states, and the head’s threshold accepted n",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-049",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-049.png",
+      "type": "table",
+      "page": 40,
+      "caption": "Table 38: The learned deferral rule on the 5,314 tool- choice occurrences of the common states. Arm A: the 0.8B scoring head.",
+      "nearby_text": "eatures. It finds the states where the model errs but still takes most of them (Table 38). On the 200 tasks of the final harness it solved 100.0% (Flash alone 99.5%), took 100.0% of the tool choices and cost 89.3% less than Flash alone. The registered cri- terion (higher coverage, success within 3 p",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-050",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-050.png",
+      "type": "table",
+      "page": 41,
+      "caption": "Table 40: The final harness† on 200 shifted tasks at in- domain thresholds: success (%), difference to the LLM alone (points), share of decisions taken (in-domain in parentheses), wrong tool choices accepted, cost saved with the GPU, and success when the model makes every tool choice (Table 39).",
+      "nearby_text": "hreshold, on the same 200 shifted tasks with each model’s in-domain thresholds (Table 40). The two 4B models stayed confident and kept taking most tool choices, so success fell. Only the 0.8B head’s learned defer- ral handed choices back, and non-inferiority was shown for none of the three.",
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-051",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-051.png",
+      "type": "table",
+      "page": 42,
+      "caption": "Table 41: Hard tasks (exploratory) with Gemini 3.5 Flash: success (%), paired ∆to the unmodified harness (points, one-sided 90% lower bound), task wins/losses, agent time (s), cost per task ($) and steps. Screen: lower bound above −5 points and at least as many wins as losses. Faster: less agent time on jointly solved tasks (sign test, p < 0.05), n.e. when no task was solved by both. Terminal-Bench-Science sits at a floor (0 of 45 attempts solved), so its screen passes trivially. ∗Primary arm, fixed in advance.",
+      "nearby_text": null,
+      "parser_confidence": "low"
+    },
+    {
+      "id": "img-052",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-052.png",
+      "type": "figure",
+      "page": 43,
+      "caption": "Figure 11: AGENTDECISION-4B took every tool choice of this DECISIONGYM task, and the LLM only wrote free text and set one argument below its threshold. Bars show the decision model’s confidence in its choice against the fitted threshold τ, next to the runner-up option and its probability. Chips are arguments. The footer compares the same task with Gemini 3.5 Flash alone, with the GPU charged at $1.624 per hour. The task is the first of the 200 new tasks, in seed order, that both runs solved and in which at least one choice was left to the LLM. Long text is abridged (...).",
+      "nearby_text": "Where the decision model makes the choice. On the DECISIONGYM task of Figure 11, AGENTDECISION-4B chose all 5 tools and 5 of the 6 arguments that are not free text. The LLM wrote the question to the customer and the final message, and it set the one argument whose confi- dence fell just be",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-053",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-053.png",
+      "type": "figure",
+      "page": 43,
+      "caption": "Figure 12: JEV refunded with high confidence where it had to ask, while AGENTDECISION-4B asked first. Both runs let the decision model pick every tool, with no threshold, and the LLM filled in the arguments. The red note names the only acceptable tool in the task’s answer key. The task is the first of the 200 fresh tasks, by seed, on which JEV’s first wrong tool choice was an irreversible action at a state where only asking was acceptable, JEV failed and AGENTDECISION-4B solved the task. Long text is abridged (...).",
+      "nearby_text": "A confident irreversible choice. In Figure 12, JEV and AGENTDECISION-4B each picked every tool of a task that does not say how the customer wants to be refunded. JEV looked up the customer and the order and then chose the refund with confi- dence 0.98, whe",
+      "parser_confidence": "high"
+    },
+    {
+      "id": "img-054",
+      "file": "done/unpublished/JevAgentHarness/assets/images/picture-054.png",
+      "type": "figure",
+      "page": 44,
+      "caption": "Figure 13: On ALFWorld the trained 4B model took every action and solved the game without the LLM. Its fitted threshold let every confidence through, so even its least confident move ran without an LLM call. The footer compares the same game with Gemini 3.5 Flash alone, with the GPU charged per episode as in App. D.7. The game is the first of the 140 valid_seen games, by game id, that both runs solved. Long text is abridged (...).",
+      "nearby_text": "ALFWorld. In Figure 13, the 4B model trained on ALFWorld states (App. D.7) chose every action of a household game, because its fitted threshold of 0.12 let every confidence through. It solved the game in 4 steps without an LLM call,",
+      "parser_confidence": "low"
+    }
+  ]
+}

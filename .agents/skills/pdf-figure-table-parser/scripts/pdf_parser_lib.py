@@ -10,6 +10,7 @@ import statistics
 import hashlib
 import json
 import os
+from collections import Counter
 
 import pymupdf
 
@@ -90,7 +91,7 @@ def find_captions(doc, min_caption_width=400):
     find_nearby_text, which must search for the paper's own phrasing rather
     than an assumed spelled-out "Figure N".
     """
-    candidates = {}
+    entries = []
     for pno, page in enumerate(doc, start=1):
         for b in _caption_blocks(page):
             x0, y0, x1, y1, text = b[0], b[1], b[2], b[3], b[4]
@@ -132,12 +133,25 @@ def find_captions(doc, min_caption_width=400):
                 "title_like": (lambda w: bool(w) and w[0].isupper())(clean[m.end():].lstrip()),
             }
             entry["split"] = len(b) > 7
-            prev = candidates.get(key)
-            rank = (not entry["split"], entry["separated"], entry["title_like"], len(entry["text"]))
-            prev_rank = ((not prev["split"], prev["separated"], prev["title_like"], len(prev["text"]))
-                         if prev else None)
-            if prev is None or rank > prev_rank:
-                candidates[key] = entry
+            entry["separator"] = clean[m.end():].lstrip()[:1] if entry["separated"] else ""
+            entries.append(entry)
+
+    # A paper uses one separator for all its captions. An appendix of notes per
+    # visual ("Figure 4. In (b), isolated means ...") is separated too, and
+    # often longer than the real "Figure 4: ..." caption, so the paper's own
+    # separator (the one most visuals have) has to outrank length.
+    seps = Counter(sep for _, sep in {((e["kind"], e["num"]), e["separator"])
+                                      for e in entries if e["separated"]})
+    house = max(sorted(seps), key=seps.get) if seps else ""
+
+    def rank(e):
+        return (not e["split"], e["separated"], e["separator"] == house, e["title_like"], len(e["text"]))
+
+    candidates = {}
+    for entry in entries:
+        key = (entry["kind"], entry["num"])
+        if key not in candidates or rank(entry) > rank(candidates[key]):
+            candidates[key] = entry
 
     captions = [c for c in candidates.values() if (c["bbox"][2] - c["bbox"][0]) >= min_caption_width]
     captions.sort(key=lambda c: (c["page"], c["bbox"][1]))
