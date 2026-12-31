@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 510" role="img" aria-label="從單一聊天機器人演進至代理人蜂群與弱RSI循環（手機直式版）">
+            <rect x="0" y="0" width="420" height="510" rx="8" fill="#FAF8F4" />
+            <rect x="16" y="16" width="388" height="96" rx="8" fill="#FFFFFF" stroke="#E5DFD3" stroke-width="1.5" />
+            <text x="32" y="42" fill="#647A82" font-size="13" font-weight="700">階段 1（過去 4 年）：實習生 → 單一 AI 同事</text>
+            <text x="32" y="68" fill="#425A62" font-size="13.5">• 單一對話與手動編排，沿用傳統 Roadmap 管理</text>
+            <text x="32" y="92" fill="#425A62" font-size="13.5">• 企業流程尚未圍繞 AI 電力線重組</text>
+
+            <text x="210" y="132" text-anchor="middle" fill="#076876" font-size="16" font-weight="700">↓</text>
+
+            <rect x="16" y="142" width="388" height="106" rx="8" fill="#EDF5F6" stroke="#076876" stroke-width="1.8" />
+            <text x="32" y="168" fill="#054D58" font-size="14" font-weight="700">階段 2（2027 主流）：代理人蜂群 (Swarms)</text>
+            <text x="32" y="196" fill="#0A2229" font-size="13.5">• 隨開隨關的「虛擬部門」（如萬人規模平行協作）</text>
+            <text x="32" y="222" fill="#0A2229" font-size="13.5">• 人類員工 2.7x vs. Agent 時數 500x（蜂群 330x）</text>
+
+            <text x="210" y="268" text-anchor="middle" fill="#076876" font-size="16" font-weight="700">↓</text>
+
+            <rect x="16" y="278" width="388" height="96" rx="8" fill="#FFFFFF" stroke="#E5DFD3" stroke-width="1.5" />
+            <text x="32" y="304" fill="#B57F1F" font-size="14" font-weight="700">企業重塑支柱：Evals + 內部治理護欄</text>
+            <text x="32" y="330" fill="#425A62" font-size="13.5">• 小團隊多分片 (Shards)，管理由 Roadmap 轉 Evals</text>
+            <text x="32" y="354" fill="#425A62" font-size="13.5">• Governance of agents 成為獨立企業資安賽道</text>
+
+            <text x="210" y="394" text-anchor="middle" fill="#B57F1F" font-size="16" font-weight="700">↓</text>
+
+            <rect x="16" y="404" width="388" height="90" rx="8" fill="#FBF6EC" stroke="#B57F1F" stroke-width="1.8" />
+            <text x="32" y="430" fill="#8A5E12" font-size="14" font-weight="700">回饋飛輪：弱 RSI 加速（AECI 超越趨勢 2.2x）</text>
+            <text x="32" y="456" fill="#0A2229" font-size="13.5">• 模型協助打造下一代模型，形成正回饋循環</text>
+            <text x="32" y="480" fill="#425A62" font-size="13">• 邁向強 RSI 需滿足 Ali Ghodsi 算力/時間/精度/遞迴 4 要件</text>
+          </svg>
