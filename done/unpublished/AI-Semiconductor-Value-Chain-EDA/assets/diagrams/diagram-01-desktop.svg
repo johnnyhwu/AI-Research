@@ -1,0 +1,77 @@
+<svg viewBox="0 0 880 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圖 1：晶片開發三階段與邏輯閘分界全圖">
+              <defs>
+                <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0E7C7B"/>
+                </marker>
+                <marker id="arrow-coral" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#C2410C"/>
+                </marker>
+              </defs>
+
+              <!-- Background Region Labels -->
+              <rect x="12" y="12" width="584" height="316" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+              <text x="28" y="36" font-family="Inter, Noto Sans TC, sans-serif" font-size="12" font-weight="700" fill="#134074">【電腦裡：純軟體與確定性模擬階段】</text>
+
+              <rect x="616" y="12" width="252" height="316" rx="14" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.5"/>
+              <text x="632" y="36" font-family="Inter, Noto Sans TC, sans-serif" font-size="12" font-weight="700" fill="#C2410C">【晶圓廠：不可逆實體製造】</text>
+
+              <!-- Stage A Box -->
+              <rect x="28" y="54" width="252" height="256" rx="12" fill="#F0FDFA" stroke="#0E7C7B" stroke-width="2"/>
+              <rect x="28" y="54" width="252" height="36" rx="12" fill="#0E7C7B"/>
+              <rect x="28" y="76" width="252" height="14" fill="#0E7C7B"/>
+              <text x="154" y="77" text-anchor="middle" font-family="Inter, Noto Sans TC, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">階段 A｜Gate-level 之前（前端）</text>
+
+              <text x="44" y="114" font-family="Inter, Noto Sans TC, sans-serif" font-size="13" font-weight="700" fill="#0B2545">1. 架構探索與規格定義</text>
+              <text x="44" y="138" font-family="Inter, Noto Sans TC, sans-serif" font-size="13" font-weight="700" fill="#0B2545">2. 撰寫 RTL 邏輯程式碼</text>
+              <text x="44" y="162" font-family="Inter, Noto Sans TC, sans-serif" font-size="13" font-weight="700" fill="#0B2545">3. 第 1～3 關驗證</text>
+              <text x="58" y="182" font-family="Inter, Noto Sans TC, sans-serif" font-size="11.5" fill="#475569">語法合成 · 功能模擬 · 形式驗證</text>
+
+              <rect x="42" y="206" width="224" height="88" rx="8" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.5"/>
+              <text x="54" y="228" font-family="Inter, Noto Sans TC, sans-serif" font-size="12" font-weight="700" fill="#0E7C7B">權力移動：往大廠＋模型商傾斜</text>
+              <text x="54" y="248" font-family="Inter, Noto Sans TC, sans-serif" font-size="11.5" fill="#1E293B">AI 進步最快、容錯成本極低</text>
+              <text x="54" y="266" font-family="Inter, Noto Sans TC, sans-serif" font-size="11.5" fill="#1E293B">大廠將 EDA 壓回背景當無頭引擎</text>
+              <text x="54" y="284" font-family="Inter, Noto Sans TC, sans-serif" font-size="11" fill="#475569">（例：AMD × OpenAI、NVIDIA 自建框架）</text>
+
+              <!-- Dashed Boundary: Gate-level -->
+              <line x1="304" y1="48" x2="304" y2="316" stroke="#D97706" stroke-width="3" stroke-dasharray="7 5"/>
+              <rect x="262" y="128" width="84" height="44" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+              <text x="304" y="147" text-anchor="middle" font-family="Inter, Noto Sans TC, sans-serif" font-size="11.5" font-weight="700" fill="#B45309">邏輯閘</text>
+              <text x="304" y="163" text-anchor="middle" font-family="Inter, Noto Sans TC, sans-serif" font-size="10.5" font-weight="700" fill="#B45309">楚河漢界</text>
+
+              <!-- Stage B Box -->
+              <rect x="328" y="54" width="252" height="256" rx="12" fill="#EFF6FF" stroke="#134074" stroke-width="2"/>
+              <rect x="328" y="54" width="252" height="36" rx="12" fill="#134074"/>
+              <rect x="328" y="76" width="252" height="14" fill="#134074"/>
+              <text x="454" y="77" text-anchor="middle" font-family="Inter, Noto Sans TC, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">階段 B｜Gate-level 之後（後端）</text>
+
+              <text x="344" y="114" font-family="Inter, Noto Sans TC, sans-serif" font-size="13" font-weight="700" fill="#0B2545">1. 實體佈局與繞線（P&amp;R）</text>
+              <text x="344" y="138" font-family="Inter, Noto Sans TC, sans-serif" font-size="13" font-weight="700" fill="#0B2545">2. 時序收斂與功耗分析</text>
+              <text x="344" y="162" font-family="Inter, Noto Sans TC, sans-serif" font-size="13" font-weight="700" fill="#0B2545">3. 第 4 關物理與多物理場簽核</text>
+              <text x="358" y="182" font-family="Inter, Noto Sans TC, sans-serif" font-size="11.5" fill="#475569">DRC / STA / Ansys 熱應力與電磁</text>
+
+              <rect x="342" y="206" width="224" height="88" rx="8" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5"/>
+              <text x="354" y="228" font-family="Inter, Noto Sans TC, sans-serif" font-size="12" font-weight="700" fill="#134074">物理保單：鎖死在 EDA＋晶圓廠</text>
+              <text x="354" y="248" font-family="Inter, Noto Sans TC, sans-serif" font-size="11.5" fill="#1E293B">AI 僅任「自動調參助手」</text>
+              <text x="354" y="266" font-family="Inter, Noto Sans TC, sans-serif" font-size="11.5" fill="#1E293B">沒人敢拿機率模型賭千萬美元光罩</text>
+              <text x="354" y="284" font-family="Inter, Noto Sans TC, sans-serif" font-size="11" fill="#475569">（例：OpenAI 晶片仍交 Broadcom 扛）</text>
+
+              <!-- Arrow B to C -->
+              <line x1="582" y1="182" x2="624" y2="182" stroke="#C2410C" stroke-width="3" marker-end="url(#arrow-coral)"/>
+
+              <!-- Stage C Box -->
+              <rect x="632" y="54" width="220" height="256" rx="12" fill="#FFFFFF" stroke="#C2410C" stroke-width="2"/>
+              <rect x="632" y="54" width="220" height="36" rx="12" fill="#C2410C"/>
+              <rect x="632" y="76" width="220" height="14" fill="#C2410C"/>
+              <text x="742" y="77" text-anchor="middle" font-family="Inter, Noto Sans TC, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">階段 C｜投片製造（Tape-out）</text>
+
+              <text x="648" y="116" font-family="Inter, Noto Sans TC, sans-serif" font-size="13" font-weight="700" fill="#0B2545">交付 GDSII 施工藍圖</text>
+              <text x="648" y="138" font-family="Inter, Noto Sans TC, sans-serif" font-size="12" fill="#475569">交由台積電開光罩、微影蝕刻</text>
+              <text x="648" y="158" font-family="Inter, Noto Sans TC, sans-serif" font-size="12" fill="#475569">與 CoWoS 先進封裝量產</text>
+
+              <rect x="646" y="182" width="192" height="112" rx="8" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.5"/>
+              <text x="658" y="205" font-family="Inter, Noto Sans TC, sans-serif" font-size="12" font-weight="700" fill="#B91C1C">極端風險與不可逆性</text>
+              <text x="658" y="226" font-family="Inter, Noto Sans TC, sans-serif" font-size="11.5" fill="#1E293B">• 無 Hotfix、無法 Rollback</text>
+              <text x="658" y="246" font-family="Inter, Noto Sans TC, sans-serif" font-size="11.5" fill="#1E293B">• 單次失誤損失數千萬美元</text>
+              <text x="658" y="266" font-family="Inter, Noto Sans TC, sans-serif" font-size="11.5" fill="#1E293B">• 帳單由 Design House 扛</text>
+              <text x="658" y="284" font-family="Inter, Noto Sans TC, sans-serif" font-size="11" fill="#7F1D1D">（誰扛失敗帳單，誰握定價權）</text>
+            </svg>
